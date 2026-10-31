@@ -52,6 +52,8 @@ h1 { margin: 0; font-size: clamp(44px, 8vw, 88px); line-height: 1.04; letter-spa
 .btn { padding: 12px 24px; border-radius: 980px; background: var(--btn); color: var(--btn-text); text-decoration: none; font-weight: 500; }
 .link { text-decoration: none; font-weight: 500; }
 .btn:hover, .pill:hover { opacity: .86; }
+.pill-gh { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px 8px 13px; font-weight: 600; }
+.pill-gh svg { flex: none; }
 .link:hover, .go:hover { text-decoration: underline; }
 
 .stage { list-style: none; margin: 56px auto 0; padding: 40px 32px; border-radius: 28px; background: var(--stage);
