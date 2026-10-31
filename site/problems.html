@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>DevSecOps problems and fixes · DevSecOps · DevOps Nimbus</title>
-  <meta name="description" content="51 DevSecOps errors and scanner findings with their exact text, cause, how to confirm, the fix and how to prevent it: gitleaks, Trivy, Semgrep, Checkov, cosign, GitHub Actions, Kubernetes and AWS.">
+  <meta name="description" content="58 DevSecOps errors and scanner findings with their exact text, cause, how to confirm, the fix and how to prevent it: gitleaks, Trivy, Semgrep, Checkov, cosign, GitHub Actions, Kubernetes and AWS.">
   <meta property="og:type" content="article">
   <meta property="og:title" content="DevSecOps problems and fixes">
   <meta property="og:description" content="Scanner findings and pipeline errors, from symptom to fix.">
@@ -18,15 +18,15 @@
 <main class="wrap problems">
   <p><a href="index.html">DevOps Nimbus · DevSecOps</a> · <a href="index.html#doctor">Searchable version</a></p>
   <h1>DevSecOps problems and fixes</h1>
-  <p class="lede">51 errors and scanner findings: the exact text, why it happens, how to confirm it, how to fix it and how to stop it coming back. Then learn it for good: break and fix each one yourself in the <a href="index.html#playground">browser playground</a>. Practice examples use invented IDs such as PRACTICE-2026-0001.</p>
+  <p class="lede">58 errors and scanner findings: the exact text, why it happens, how to confirm it, how to fix it and how to stop it coming back. Then learn it for good: break and fix each one yourself in the <a href="index.html#playground">browser playground</a>. Practice examples use invented IDs such as PRACTICE-2026-0001.</p>
   <nav aria-label="Groups"><ul>
     <li><a href="#secrets">Secrets</a> (5)</li>
-    <li><a href="#dependencies">Dependencies</a> (7)</li>
-    <li><a href="#code">Code</a> (3)</li>
+    <li><a href="#dependencies">Dependencies</a> (8)</li>
+    <li><a href="#code">Code</a> (4)</li>
     <li><a href="#containers">Containers</a> (5)</li>
     <li><a href="#infrastructure-as-code">Infrastructure as code</a> (5)</li>
-    <li><a href="#kubernetes">Kubernetes</a> (4)</li>
-    <li><a href="#ci-cd-and-supply-chain">CI/CD and supply chain</a> (16)</li>
+    <li><a href="#kubernetes">Kubernetes</a> (5)</li>
+    <li><a href="#ci-cd-and-supply-chain">CI/CD and supply chain</a> (20)</li>
     <li><a href="#git-history">Git history</a> (2)</li>
     <li><a href="#runtime-and-response">Runtime and response</a> (4)</li>
   </ul></nav>
@@ -213,6 +213,25 @@ syft &lt;image&gt; -o cyclonedx-json | grep -i license</code></pre>
     <p>Licence checks on pull requests (Dependency Review can deny licences).</p>
     <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/license">Licence violation</a>, then take <a href="index.html#level-04">Level 04 · Dependencies (SCA)</a>. <a href="index.html#fix/license">Open in the site</a></p>
   </section>
+  <section id="dependency-review-unsupported">
+    <h3>Dependency review is not supported on this repository</h3>
+    <p class="tag">dependency-review-action</p>
+    <h4>The error</h4>
+    <pre><code>Error: Dependency review is not supported on this repository. Please ensure that Dependency graph is enabled along with GitHub Advanced Security on private repositories</code></pre>
+    <h4>Why it happens</h4>
+    <p>The action reads the dependency graph's diff for the pull request. The dependency graph is off, or the repository is private without GitHub Code Security.</p>
+    <h4>Confirm it</h4>
+    <pre><code>gh api repos/&lt;owner&gt;/&lt;repo&gt; --jq .security_and_analysis
+Settings &gt; Advanced Security: is Dependency graph enabled?</code></pre>
+    <h4>Fix it</h4>
+    <ol>
+      <li>Enable the dependency graph (and Code Security for a private repository).</li>
+      <li>Run the action on pull_request events: it compares the base and head of a pull request.</li>
+    </ol>
+    <h4>Prevent it</h4>
+    <p>Turn on the dependency graph for every repository through the organisation's security configuration.</p>
+    <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/license">Licence violation</a>, <a href="index.html#play/vuln-dep">Vulnerable dependency with a fix</a>, then take <a href="index.html#level-04">Level 04 · Dependencies (SCA)</a>. <a href="index.html#fix/dependency-review-unsupported">Open in the site</a></p>
+  </section>
   <section id="malicious-package">
     <h3>Malicious or typosquatted package</h3>
     <p class="tag">osv-scanner</p>
@@ -308,6 +327,25 @@ curl '&lt;url&gt;/search?q=&lt;script&gt;alert(1)&lt;/script&gt;'</code></pre>
     <h4>Prevent it</h4>
     <p>Templates, not f-strings, for HTML; a Content-Security-Policy as a second layer.</p>
     <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/xss">Reflected XSS</a>, then take <a href="index.html#level-03">Level 03 · Static analysis (SAST)</a>. <a href="index.html#fix/sast-xss">Open in the site</a></p>
+  </section>
+  <section id="code-scanning-disabled">
+    <h3>Advanced Security must be enabled to use code scanning</h3>
+    <p class="tag">CodeQL, upload-sarif</p>
+    <h4>The error</h4>
+    <pre><code>Error: Advanced Security must be enabled for this repository to use code scanning.</code></pre>
+    <h4>Why it happens</h4>
+    <p>The analysis ran, but GitHub refused the results: code scanning is not enabled for the repository. Private and internal repositories need GitHub Code Security (part of Advanced Security); public repositories have it free but it can still be switched off.</p>
+    <h4>Confirm it</h4>
+    <pre><code>gh api repos/&lt;owner&gt;/&lt;repo&gt; --jq .security_and_analysis
+Settings &gt; Advanced Security (Code security on older pages): is code scanning set up?</code></pre>
+    <h4>Fix it</h4>
+    <ol>
+      <li>Enable code scanning for the repository (an organisation owner or security manager may need to turn on Code Security for private repositories first).</li>
+      <li>Keep security-events: write on the analysing job only, then re-run the workflow.</li>
+    </ol>
+    <h4>Prevent it</h4>
+    <p>Enable code scanning through the organisation's security configuration, so new repositories have it from the start.</p>
+    <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/sqli">SQL injection flagged by SAST</a>, then take <a href="index.html#level-03">Level 03 · Static analysis (SAST)</a>. <a href="index.html#fix/code-scanning-disabled">Open in the site</a></p>
   </section>
   <section id="false-positive">
     <h3>A finding is a false positive</h3>
@@ -532,6 +570,27 @@ aws ec2 describe-instances --query 'Reservations[].Instances[].MetadataOptions'<
     <p>Pod Security Admission enforce: restricted on the namespace.</p>
     <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/privileged">Privileged Pod with the Docker socket</a>, then take <a href="index.html#level-08">Level 08 · Kubernetes security</a>. <a href="index.html#fix/privileged-pod">Open in the site</a></p>
   </section>
+  <section id="pod-security">
+    <h3>violates PodSecurity &quot;restricted:latest&quot;</h3>
+    <p class="tag">Pod Security Admission</p>
+    <h4>The error</h4>
+    <pre><code>Error from server (Forbidden): error when creating &quot;deploy.yaml&quot;: pods &quot;api&quot; is forbidden: violates PodSecurity &quot;restricted:latest&quot;: allowPrivilegeEscalation != false (container &quot;api&quot; must set securityContext.allowPrivilegeEscalation=false), runAsNonRoot != true (pod or container &quot;api&quot; must set securityContext.runAsNonRoot=true)</code></pre>
+    <h4>Why it happens</h4>
+    <p>The namespace has the label pod-security.kubernetes.io/enforce=restricted and the Pod spec does not meet the restricted profile. For a Deployment, kubectl only warns (would violate PodSecurity) and the ReplicaSet then fails to create Pods.</p>
+    <h4>Confirm it</h4>
+    <pre><code>kubectl get ns &lt;namespace&gt; --show-labels
+kubectl get events -n &lt;namespace&gt; --field-selector reason=FailedCreate
+kubectl label --dry-run=server --overwrite ns &lt;namespace&gt; pod-security.kubernetes.io/enforce=restricted</code></pre>
+    <h4>Fix it</h4>
+    <ol>
+      <li>Fix the Pod, not the namespace: set runAsNonRoot: true and a numeric runAsUser, allowPrivilegeEscalation: false, capabilities drop ALL and seccompProfile type RuntimeDefault.</li>
+      <li>Build the image with a numeric USER so it can run that way.</li>
+      <li>Do not lower the namespace label to make the deployment pass.</li>
+    </ol>
+    <h4>Prevent it</h4>
+    <p>Check manifests against the restricted profile in CI (kube-linter, conftest) and use the warn label in staging first.</p>
+    <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/root">Image runs as root</a>, <a href="index.html#play/privileged">Privileged Pod with the Docker socket</a>, then take <a href="index.html#level-08">Level 08 · Kubernetes security</a>. <a href="index.html#fix/pod-security">Open in the site</a></p>
+  </section>
   <section id="no-netpol">
     <h3>conftest: namespace has no default-deny NetworkPolicy</h3>
     <p class="tag">conftest</p>
@@ -673,6 +732,26 @@ git ls-remote https://github.com/&lt;owner&gt;/&lt;action&gt; refs/tags/&lt;tag&
     <p>Per-job permissions.</p>
     <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/token-perms">Overly broad GITHUB_TOKEN</a>, then take <a href="index.html#level-09">Level 09 · Securing the pipeline</a>. <a href="index.html#fix/ghcr-denied">Open in the site</a></p>
   </section>
+  <section id="resource-not-accessible">
+    <h3>Resource not accessible by integration (GITHUB_TOKEN)</h3>
+    <p class="tag">GitHub Actions</p>
+    <h4>The error</h4>
+    <pre><code>RequestError [HttpError]: Resource not accessible by integration</code></pre>
+    <h4>Why it happens</h4>
+    <p>The job's GITHUB_TOKEN lacks the permission that API call needs: for example issues: write or pull-requests: write to comment, security-events: write to upload SARIF, contents: write to push. On a pull request from a fork, the token is read-only whatever the workflow asks for.</p>
+    <h4>Confirm it</h4>
+    <pre><code>grep -n -A6 permissions .github/workflows/&lt;workflow&gt;.yml
+In the run log, the GITHUB_TOKEN Permissions section of Set up job lists what the token had.
+Was the run triggered by a pull request from a fork?</code></pre>
+    <h4>Fix it</h4>
+    <ol>
+      <li>Add the one permission the step needs to that job, for example permissions: pull-requests: write.</li>
+      <li>For fork pull requests, do not switch to pull_request_target with a checkout of the pull request's code; split the work into a read-only job and a separate trusted workflow.</li>
+    </ol>
+    <h4>Prevent it</h4>
+    <p>Default the workflow to permissions: contents: read and grant more per job.</p>
+    <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/token-perms">Overly broad GITHUB_TOKEN</a>, then take <a href="index.html#level-09">Level 09 · Securing the pipeline</a>. <a href="index.html#fix/resource-not-accessible">Open in the site</a></p>
+  </section>
   <section id="oidc-id-token">
     <h3>Credentials could not be loaded (OIDC id-token missing)</h3>
     <p class="tag">aws-actions/configure-aws-credentials</p>
@@ -690,6 +769,27 @@ Error: Credentials could not be loaded, please check your action inputs: Could n
     <h4>Prevent it</h4>
     <p>OIDC for every cloud, no stored keys.</p>
     <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/oidc">Long-lived cloud keys in CI</a>, then take <a href="index.html#level-09">Level 09 · Securing the pipeline</a>. <a href="index.html#fix/oidc-id-token">Open in the site</a></p>
+  </section>
+  <section id="oidc-assume-role">
+    <h3>Could not assume role with OIDC: Not authorized to perform sts:AssumeRoleWithWebIdentity</h3>
+    <p class="tag">aws-actions/configure-aws-credentials</p>
+    <h4>The error</h4>
+    <pre><code>Error: Could not assume role with OIDC: Not authorized to perform sts:AssumeRoleWithWebIdentity</code></pre>
+    <h4>Why it happens</h4>
+    <p>The workflow got a token, but the role's trust policy does not accept it: the sub condition names another repository, branch or environment (a job with environment: prod sends repo:&lt;owner&gt;/&lt;repo&gt;:environment:prod, not a ref), the aud is not sts.amazonaws.com, or the role ARN is wrong. No OpenIDConnect provider found means the account has no provider for token.actions.githubusercontent.com.</p>
+    <h4>Confirm it</h4>
+    <pre><code>aws iam get-role --role-name &lt;role&gt; --query Role.AssumeRolePolicyDocument
+aws iam list-open-id-connect-providers
+Compare the trust policy's token.actions.githubusercontent.com:sub with the job's repository, ref or environment.</code></pre>
+    <h4>Fix it</h4>
+    <ol>
+      <li>Make the trust policy match exactly: StringEquals token.actions.githubusercontent.com:aud = sts.amazonaws.com and token.actions.githubusercontent.com:sub = repo:&lt;owner&gt;/&lt;repo&gt;:ref:refs/heads/main (or :environment:&lt;name&gt;).</li>
+      <li>If the provider is missing, create the IAM OIDC provider for https://token.actions.githubusercontent.com with audience sts.amazonaws.com.</li>
+      <li>Do not widen sub to repo:&lt;owner&gt;/* or * to make it pass.</li>
+    </ol>
+    <h4>Prevent it</h4>
+    <p>Keep roles and trust policies in Terraform, one role per repository and environment.</p>
+    <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/oidc">Long-lived cloud keys in CI</a>, then take <a href="index.html#level-09">Level 09 · Securing the pipeline</a>. <a href="index.html#fix/oidc-assume-role">Open in the site</a></p>
   </section>
   <section id="secret-in-logs">
     <h3>A secret appears in CI logs (base64 or transformed)</h3>
@@ -764,6 +864,26 @@ zizmor .github/workflows/</code></pre>
     <p>Cache keyed by date.</p>
     <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/trivy-ratelimit">Scanner database rate limited</a>, then take <a href="index.html#level-11">Level 11 · Release gates and exceptions</a>. <a href="index.html#fix/skip-db-update">Open in the site</a></p>
   </section>
+  <section id="dockerhub-ratelimit">
+    <h3>toomanyrequests: You have reached your pull rate limit (Docker Hub)</h3>
+    <p class="tag">docker pull, docker build</p>
+    <h4>The error</h4>
+    <pre><code>toomanyrequests: You have reached your pull rate limit. You may increase the limit by authenticating and upgrading: https://www.docker.com/increase-rate-limit</code></pre>
+    <h4>Why it happens</h4>
+    <p>Docker Hub limits anonymous pulls per IP address, and shared CI runners share addresses. A base image or scanner image pulled without logging in counts against that limit.</p>
+    <h4>Confirm it</h4>
+    <pre><code>grep -rn 'FROM\|image:' Dockerfile .github/workflows
+Does the job log in to Docker Hub before it pulls?</code></pre>
+    <h4>Fix it</h4>
+    <ol>
+      <li>Log in before pulling: docker/login-action with a Docker Hub access token kept as a secret (not the account password).</li>
+      <li>Or pull the same image from a mirror: mirror.gcr.io/library/&lt;image&gt; or public.ecr.aws/docker/library/&lt;image&gt;, pinned by digest.</li>
+      <li>Cache the build so unchanged layers are not pulled again.</li>
+    </ol>
+    <h4>Prevent it</h4>
+    <p>Copy the base images you depend on into your own registry and pin them by digest.</p>
+    <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/trivy-ratelimit">Scanner database rate limited</a>, <a href="index.html#play/latest-tag">Base image on :latest</a>, then take <a href="index.html#level-11">Level 11 · Release gates and exceptions</a>. <a href="index.html#fix/dockerhub-ratelimit">Open in the site</a></p>
+  </section>
   <section id="pip-401">
     <h3>401 Client Error: Unauthorized from the package index</h3>
     <p class="tag">pip</p>
@@ -801,6 +921,26 @@ cosign verify --certificate-identity &lt;workflow-ref&gt; --certificate-oidc-iss
     <h4>Prevent it</h4>
     <p>Admission control in enforce mode.</p>
     <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/unsigned-image">Unsigned image deployed</a>, then take <a href="index.html#level-10">Level 10 · Signing and provenance</a>. <a href="index.html#fix/no-signatures">Open in the site</a></p>
+  </section>
+  <section id="cosign-identity">
+    <h3>cosign: none of the expected identities matched what was in the certificate</h3>
+    <p class="tag">cosign, Kyverno</p>
+    <h4>The error</h4>
+    <pre><code>Error: no matching signatures: none of the expected identities matched what was in the certificate, got subjects [https://github.com/app/api/.github/workflows/release.yml@refs/tags/v1.4.0] with issuer https://token.actions.githubusercontent.com</code></pre>
+    <h4>Why it happens</h4>
+    <p>The image is signed, but not by the identity you asked for. Keyless signatures record the workflow file and the ref that ran it, so a tag build differs from a main build, and another workflow or repository differs too.</p>
+    <h4>Confirm it</h4>
+    <pre><code>Read the got subjects part of the error: it is the identity that signed.
+cosign tree &lt;image&gt;</code></pre>
+    <h4>Fix it</h4>
+    <ol>
+      <li>If that signer is the one you trust, name it exactly: --certificate-identity https://github.com/&lt;owner&gt;/&lt;repo&gt;/.github/workflows/release.yml@refs/tags/&lt;tag&gt;, or a regular expression anchored to that workflow for all tags, with --certificate-oidc-issuer https://token.actions.githubusercontent.com.</li>
+      <li>If it is not, do not deploy the image: rebuild and sign it in the release workflow.</li>
+      <li>Never widen the identity to .* to make verification pass.</li>
+    </ol>
+    <h4>Prevent it</h4>
+    <p>One release workflow signs; the admission policy names that workflow and its ref.</p>
+    <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/unsigned-image">Unsigned image deployed</a>, then take <a href="index.html#level-10">Level 10 · Signing and provenance</a>. <a href="index.html#fix/cosign-identity">Open in the site</a></p>
   </section>
   <section id="kyverno-denied">
     <h3>admission webhook denied the request: failed to verify image</h3>

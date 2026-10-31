@@ -16,6 +16,7 @@
   <!-- Only what the first screen needs, fetched alongside the stylesheet; app.js loads the playground, X-ray, quiz bank and Secure SDLC after the first paint. -->
   <script defer src="data.js"></script>
   <script defer src="scenario-index.js"></script>
+  <script defer src="fix-match.js"></script>
   <script defer src="app.js"></script>
   <script defer src="engage.js"></script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -185,8 +186,8 @@
       <label class="field">Search errors, findings and tools
         <input id="doctor-q" type="search" placeholder="Paste an error: GH013, TOOMANYREQUESTS, runAsNonRoot, CKV_AWS_24..." autocomplete="off">
       </label>
+      <div id="doctor-result" aria-live="polite"></div>
       <div id="doctor-list" class="doctor-groups"></div>
-      <p class="muted" id="doctor-none" hidden>Nothing matches. Try a tool name (trivy, cosign, checkov) or a shorter part of the error.</p>
       <div id="doctor-out"></div>
       <p class="note">Also as a plain page without JavaScript: <a href="problems.html">every problem on one page</a>.</p>
     </section>

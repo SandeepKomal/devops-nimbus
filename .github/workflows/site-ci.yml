@@ -39,5 +39,8 @@ jobs:
       - name: problems.html is up to date
         run: node tests/check_problems.js
 
+      - name: Error search (right answer first, no answer for other tools' errors)
+        run: node tests/check_fix_search.js
+
       - name: Fuzz the simulator and the X-ray
         run: node tests/fuzz_playground.js 3000

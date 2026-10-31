@@ -45,7 +45,7 @@
 - **Path**: fourteen levels from shift-left basics to incident response, each tied to the workflows below, with a hands-on lab.
 - **Playground**: a pipeline simulator in the browser: a practice repository (Python code, dependencies, Dockerfile, Terraform, Kubernetes manifests, CI workflow, git history) and simulated scanners (gitleaks, Semgrep, OSV-Scanner, Trivy, Grype, Syft, cosign, Checkov, kube-linter, conftest, zizmor, Scorecard, ZAP). 49 scenarios from a committed AWS key to a live incident.
 - **Pipeline X-ray**: paste a workflow, Dockerfile, Terraform or Kubernetes manifest; every line is explained and security issues are flagged.
-- **Troubleshoot**: scanner findings and error messages with cause, confirmation, fix and prevention; also as a plain page, `site/problems.html`.
+- **Troubleshoot**: 58 scanner findings and error messages with cause, confirmation, fix and prevention; also as a plain page, `site/problems.html`. Paste a whole log: it opens an answer only when the text has the entry's own error line or code, and otherwise says it has no exact answer.
 - **Quiz**, **Cheat sheet** and an interactive map of the **secure SDLC**.
 - **Scoreboard**: your score, a skill radar, learning uptime and timed on-call shifts; **Download my progress** and **Load my progress** move it to another device.
 
@@ -55,7 +55,7 @@ They are allowlisted, with comments, in `.gitleaks.toml`, `trivy-secret.yaml`, `
 Run the site's checks with Node (no install needed):
 
 ```bash
-node tests/check_site_data.js && node tests/check_playground.js && node tests/check_xray.js && node tests/check_problems.js && node tests/fuzz_playground.js
+node tests/check_site_data.js && node tests/check_playground.js && node tests/check_xray.js && node tests/check_problems.js && node tests/check_fix_search.js && node tests/fuzz_playground.js
 node scripts/build-problems.js   # after changing troubleshooting entries in site/data.js
 node scripts/build-scenario-index.js  # after adding or renaming a scenario, quiz question or X-ray example
 ```
@@ -172,7 +172,7 @@ Some workflows are conditional/manual because this is a security lab and may not
 
 ## Troubleshooting
 
-Paste a scanner finding or error message into [Troubleshoot](https://sandeepkomal.github.io/DevSecOps/#doctor) on the site, or search [every error on one page](https://sandeepkomal.github.io/DevSecOps/problems.html). Each entry gives the cause, how to confirm it, the fix and how to prevent it.
+Paste a scanner finding or error message into [Troubleshoot](https://sandeepkomal.github.io/DevSecOps/#doctor) on the site, or search [every error on one page](https://sandeepkomal.github.io/DevSecOps/problems.html). Each entry gives the cause, how to confirm it, the fix and how to prevent it. Log prefixes, timestamps and names are ignored; an error from another tool gets "No exact answer for this error yet" rather than a guess. `tests/fix_search_corpus.js` holds the real-world errors the search is tested against.
 
 ## Contributing
 

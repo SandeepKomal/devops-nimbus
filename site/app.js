@@ -272,28 +272,47 @@
   }
 
   // --- troubleshoot -----------------------------------------------------------------------
-  // Pasted errors carry run-specific noise (timestamps, hashes, IDs); match on words.
-  const words = (s) => String(s).toLowerCase().replace(/[0-9a-f]{12,}/g, " ").split(/[^a-z0-9_.\-/]+/).filter((w) => w.length > 2);
-  const haystack = (d) => [d.title, d.error, d.tool, d.cause, d.group, ...d.confirm, ...d.fix, d.prevent].join(" ").toLowerCase();
   function buildDoctorList() {
     $("#doctor-list").replaceChildren(...Q.doctorGroups.map(([name, ids]) => h("div.doctor-group", null,
       h("div.doctor-group-name", null, name, h("span.doctor-group-count", null, String(ids.length))),
       h("div.doctor-group-items", null, ids.map((id) => h("button.chip", { type: "button", "data-id": id, "aria-pressed": "false", onclick: () => go("fix/" + id) }, Q.doctor.find((d) => d.id === id).title))))));
   }
-  // Short queries must all match; long pasted errors rank by how many words match.
+  // The search names an answer only when the text carries one of the entry's strong
+  // signals (fix-match.js): a code, a rule id or its distinctive error line. Otherwise
+  // it says so, and offers entries that share distinctive words as "related, may not apply".
+  const titleOfFix = (id) => Q.doctor.find((d) => d.id === id).title;
+  const fixChip = (id) => h("a.chip", { href: "#fix/" + id }, titleOfFix(id));
+  let searchOpened = null;
   function filterDoctor() {
-    const q = words($("#doctor-q").value);
-    const scores = new Map(Q.doctor.map((d) => { const hay = haystack(d); const hit = q.filter((w) => hay.includes(w)).length; return [d.id, q.length <= 3 ? (hit === q.length ? 1 : 0) : hit / q.length]; }));
-    const best = Math.max(0, ...scores.values());
+    const r = window.DSFixMatch.search($("#doctor-q").value, Q.doctor, Q.doctorSignals);
+    // The list is for browsing: all of it when the box is empty, the entries for a tool name, or nothing.
+    const keep = r.mode === "empty" ? null : new Set(r.mode === "browse" ? r.ids : []);
     let shown = 0;
     for (const g of document.querySelectorAll(".doctor-group")) {
       let n = 0;
-      for (const b of g.querySelectorAll("button")) { b.hidden = q.length > 0 && (scores.get(b.dataset.id) === 0 || (q.length > 3 && scores.get(b.dataset.id) < Math.max(0.3, best * 0.6))); if (!b.hidden) n++; }
+      for (const b of g.querySelectorAll("button")) { b.hidden = keep != null && !keep.has(b.dataset.id); if (!b.hidden) n++; }
       g.hidden = !n;
       g.querySelector(".doctor-group-count").textContent = String(n);
       shown += n;
     }
-    $("#doctor-none").hidden = shown > 0;
+    $("#doctor-list").hidden = shown === 0;
+    const res = $("#doctor-result");
+    if (r.mode === "answer") {
+      res.replaceChildren(h("p.match-k", null, "Best match for this error"));
+      if (r.also.length) res.append(h("div.related", null, h("span.muted.small", null, "Also close:"), r.also.map(fixChip)));
+      if (searchOpened !== r.best) renderDoctor(Q.doctor.findIndex((d) => d.id === r.best), true);
+      searchOpened = r.best;
+      return;
+    }
+    if (r.mode === "none") {
+      res.replaceChildren(h("div.no-answer", null,
+        h("h3", null, "No exact answer for this error yet"),
+        h("p", null, "Search with the key line of the error, the one with the message or code, without timestamps, names or paths."),
+        r.related.length ? h("div.related", null, h("span.muted.small", null, "Related, may not apply:"), r.related.map(fixChip)) : null));
+    } else res.replaceChildren();
+    // Clear an answer the search opened; keep one opened from a link.
+    if (searchOpened || r.mode !== "empty") { $("#doctor-out").replaceChildren(); document.querySelectorAll("#doctor-list button").forEach((b) => b.setAttribute("aria-pressed", "false")); }
+    searchOpened = null;
   }
   function renderDoctor(i, fromRoute) {
     const d = Q.doctor[i];
@@ -408,6 +427,17 @@
   $("#xray-clear").addEventListener("click", () => { $("#xray-input").value = ""; $("#xray-result").hidden = true; $("#xray-view").hidden = true; $("#xray-error").hidden = true; $("#xray-input").focus(); });
   $("#xray-input").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) explainPasted(); });
   $("#doctor-q").addEventListener("input", filterDoctor);
+  // A one-line box drops a paste's line breaks and runs the lines together; keep them as spaces.
+  const pasteOneLine = (e) => {
+    const t = e.clipboardData && e.clipboardData.getData("text");
+    if (!t || !/[\r\n]/.test(t)) return;
+    e.preventDefault();
+    const el = e.currentTarget;
+    el.setRangeText(t.split(/[\r\n]+/).map((l) => l.trim()).filter(Boolean).join(" "), el.selectionStart, el.selectionEnd, "end");
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  $("#doctor-q").addEventListener("paste", pasteOneLine);
+  $("#door-q").addEventListener("paste", pasteOneLine);
   // The home page's "Something broken?" box hands the pasted finding to Troubleshoot.
   const doorGo = () => { $("#doctor-q").value = $("#door-q").value; filterDoctor(); go("doctor"); setTimeout(() => $("#doctor-q").focus()); };
   $("#door-go").addEventListener("click", doorGo);
