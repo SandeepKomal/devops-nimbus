@@ -279,6 +279,9 @@ pre.start .cm { color: var(--muted); }
 .doctor-group .chip { font-size: .82rem; padding: 6px 12px; text-align: left; }
 .doctor-group .chip[hidden] { display: none; }
 #doctor-out { scroll-margin-top: 72px; }
+.no-answer h3 { margin: 0 0 6px; font-size: 1.1rem; }
+.no-answer p { margin: 0; color: var(--muted); }
+.no-answer .doctor-practise { margin-top: 14px; }
 .answer h3 { margin: 0; font-size: 1.3rem; }
 .answer-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .answer h4 { margin: 18px 0 6px; font-size: .82rem; color: var(--muted); font-weight: 600; letter-spacing: 0; }

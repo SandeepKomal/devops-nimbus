@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="style.css">
   <!-- Only what the first screen needs, fetched alongside the stylesheet; app.js loads the playground, X-ray, quiz bank and architecture after the first paint. -->
   <script defer src="data.js"></script>
+  <script defer src="fixsearch.js"></script>
   <script defer src="scenario-index.js"></script>
   <script defer src="app.js"></script>
   <script defer src="engage.js"></script>
@@ -227,7 +228,6 @@ gh run watch</code></pre>
         <input id="doctor-q" type="search" placeholder="Paste an error: Resource not accessible by integration" autocomplete="off">
       </label>
       <div id="doctor-list" class="doctor-groups"></div>
-      <p class="muted" id="doctor-none" hidden>No answer matches. Try fewer words, or a tool name such as cache, OIDC or artifact.</p>
       <div id="doctor-out"></div>
       <p class="note">Every answer is also on the <a href="problems.html">problems page</a>, plain HTML that works without JavaScript.</p>
     </section>

@@ -44,7 +44,7 @@
   }
   const practise = (id) => { location.hash = "play/" + id; };
 
-  // The first screen needs only data.js, scenario-index.js (a small index of the
+  // The first screen needs only data.js, fixsearch.js, scenario-index.js (a small index of the
   // playground's incidents), this file and engage.js. The rest loads in the
   // background after the first paint, or at once when something needs it.
   const LAZY = { quiz: ["quiz-bank.js"], xray: ["yaml.js", "xray.js"], play: ["yaml.js", "engine.js", "scenarios.js", "playground.js"], arch: ["architecture.js"] };
@@ -318,39 +318,48 @@
   }
 
   // --- Troubleshoot: search over symptoms and pasted error text ------------------------
-  const words = (s) => s.toLowerCase().replace(/[^a-z0-9.@/_-]+/g, " ").split(" ").filter((w) => w.length > 2);
   function buildDoctorList() {
     const index = new Map(Q.doctor.map((d, i) => [d.id, i]));
     $("#doctor-list").replaceChildren(...Q.doctorGroups.map(([name, ids]) => h("div.doctor-group", null,
       h("div.doctor-group-name", null, name, h("span.doctor-group-count", null, String(ids.length))),
-      h("div.doctor-group-items", null, ids.map((id) => h("button.chip", { type: "button", "data-index": index.get(id), "aria-pressed": "false", onclick: () => { location.hash = "fix/" + id; } }, Q.doctor[index.get(id)].title))))));
+      h("div.doctor-group-items", null, ids.map((id) => h("button.chip", { type: "button", "data-index": index.get(id), "data-id": id, "aria-pressed": "false", onclick: () => { location.hash = "fix/" + id; } }, Q.doctor[index.get(id)].title))))));
   }
-  // A pasted error line matches on its words; symptoms and tool names too. Best matches first.
-  function scoreDoctor(d, q) {
-    const hay = [d.title, d.error, d.symptom, d.cause, ...d.confirm, d.fix].join(" ").toLowerCase();
-    if (q.length > 12 && hay.includes(q.toLowerCase().trim())) return 100;
-    const w = words(q);
-    if (!w.length) return 1;
-    return w.filter((x) => hay.includes(x)).length / w.length;
-  }
+  // fixsearch.js decides: an answer only on a strong match (a key line or error code),
+  // a few typed words browse the list, and anything else says plainly there is no answer.
   function renderDoctorList() {
     const q = $("#doctor-q").value;
+    const r = window.AQFix.search(Q.doctor, q);
+    const keep = new Set(r.kind === "answer" ? r.strong : r.browse);
     let shown = 0;
-    const best = [];
     for (const group of document.querySelectorAll(".doctor-group")) {
       let n = 0;
       for (const b of group.querySelectorAll("button")) {
-        const s = scoreDoctor(Q.doctor[b.dataset.index], q);
-        b.hidden = q.trim() ? s < 0.6 : false;
-        if (!b.hidden) { n++; best.push([s, Number(b.dataset.index)]); }
+        b.hidden = r.kind !== "empty" && !keep.has(b.dataset.id);
+        if (!b.hidden) n++;
       }
       group.hidden = !n;
       group.querySelector(".doctor-group-count").textContent = String(n);
       shown += n;
     }
-    $("#doctor-none").hidden = shown > 0;
-    best.sort((a, b) => b[0] - a[0]);
-    if (q.trim().length > 12 && best.length && best[0][0] >= 0.6) renderDoctor(best[0][1], true);
+    $("#doctor-list").hidden = !shown;
+    if (r.kind === "answer") { renderDoctor(Q.doctor.findIndex((d) => d.id === r.top), true); return; }
+    document.querySelectorAll("#doctor-list button").forEach((b) => b.setAttribute("aria-pressed", "false"));
+    if (r.kind !== "none") { $("#doctor-out").replaceChildren(); return; }
+    const byId = Object.fromEntries(Q.doctor.map((d) => [d.id, d]));
+    $("#doctor-out").replaceChildren(h("article.card.no-answer", { "aria-live": "polite" },
+      h("h3", null, "No exact answer for this error yet"),
+      h("p", null, "Search again with the key line of the error, the one that says what failed, without names, paths or ids."),
+      r.related.length ? h("div.doctor-practise", null, h("span.muted.small", null, "Related, may not apply:"),
+        r.related.map((id) => h("a.chip", { href: "#fix/" + id }, byId[id].title))) : null));
+  }
+  // A search box drops the line breaks of a pasted log; keep them as spaces so words stay apart.
+  function pasteAsOneLine(e) {
+    const text = e.clipboardData && e.clipboardData.getData("text");
+    if (!text || !/[\r\n]/.test(text)) return;
+    e.preventDefault();
+    const el = e.currentTarget;
+    el.setRangeText(text.replace(/\s*[\r\n]+\s*/g, " ").trim(), el.selectionStart, el.selectionEnd, "end");
+    el.dispatchEvent(new Event("input", { bubbles: true }));
   }
   function renderDoctor(index, quiet) {
     const d = Q.doctor[index];
@@ -489,6 +498,8 @@
   $("#xray-edit-btn").addEventListener("click", () => { editXray(); $("#xray-input").focus(); });
   buildDoctorList();
   $("#doctor-q").addEventListener("input", renderDoctorList);
+  $("#doctor-q").addEventListener("paste", pasteAsOneLine);
+  $("#door-q").addEventListener("paste", pasteAsOneLine);
   // The home page's "Something broken?" box hands the pasted error to Troubleshoot.
   const doorGo = () => { $("#doctor-q").value = $("#door-q").value; go("doctor", () => { renderDoctorList(); $("#doctor-q").focus(); }); };
   $("#door-go").addEventListener("click", doorGo);

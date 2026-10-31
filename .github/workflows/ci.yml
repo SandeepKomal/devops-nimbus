@@ -62,3 +62,5 @@ jobs:
         run: |
           node tests/check_site_data.js
           node tests/check_xray.js
+      - name: Troubleshoot search on real pasted errors
+        run: node tests/check_fix_search.js

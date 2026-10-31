@@ -89,6 +89,7 @@ assert.deepStrictEqual(Q.xrayFiles.map((f) => f.path).sort(), [...fs.readdirSync
 assert.strictEqual(fs.readFileSync(OUT, "utf8"), problems, "site/problems.html is out of date: run node tools/build-problems.js");
 const html = fs.readFileSync(path.join(root, "site/index.html"), "utf8");
 assert.match(html, new RegExp(`with ${SCENARIOS.length} real incidents`), "meta description counts the scenarios");
+assert.match(fs.readFileSync(path.join(root, "README.md"), "utf8"), new RegExp(`Troubleshoot\\*\\*: ${Q.doctor.length} error messages`), "README counts the Troubleshoot answers");
 assert.match(html, /GitHub® and GitHub Actions are trademarks of GitHub, Inc\. This project is independent and not affiliated with GitHub\./);
 for (const page of [html, problems]) {
   assert.ok(!/\sstyle="|\son[a-z]+="|<script>/.test(page), "no inline styles, handlers or scripts");

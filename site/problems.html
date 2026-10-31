@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="GitHub Actions errors and how to fix them: 45 error messages, each with the cause, how to confirm it, the fix and how to prevent it.">
+  <meta name="description" content="GitHub Actions errors and how to fix them: 57 error messages, each with the cause, how to confirm it, the fix and how to prevent it.">
   <meta property="og:title" content="GitHub Actions errors and fixes · DevOps Nimbus">
   <meta property="og:description" content="Every common GitHub Actions error message, with cause, confirmation, fix and prevention.">
   <meta property="og:type" content="article">
@@ -23,7 +23,7 @@
   </header>
   <main class="wrap">
     <h1 class="problems-title">GitHub Actions errors and fixes</h1>
-    <p class="lede">45 error messages from real runs. Each has the exact text, why it happens, how to confirm it, the fix and how to prevent it. Then learn it for good: break and fix each one yourself in the <a href="index.html#playground">playground</a>.</p>
+    <p class="lede">57 error messages from real runs. Each has the exact text, why it happens, how to confirm it, the fix and how to prevent it. Then learn it for good: break and fix each one yourself in the <a href="index.html#playground">playground</a>.</p>
     <nav class="toc card" aria-label="Problems">
       <h2>The workflow does not start</h2>
       <ul>
@@ -34,6 +34,7 @@
         <li><a href="#named-value">Unrecognized named-value: 'secrets'</a></li>
         <li><a href="#unable-to-resolve">Unable to resolve action</a></li>
         <li><a href="#billing">Recent account payments have failed</a></li>
+        <li><a href="#no-dispatch">Workflow does not have 'workflow_dispatch' trigger</a></li>
       </ul>
       <h2>Merging and required checks</h2>
       <ul>
@@ -44,12 +45,17 @@
       <ul>
         <li><a href="#exit-code">Process completed with exit code 1</a></li>
         <li><a href="#command-not-found">command not found (exit code 127)</a></li>
+        <li><a href="#oom-killed">Killed: exit code 137 (out of memory)</a></li>
+        <li><a href="#runner-lost">The runner lost communication with the server</a></li>
         <li><a href="#canceled">The operation was canceled</a></li>
         <li><a href="#max-time">Exceeded the maximum execution time</a></li>
         <li><a href="#waiting-runner">Waiting for a runner to pick up this job</a></li>
         <li><a href="#no-space">No space left on device</a></li>
         <li><a href="#git-describe">fatal: No names found, cannot describe anything</a></li>
         <li><a href="#service-unreachable">Service container unreachable</a></li>
+        <li><a href="#docker-rate-limit">toomanyrequests: You have reached your pull rate limit</a></li>
+        <li><a href="#dubious-ownership">detected dubious ownership in repository</a></li>
+        <li><a href="#env-file-format">Unable to process file command 'env' successfully</a></li>
         <li><a href="#python-version">The version '3.1' was not found</a></li>
         <li><a href="#windows-shell">A step fails only on Windows</a></li>
         <li><a href="#lfs-pointer">Files contain version https://git-lfs.github.com/spec/v1</a></li>
@@ -64,10 +70,15 @@
         <li><a href="#token-no-trigger">A push by the workflow starts no other workflow</a></li>
         <li><a href="#rate-limit">API rate limit exceeded for installation</a></li>
         <li><a href="#skip-output">Skip output since it may contain secret</a></li>
+        <li><a href="#bad-credentials">Bad credentials (HTTP 401)</a></li>
+        <li><a href="#input-required">Input required and not supplied</a></li>
+        <li><a href="#private-clone">could not read Username: terminal prompts disabled</a></li>
+        <li><a href="#workflow-scope">Refusing to update a workflow without workflows permission</a></li>
       </ul>
       <h2>Caching and artifacts</h2>
       <ul>
         <li><a href="#cache-miss">Cache not found for input keys</a></li>
+        <li><a href="#cache-exists">Unable to reserve cache: another job may be creating this cache</a></li>
         <li><a href="#pip-no-file">No file matched to [**/requirements.txt]</a></li>
         <li><a href="#lockfile-not-found">Dependencies lock file is not found</a></li>
         <li><a href="#artifact-not-found">Unable to download artifact(s): Artifact not found</a></li>
@@ -93,6 +104,7 @@
         <li><a href="#local-action">Can't find 'action.yml'</a></li>
         <li><a href="#shell-missing">Required property is missing: shell</a></li>
         <li><a href="#invalid-secret">Invalid secret, X is not defined in the referenced workflow</a></li>
+        <li><a href="#called-workflow">error parsing called workflow: workflow was not found</a></li>
       </ul>
     </nav>
     <section class="card answer" id="invalid-yaml">
@@ -213,6 +225,23 @@ gh api repos/actions/checkout/releases/latest --jq .tag_name</code></pre>
       <p>Cancel superseded runs with concurrency, add timeouts, and avoid macOS and Windows minutes (10 and 2 times as expensive) where Linux will do.</p>
       <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/stale-runs">Every push to a pull request runs to the end</a>, <a href="index.html#play/matrix-size">The matrix makes 60 jobs</a>, then take <a href="index.html#path">Level 05 · Fast and reliable builds</a>. <a href="index.html#fix/billing">Open in the app</a>.</p>
     </section>
+    <section class="card answer" id="no-dispatch">
+      <h2>Workflow does not have 'workflow_dispatch' trigger</h2>
+      <h3>Error</h3>
+      <pre class="err"><code>could not create workflow dispatch event: HTTP 422: Workflow does not have 'workflow_dispatch' trigger</code></pre>
+      <h3>Symptom</h3>
+      <p><code>gh workflow run</code> fails, or the Run workflow button is missing in the Actions tab.</p>
+      <h3>Why it happens</h3>
+      <p>The workflow file on the branch you run it from has no <code>workflow_dispatch:</code> under <code>on:</code>. The Run workflow button appears only once the file with that trigger is on the default branch.</p>
+      <h3>Confirm</h3>
+      <pre><code>gh workflow view ci.yml --yaml | grep -n -A4 '^on:'
+gh workflow run ci.yml --ref &lt;branch&gt;</code></pre>
+      <h3>Fix</h3>
+      <p>Add <code>workflow_dispatch:</code> to <code>on:</code> and merge it to the default branch. Before that, <code>gh workflow run ci.yml --ref &lt;branch&gt;</code> runs it from a branch whose file has the trigger.</p>
+      <h3>Prevent</h3>
+      <p>Add workflow_dispatch to workflows you may need to run by hand, with inputs for what changes between runs.</p>
+      <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/dispatch-input">workflow_dispatch input is empty</a>, then take <a href="index.html#path">Level 03 · Deciding at run time</a>. <a href="index.html#fix/no-dispatch">Open in the app</a>.</p>
+    </section>
     <section class="card answer" id="exit-code">
       <h2>Process completed with exit code 1</h2>
       <h3>Error</h3>
@@ -247,6 +276,41 @@ echo &quot;$PATH&quot;</code></pre>
       <h3>Prevent</h3>
       <p>Pin tool versions and install them explicitly.</p>
       <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/exit-code">Process completed with exit code 1</a>, then take <a href="index.html#path">Level 01 · Your first workflow</a>. <a href="index.html#fix/command-not-found">Open in the app</a>.</p>
+    </section>
+    <section class="card answer" id="oom-killed">
+      <h2>Killed: exit code 137 (out of memory)</h2>
+      <h3>Error</h3>
+      <pre class="err"><code>Killed
+Error: Process completed with exit code 137.</code></pre>
+      <h3>Symptom</h3>
+      <p>A build or test step dies suddenly, often with <code>Killed</code> as its last line; Node.js may print <code>JavaScript heap out of memory</code> instead.</p>
+      <h3>Why it happens</h3>
+      <p>Exit code 137 is 128 + 9: the process got SIGKILL, almost always from the kernel's out-of-memory killer because the job used more memory than the runner has. Parallel test workers, large webpack or Gradle builds and Docker builds are the usual causes. Node.js stops on its own at its heap limit with <code>JavaScript heap out of memory</code>.</p>
+      <h3>Confirm</h3>
+      <pre><code>free -m   # in a step before the heavy one
+sudo dmesg | grep -i -E 'killed process|out of memory'   # in a later step with if: always()</code></pre>
+      <h3>Fix</h3>
+      <p>Use less memory at once: fewer parallel workers (<code>jest --maxWorkers=2</code>, <code>make -j2</code>, Gradle <code>--max-workers=2</code>), or split the job. For Node.js, raise its heap with <code>NODE_OPTIONS=--max-old-space-size=4096</code> when the runner has that memory. Otherwise use a larger runner.</p>
+      <h3>Prevent</h3>
+      <p>Set worker counts in CI explicitly instead of letting tools use every core.</p>
+      <p class="note"><strong>Now learn it:</strong> take <a href="index.html#path">Level 05 · Fast and reliable builds</a>. <a href="index.html#fix/oom-killed">Open in the app</a>.</p>
+    </section>
+    <section class="card answer" id="runner-lost">
+      <h2>The runner lost communication with the server</h2>
+      <h3>Error</h3>
+      <pre class="err"><code>The hosted runner: GitHub Actions 2 lost communication with the server. Anything in your workflow that terminates the runner process, starves it for CPU/Memory, or blocks its network access can cause this error.</code></pre>
+      <h3>Symptom</h3>
+      <p>A job ends without a failing step, often after a step that used a lot of memory or CPU.</p>
+      <h3>Why it happens</h3>
+      <p>The runner stopped reporting: the machine ran out of memory or CPU (the same pressure that gives exit code 137), a step stopped or restarted the runner, a self-hosted machine went offline or shut down, or the network dropped. A hosted runner is occasionally lost for reasons outside your workflow.</p>
+      <h3>Confirm</h3>
+      <pre><code>gh run view &lt;run-id&gt; --log | tail -50   # the last step that ran
+# self-hosted: the runner's _diag/Runner_*.log and _diag/Worker_*.log</code></pre>
+      <h3>Fix</h3>
+      <p>Re-run the job once. If it happens again, reduce memory and CPU use in the last step (fewer parallel workers, smaller builds) or use a larger runner. On a self-hosted runner, check its memory, disk and network, and that nothing stops the runner service during a job.</p>
+      <h3>Prevent</h3>
+      <p>Set timeout-minutes and explicit worker counts; watch self-hosted runners' memory and disk.</p>
+      <p class="note"><strong>Now learn it:</strong> take <a href="index.html#path">Level 05 · Fast and reliable builds</a>. <a href="index.html#fix/runner-lost">Open in the app</a>.</p>
     </section>
     <section class="card answer" id="canceled">
       <h2>The operation was canceled</h2>
@@ -349,6 +413,55 @@ pg_isready -h localhost -p 5432</code></pre>
       <h3>Prevent</h3>
       <p>Write the connection settings for where the steps run.</p>
       <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/service-db">getaddrinfo EAI_AGAIN postgres</a>, then take <a href="index.html#path">Level 05 · Fast and reliable builds</a>. <a href="index.html#fix/service-unreachable">Open in the app</a>.</p>
+    </section>
+    <section class="card answer" id="docker-rate-limit">
+      <h2>toomanyrequests: You have reached your pull rate limit</h2>
+      <h3>Error</h3>
+      <pre class="err"><code>Error response from daemon: toomanyrequests: You have reached your pull rate limit. You may increase the limit by authenticating and upgrading: https://www.docker.com/increase-rate-limit</code></pre>
+      <h3>Symptom</h3>
+      <p>Pulling images from Docker Hub fails now and then: in a build, a <code>services:</code> container or a <code>container:</code> job.</p>
+      <h3>Why it happens</h3>
+      <p>Docker Hub limits how many images anonymous clients pull per IP address, and a runner's address can be shared with many other jobs. Pulls without a login hit the limit first.</p>
+      <h3>Confirm</h3>
+      <pre><code>gh run view &lt;run-id&gt; --log | grep -i toomanyrequests</code></pre>
+      <h3>Fix</h3>
+      <p>Log in before pulling: docker/login-action with a Docker Hub username and access token stored as secrets, and <code>credentials:</code> for <code>services:</code> and <code>container:</code> images. Or pull a copy of the image from ghcr.io or your own registry.</p>
+      <h3>Prevent</h3>
+      <p>Keep copies of the base images you depend on in your own registry, and cache layers so builds pull less.</p>
+      <p class="note"><strong>Now learn it:</strong> take <a href="index.html#path">Level 05 · Fast and reliable builds</a>. <a href="index.html#fix/docker-rate-limit">Open in the app</a>.</p>
+    </section>
+    <section class="card answer" id="dubious-ownership">
+      <h2>detected dubious ownership in repository</h2>
+      <h3>Error</h3>
+      <pre class="err"><code>fatal: detected dubious ownership in repository at '/__w/shop/shop'</code></pre>
+      <h3>Symptom</h3>
+      <p>Git commands fail in a job that runs in a container, or on a self-hosted runner, although checkout passed.</p>
+      <h3>Why it happens</h3>
+      <p>Git refuses to work in a repository owned by another user (since Git 2.35.2). In a container job, the workspace is mounted from the runner and owned by a different user id than the one the container runs as.</p>
+      <h3>Confirm</h3>
+      <pre><code>id; ls -ld &quot;$GITHUB_WORKSPACE&quot;   # in the failing step</code></pre>
+      <h3>Fix</h3>
+      <p>Mark the workspace safe before the git commands: <code>git config --global --add safe.directory &quot;$GITHUB_WORKSPACE&quot;</code>. actions/checkout does this for its own git commands only.</p>
+      <h3>Prevent</h3>
+      <p>Add the safe.directory line once in the job's first step instead of in each script.</p>
+      <p class="note"><strong>Now learn it:</strong> take <a href="index.html#path">Level 05 · Fast and reliable builds</a>. <a href="index.html#fix/dubious-ownership">Open in the app</a>.</p>
+    </section>
+    <section class="card answer" id="env-file-format">
+      <h2>Unable to process file command 'env' successfully</h2>
+      <h3>Error</h3>
+      <pre class="err"><code>Error: Unable to process file command 'env' successfully.
+Error: Invalid format 'second line of the value'</code></pre>
+      <h3>Symptom</h3>
+      <p>A step that writes to <code>$GITHUB_ENV</code> or <code>$GITHUB_OUTPUT</code> passes, then the runner fails while reading it.</p>
+      <h3>Why it happens</h3>
+      <p>Each line of those files must be <code>name=value</code>. A value with line breaks (JSON, a key, command output) needs the delimiter form, and the closing delimiter must be alone on its own line.</p>
+      <h3>Confirm</h3>
+      <pre><code>cat &quot;$GITHUB_ENV&quot;   # at the end of the step that writes it</code></pre>
+      <h3>Fix</h3>
+      <p>Write multi-line values as <code>{ echo 'CONFIG&lt;&lt;EOF'; cat config.json; echo 'EOF'; } &gt;&gt; &quot;$GITHUB_ENV&quot;</code>, with a delimiter that cannot appear in the value, or make JSON one line with <code>jq -c</code>.</p>
+      <h3>Prevent</h3>
+      <p>Keep outputs to one line where you can; use a random delimiter for content you did not write.</p>
+      <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/set-output">The set-output command is deprecated</a>, <a href="index.html#play/job-outputs">needs.&lt;job&gt;.outputs is empty</a>, then take <a href="index.html#path">Level 03 · Deciding at run time</a>. <a href="index.html#fix/env-file-format">Open in the app</a>.</p>
     </section>
     <section class="card answer" id="python-version">
       <h2>The version '3.1' was not found</h2>
@@ -570,6 +683,74 @@ git lfs ls-files</code></pre>
       <p>Store only real credentials as secrets.</p>
       <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/secret-output">Skip output since it may contain secret</a>, then take <a href="index.html#path">Level 04 · Jobs that work together</a>. <a href="index.html#fix/skip-output">Open in the app</a>.</p>
     </section>
+    <section class="card answer" id="bad-credentials">
+      <h2>Bad credentials (HTTP 401)</h2>
+      <h3>Error</h3>
+      <pre class="err"><code>HttpError: Bad credentials</code></pre>
+      <h3>Symptom</h3>
+      <p>A step that calls the GitHub API with a stored token fails at once, though it worked before.</p>
+      <h3>Why it happens</h3>
+      <p>GitHub rejected the token: a personal access token that expired or was revoked, a secret holding the wrong value (extra spaces or a line break), or a GitHub App token used after it expired (they last one hour).</p>
+      <h3>Confirm</h3>
+      <pre><code>gh auth status   # in the step, with GH_TOKEN set to the same token
+gh secret list   # when was the secret last updated?</code></pre>
+      <h3>Fix</h3>
+      <p>Create a new token, store it with <code>gh secret set NAME</code>, and re-run. Where the GITHUB_TOKEN can do the job, use it: it is new for every run. For other repositories, prefer a GitHub App token from actions/create-github-app-token.</p>
+      <h3>Prevent</h3>
+      <p>Note each token's expiry date and renew it before then; prefer GitHub App tokens to personal ones.</p>
+      <p class="note"><strong>Now learn it:</strong> take <a href="index.html#path">Level 07 · Least privilege</a>. <a href="index.html#fix/bad-credentials">Open in the app</a>.</p>
+    </section>
+    <section class="card answer" id="input-required">
+      <h2>Input required and not supplied</h2>
+      <h3>Error</h3>
+      <pre class="err"><code>Error: Input required and not supplied: github-token</code></pre>
+      <h3>Symptom</h3>
+      <p>An action fails on its first line, naming one of its inputs.</p>
+      <h3>Why it happens</h3>
+      <p>The action marks that input as required and got no value: the <code>with:</code> key is missing or misspelt, or it comes from a secret that is empty in this run. Pull requests from forks and Dependabot get no Actions secrets, and a misspelt secret name is empty without an error.</p>
+      <h3>Confirm</h3>
+      <pre><code>grep -n -A6 'uses: &lt;the action&gt;' .github/workflows/*.yml
+gh secret list</code></pre>
+      <h3>Fix</h3>
+      <p>Pass the input under <code>with:</code> with the exact name in the action's action.yml. If it comes from a secret, make sure the secret exists for this run; skip the step for forks with <code>if: github.event.pull_request.head.repo.full_name == github.repository</code>.</p>
+      <h3>Prevent</h3>
+      <p>Read an action's inputs in its action.yml when you add it; fail early when a needed secret is empty.</p>
+      <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/fork-secret">Secret is empty on a fork pull request</a>, <a href="index.html#play/dependabot-secret">Secrets are empty on Dependabot pull requests</a>, then take <a href="index.html#path">Level 06 · Keeping secrets secret</a>. <a href="index.html#fix/input-required">Open in the app</a>.</p>
+    </section>
+    <section class="card answer" id="private-clone">
+      <h2>could not read Username: terminal prompts disabled</h2>
+      <h3>Error</h3>
+      <pre class="err"><code>fatal: could not read Username for 'https://github.com': terminal prompts disabled
+Error: The process '/usr/bin/git' failed with exit code 128</code></pre>
+      <h3>Symptom</h3>
+      <p>Checking out a second repository, a private submodule or a private Go module fails.</p>
+      <h3>Why it happens</h3>
+      <p>The GITHUB_TOKEN can read only the repository the workflow runs in. Git has no credentials for the other private repository and cannot ask for a password in CI, or GitHub answers <code>repository not found</code> because the token cannot see it.</p>
+      <h3>Confirm</h3>
+      <pre><code>cat .gitmodules
+gh api repos/&lt;owner&gt;/&lt;other-repo&gt; --jq .full_name   # with the token the step uses</code></pre>
+      <h3>Fix</h3>
+      <p>Give checkout a token that can read the other repository, <code>token: ${{ secrets.READ_TOKEN }}</code> (a fine-grained token with Contents: read on it, or a GitHub App token), with <code>submodules: recursive</code> for submodules; or an SSH deploy key with <code>ssh-key:</code>.</p>
+      <h3>Prevent</h3>
+      <p>Give each workflow read access only to the repositories it needs, and prefer GitHub App tokens to personal ones.</p>
+      <p class="note"><strong>Now learn it:</strong> take <a href="index.html#path">Level 07 · Least privilege</a>. <a href="index.html#fix/private-clone">Open in the app</a>.</p>
+    </section>
+    <section class="card answer" id="workflow-scope">
+      <h2>Refusing to update a workflow without workflows permission</h2>
+      <h3>Error</h3>
+      <pre class="err"><code>! [remote rejected] HEAD -&gt; update-deps (refusing to allow a GitHub App to create or update workflow `.github/workflows/ci.yml` without `workflows` permission)</code></pre>
+      <h3>Symptom</h3>
+      <p>A step that pushes a branch fails when the commit changes a file under .github/workflows.</p>
+      <h3>Why it happens</h3>
+      <p>Changing workflow files needs its own permission. The GITHUB_TOKEN cannot be given it; a GitHub App needs Workflows: write, and a personal access token the <code>workflow</code> scope (classic) or Workflows: write (fine-grained).</p>
+      <h3>Confirm</h3>
+      <pre><code>git diff --name-only origin/main...HEAD | grep '^.github/workflows/'</code></pre>
+      <h3>Fix</h3>
+      <p>Leave workflow files out of the bot's commits, or push with a GitHub App token that has Workflows: write. Changes to workflows deserve a human review anyway.</p>
+      <h3>Prevent</h3>
+      <p>Let Dependabot update action versions in workflows: it has that permission.</p>
+      <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/write-all">permissions: write-all on a lint job</a>, then take <a href="index.html#path">Level 07 · Least privilege</a>. <a href="index.html#fix/workflow-scope">Open in the app</a>.</p>
+    </section>
     <section class="card answer" id="cache-miss">
       <h2>Cache not found for input keys</h2>
       <h3>Error</h3>
@@ -586,6 +767,22 @@ gh run view &lt;run-id&gt; --log | grep -i cache</code></pre>
       <h3>Prevent</h3>
       <p>Let setup-node or setup-python manage the cache with <code>cache:</code>.</p>
       <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/cache-key">Cache not found for input keys</a>, <a href="index.html#play/slow-build">The build takes 20 minutes</a>, then take <a href="index.html#path">Level 05 · Fast and reliable builds</a>. <a href="index.html#fix/cache-miss">Open in the app</a>.</p>
+    </section>
+    <section class="card answer" id="cache-exists">
+      <h2>Unable to reserve cache: another job may be creating this cache</h2>
+      <h3>Error</h3>
+      <pre class="err"><code>Failed to save: Unable to reserve cache with key npm-Linux-3e8f0f6a, another job may be creating this cache.</code></pre>
+      <h3>Symptom</h3>
+      <p>A warning in the cache's Post step; the job still passes.</p>
+      <h3>Why it happens</h3>
+      <p>A cache entry cannot be overwritten. One with that exact key already exists, saved by an earlier run, or another job in the run is saving it now, often matrix jobs that share one key.</p>
+      <h3>Confirm</h3>
+      <pre><code>gh cache list --key npm-</code></pre>
+      <h3>Fix</h3>
+      <p>Nothing is broken if the content is the same. To store new content, change the key: include <code>hashFiles(...)</code> of the lockfile, and the matrix values when jobs build different content (<code>${{ runner.os }}-${{ matrix.node }}</code>).</p>
+      <h3>Prevent</h3>
+      <p>Key caches on what they contain, with restore-keys for a partial match.</p>
+      <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/cache-key">Cache not found for input keys</a>, then take <a href="index.html#path">Level 05 · Fast and reliable builds</a>. <a href="index.html#fix/cache-exists">Open in the app</a>.</p>
     </section>
     <section class="card answer" id="pip-no-file">
       <h2>No file matched to [**/requirements.txt]</h2>
@@ -845,6 +1042,23 @@ Error: Credentials could not be loaded, please check your action inputs: Could n
       <h3>Prevent</h3>
       <p>Document a reusable workflow's inputs and secrets at the top of its file.</p>
       <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/reusable-secrets">Reusable workflow gets empty secrets</a>, then take <a href="index.html#path">Level 09 · Write it once</a>. <a href="index.html#fix/invalid-secret">Open in the app</a>.</p>
+    </section>
+    <section class="card answer" id="called-workflow">
+      <h2>error parsing called workflow: workflow was not found</h2>
+      <h3>Error</h3>
+      <pre class="err"><code>error parsing called workflow &quot;.github/workflows/ci.yml&quot; -&gt; &quot;nimbus/shared/.github/workflows/build.yml@main&quot; : workflow was not found.</code></pre>
+      <h3>Symptom</h3>
+      <p>A workflow that calls a reusable workflow fails at once, before any job.</p>
+      <h3>Why it happens</h3>
+      <p>The <code>uses:</code> path is wrong (<code>owner/repo/.github/workflows/file.yml@ref</code>, or <code>./.github/workflows/file.yml</code> in the same repository), the ref does not exist, or the called workflow's private or internal repository does not allow access from this one. A file without <code>on: workflow_call</code> is not reusable.</p>
+      <h3>Confirm</h3>
+      <pre><code>gh api 'repos/&lt;owner&gt;/&lt;repo&gt;/contents/.github/workflows/build.yml?ref=main' --jq .path
+grep -n -A3 workflow_call .github/workflows/build.yml</code></pre>
+      <h3>Fix</h3>
+      <p>Correct the path and ref; in the called repository, allow access under Settings &gt; Actions &gt; General &gt; Access; add <code>on: workflow_call:</code> to the called file.</p>
+      <h3>Prevent</h3>
+      <p>Pin reusable workflows to a tag or commit SHA, as you would actions.</p>
+      <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/reusable-secrets">Reusable workflow gets empty secrets</a>, then take <a href="index.html#path">Level 09 · Write it once</a>. <a href="index.html#fix/called-workflow">Open in the app</a>.</p>
     </section>
   </main>
   <footer class="foot">
