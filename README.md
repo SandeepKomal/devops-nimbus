@@ -75,7 +75,7 @@ Then open `site/index.html` in a browser.
 
 | Path | What it holds |
 |---|---|
-| `site/` | The hub page, its styles and the track logos |
+| `site/` | The hub page and its styles |
 | `tests/check_hub.js` | Checks the page's security policy, links and totals |
 | `.github/workflows/ci.yml` | Runs the hub checks on pushes and pull requests |
 | `.github/workflows/pages.yml` | Publishes `site/` to GitHub Pages |
