@@ -721,12 +721,12 @@ kbd { font-size: .72rem; line-height: 1; color: var(--muted); background: var(--
 
 /* While a feature's code is still arriving, its space shows calm grey lines in the shape it will
    fill, and the first screen fades in once as one piece. Both stop for reduced motion. */
-.pg-scenarios:empty, .pg-map:empty, .pg-try:empty, #pg-files:empty, #pg-out:empty, #arch:empty, #quiz-list:empty {
+.pg-scenarios:empty, .pg-map:empty, .pg-try:empty, #pg-files:empty, main:has(.pg-scenarios:empty) #pg-out:empty, #arch:empty, #quiz-list:empty {
   border-radius: var(--radius-sm);
   background: repeating-linear-gradient(to bottom, var(--code-bg) 0 12px, transparent 12px 28px) 0 0 / 100% 100% no-repeat;
   animation: nimbus-skel 1.6s ease-in-out infinite alternate;
 }
-#pg-out:empty { background-image: repeating-linear-gradient(to bottom, color-mix(in srgb, #fff 9%, transparent) 0 10px, transparent 10px 24px); background-size: 70% 100%; }
+main:has(.pg-scenarios:empty) #pg-out:empty { background-image: repeating-linear-gradient(to bottom, color-mix(in srgb, #fff 9%, transparent) 0 10px, transparent 10px 24px); background-size: 70% 100%; }
 #pg-story:empty { background-image: repeating-linear-gradient(to bottom, var(--code-bg) 0 12px, transparent 12px 28px); background-position: 22px 18px; background-size: calc(100% - 44px) calc(100% - 36px); background-repeat: no-repeat; animation: nimbus-skel 1.6s ease-in-out infinite alternate; }
 .pg-map:empty { min-height: 162px; }
 #pg-files:empty { min-height: 113px; }
@@ -743,7 +743,7 @@ kbd { font-size: .72rem; line-height: 1; color: var(--muted); background: var(--
 #stage:not(:empty), #stats:not(:empty), #engage:not(:empty), #stages:not(:empty), #levels:not(:empty) { animation: nimbus-fade .2s ease-out both; }
 @keyframes nimbus-fade { from { opacity: 0; transform: translateY(4px); } }
 @media (prefers-reduced-motion: reduce) {
-  .pg-scenarios:empty, .pg-map:empty, .pg-try:empty, #pg-files:empty, #pg-out:empty, #pg-story:empty, #arch:empty, #quiz-list:empty, #pg-goal:empty { animation: none; }
+  .pg-scenarios:empty, .pg-map:empty, .pg-try:empty, #pg-files:empty, main:has(.pg-scenarios:empty) #pg-out:empty, #pg-story:empty, #arch:empty, #quiz-list:empty, #pg-goal:empty { animation: none; }
   #stage:not(:empty), #stats:not(:empty), #engage:not(:empty), #stages:not(:empty), #levels:not(:empty) { animation: none; }
 }
 
