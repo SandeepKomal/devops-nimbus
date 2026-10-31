@@ -86,8 +86,8 @@ h2 { margin: 0; font-size: clamp(32px, 5vw, 48px); letter-spacing: -0.02em; line
 .card .cmd span { color: var(--cb); }
 /* A short light in the track colour travels round each card's edge, each card at its own point. */
 @property --edge { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-.card::before { content: ""; position: absolute; inset: -3px -1px -1px; border-radius: inherit; padding: 2px; pointer-events: none;
-  background: conic-gradient(from var(--edge), transparent 0 74%, color-mix(in srgb, var(--ce) 35%, transparent) 86%, var(--ce) 96%, transparent 100%);
+.card::before { content: ""; position: absolute; inset: -3px -1px -1px; border-radius: inherit; padding: 2.5px; pointer-events: none;
+  background: conic-gradient(from var(--edge), transparent 0 64%, color-mix(in srgb, var(--ce) 55%, transparent) 80%, var(--ce) 90%, var(--ce) 97%, transparent 100%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   animation: edge 7s linear infinite; animation-delay: calc(var(--i, 0) * -0.7s); }
