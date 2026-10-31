@@ -102,7 +102,7 @@
     // A few typed words browse; anything shaped like a log line (a colon, a path, quotes) is a paste.
     const typed = !/[\r\n:/\\'"`]/.test(q) && text.split(" ").length <= 4 && text.length <= 40;
     if (typed && all.length) {
-      const hay = (d) => [d.title, d.error, d.symptom, d.cause, d.fix, ...d.confirm, ...(d.keys || []).map(String)].join(" ").toLowerCase();
+      const hay = (d) => [d.title, d.error, d.meaning, ...d.causes.flatMap((c) => [c.why, c.fix, ...c.check]), ...(d.keys || []).map(String)].join(" ").toLowerCase();
       out.browse = entries.filter((d) => all.every((w) => hay(d).includes(w))).map((d) => d.id);
       if (out.browse.length) { out.kind = "browse"; return out; }
     }

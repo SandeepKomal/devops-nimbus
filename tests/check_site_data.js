@@ -46,8 +46,14 @@ const docIds = Q.doctor.map((d) => d.id);
 assert.strictEqual(new Set(docIds).size, docIds.length, "doctor ids are unique");
 assert.deepStrictEqual(Q.doctorGroups.flatMap(([, list]) => list).sort(), [...docIds].sort(), "every answer is in exactly one group");
 for (const d of Q.doctor) {
-  for (const k of ["title", "error", "symptom", "cause", "fix", "prevent"]) assert.ok(d[k] && d[k].length > 5, `${d.id}: ${k}`);
-  assert.ok(/^[a-z0-9-]+$/.test(d.id) && d.confirm.length, `${d.id}: id and confirm`);
+  for (const k of ["title", "error", "meaning", "prevent"]) assert.ok(d[k] && d[k].length > 5, `${d.id}: ${k}`);
+  assert.ok(/^[a-z0-9-]+$/.test(d.id), `${d.id}: id`);
+  assert.ok(Array.isArray(d.causes) && d.causes.length, `${d.id}: at least one cause`);
+  for (const c of d.causes) {
+    assert.ok(c.why && c.why.length > 5 && c.fix && c.fix.length > 5, `${d.id}: every cause has why and fix`);
+    assert.ok(Array.isArray(c.check) && c.check.length && c.check.every((x) => x.trim()), `${d.id}: every cause has a check`);
+  }
+  for (const k of ["symptom", "cause", "confirm", "fix"]) assert.ok(!(k in d), `${d.id}: old field ${k} is gone`);
   assert.ok(Q.levels.some((l) => l.id === d.level), `${d.id}: level`);
   for (const id of d.scenarios) assert.ok(ids.has(id), `${d.id}: unknown scenario ${id}`);
 }

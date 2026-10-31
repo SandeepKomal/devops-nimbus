@@ -33,14 +33,18 @@ function build() {
       <h2>${esc(d.title)}</h2>
       <h3>Error</h3>
       <pre class="err"><code>${esc(d.error)}</code></pre>
-      <h3>Symptom</h3>
-      <p>${text(d.symptom)}</p>
-      <h3>Why it happens</h3>
-      <p>${text(d.cause)}</p>
-      <h3>Confirm</h3>
-      <pre><code>${esc(d.confirm.join("\n"))}</code></pre>
-      <h3>Fix</h3>
-      <p>${text(d.fix)}</p>
+      <h3>What it means</h3>
+      <p>${text(d.meaning)}</p>
+      <h3>${d.causes.length > 1 ? "Causes, most likely first" : "Cause"}</h3>
+      <ol class="causes">
+${d.causes.map((c) => `        <li class="cause">
+          <p class="cause-why">${text(c.why)}</p>
+          <p class="cause-label">Check</p>
+          <pre><code>${esc(c.check.join("\n"))}</code></pre>
+          <p class="cause-label">Fix</p>
+          <p>${text(c.fix)}</p>
+        </li>`).join("\n")}
+      </ol>
       <h3>Prevent</h3>
       <p>${text(d.prevent)}</p>
       <p class="note"><strong>Now learn it:</strong> ${practise ? `break and fix it yourself in ${practise}, then take` : "take"} <a href="index.html#path">Level ${lv.id} · ${esc(lv.title)}</a>. <a href="index.html#fix/${d.id}">Open in the app</a>.</p>
@@ -52,9 +56,9 @@ function build() {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="GitHub Actions errors and how to fix them: ${Q.doctor.length} error messages, each with the cause, how to confirm it, the fix and how to prevent it.">
+  <meta name="description" content="GitHub Actions errors and how to fix them: ${Q.doctor.length} error messages, each with what it means and every likely cause, with a check that proves it and its fix.">
   <meta property="og:title" content="GitHub Actions errors and fixes · DevOps Nimbus">
-  <meta property="og:description" content="Every common GitHub Actions error message, with cause, confirmation, fix and prevention.">
+  <meta property="og:description" content="Every common GitHub Actions error message, with what it means, its causes, how to check each and how to fix it.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="${Q.site}problems.html">
   <link rel="canonical" href="${Q.site}problems.html">
@@ -71,7 +75,7 @@ function build() {
   </header>
   <main class="wrap">
     <h1 class="problems-title">GitHub Actions errors and fixes</h1>
-    <p class="lede">${Q.doctor.length} error messages from real runs. Each has the exact text, why it happens, how to confirm it, the fix and how to prevent it. Then learn it for good: break and fix each one yourself in the <a href="index.html#playground">playground</a>.</p>
+    <p class="lede">${Q.doctor.length} error messages from real runs. Each has the exact text, what it means, and its causes, most likely first, each with a check that proves it and the fix for that cause. Then learn it for good: break and fix each one yourself in the <a href="index.html#playground">playground</a>.</p>
     <nav class="toc card" aria-label="Problems">
 ${toc}
     </nav>

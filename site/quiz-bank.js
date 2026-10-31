@@ -94,7 +94,7 @@ window.TRACK_QUIZ_BANK = {
     { q: "You print a secret with `echo $TOKEN | base64`. What appears in the log?", options: ["***", "The base64 text, which anyone can decode", "Nothing", "An error"], answer: 1,
       why: "Masking matches only the exact value. Never print secrets in any form; rotate one if it was printed." },
     { q: "Dependabot pull requests fail because a secret is empty. Where do they read secrets from?", options: ["Actions secrets", "Dependabot secrets, a separate store", "Environment secrets", "Organisation variables"], answer: 1,
-      why: "Workflows started by Dependabot get Dependabot secrets and a read-only token, like forks." },
+      why: "Workflows started by Dependabot get Dependabot secrets and, by default, a read-only token. Unlike for forks, a `permissions:` block can raise it." },
     { q: "What is the difference between `vars` and `secrets`?", options: ["None", "Variables are plain configuration shown in logs; secrets are encrypted and masked", "Variables are per job", "Secrets are only for environments"], answer: 1,
       why: "Use `vars` for non-sensitive settings (region, app name) and `secrets` for credentials." },
     { q: "Which is the safest way to pass a pull request title into a script?", options: ["`run: echo \"${{ github.event.pull_request.title }}\"`", "`env: TITLE: ${{ github.event.pull_request.title }}` and `echo \"$TITLE\"`", "Single quotes around ${{ }}", "base64-encode it first"], answer: 1,

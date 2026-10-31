@@ -41,7 +41,7 @@
 - **Playground**: a workflow simulator. Edit the YAML, send an event (push, pull request, a fork, workflow_dispatch with inputs, a schedule, a tag) and read the run job by job: needs, matrices, `if:`, step logs, exit codes, cache hits, artifacts, environments with reviewers, concurrency, token permissions and secrets on forks. 56 scenarios from a missing `runs-on` to pwn requests and OIDC trust policies, each with three hints and real error messages.
 - **Path**: 12 levels, each with a lab in your own fork that uses this repository's workflows.
 - **Workflow X-ray**: paste a workflow; every key is explained and risky patterns are flagged.
-- **Troubleshoot**: 57 error messages Actions prints, each with cause, how to confirm, fix and prevention. Paste the whole log: an answer opens only when the paste contains its error line or code; otherwise it says there is no exact answer yet. Also as a [plain page](https://sandeepkomal.github.io/GitHub-Actions/problems.html).
+- **Troubleshoot**: 57 error messages Actions prints, each with what it means and its causes, most likely first, each with a check that proves it and the fix for it. Paste the whole log: an answer opens only when the paste contains its error line or code; otherwise it says there is no exact answer yet. Also as a [plain page](https://sandeepkomal.github.io/GitHub-Actions/problems.html).
 - **Quiz**, **cheat sheet** and an interactive **architecture** page.
 - **Scoreboard**: your score, a skill radar, learning uptime and timed on-call shifts; **Download my progress** and **Load my progress** move it to another device.
 

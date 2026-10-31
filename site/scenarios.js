@@ -794,7 +794,7 @@
         "Drop tz, and keep the full Node.js range on Linux only. `include:` adds single extra combinations.",
         "Use `os: [ubuntu-latest]`, `node: [18, 20, 22, 24]` and `include:` with `- os: windows-latest` / `node: 24` and `- os: macos-latest` / `node: 24`."
       ],
-      lesson: "A matrix multiplies. Test the full range where it matters and add single combinations with include. On private repositories, Windows and macOS minutes cost two and ten times as much."
+      lesson: "A matrix multiplies. Test the full range where it matters and add single combinations with include. On private repositories, Windows minutes cost close to twice and macOS about ten times as much as Linux."
     },
     {
       id: "fail-fast", group: "Jobs and matrices", level: "04", title: "The operation was canceled",
@@ -1040,10 +1040,10 @@
       ],
       hints: [
         "Open Set up job on the Dependabot run: what is the secret source?",
-        "Workflows started by Dependabot read Dependabot secrets, a separate store, and get a read-only token. Setting the Actions secret again changes nothing.",
+        "Workflows started by Dependabot read Dependabot secrets, a separate store, and get a read-only token by default. Setting the Actions secret again changes nothing.",
         "In the gh console below, run `gh secret set COVERAGE_TOKEN --app dependabot --body cov-5d0a71e2b9`, then run the Dependabot event again."
       ],
-      lesson: "Dependabot pull requests are treated like forks: only Dependabot secrets, a read-only token. Store what they need there."
+      lesson: "Dependabot pull requests are treated like forks: only Dependabot secrets and, by default, a read-only token. Store what they need there."
     },
     {
       id: "fork-secret", group: "Secrets and permissions", level: "06", title: "Secret is empty on a fork pull request",
