@@ -150,7 +150,7 @@ The tests use botocore's Stubber, so they need no network and no AWS account.
 
 ## Troubleshooting
 
-The site's [Troubleshoot](https://sandeepkomal.github.io/python_scripts/#fix) tab gives the cause, the commands to confirm it, the fix and how to prevent it for common Python, database (MySQL, PostgreSQL, SQLite, SQLAlchemy), boto3 and personal-data errors; [`problems.html`](https://sandeepkomal.github.io/python_scripts/problems.html) has every entry on one page. Paste a whole traceback: it opens an answer only when the error's own line, code or wording matches an entry, and otherwise says it has no exact answer yet rather than guessing. [`site-tests/fix_corpus.json`](site-tests/fix_corpus.json) holds the real errors it is tested against; add yours there with a new entry.
+The site's [Troubleshoot](https://sandeepkomal.github.io/python_scripts/#fix) tab explains what each error means, then lists its causes, most likely first, each with a read-only check that tells it apart and the fix for that cause, and how to prevent it, for common Python, database (MySQL, PostgreSQL, SQLite, SQLAlchemy), boto3 and personal-data errors; [`problems.html`](https://sandeepkomal.github.io/python_scripts/problems.html) has every entry on one page. Paste a whole traceback: it opens an answer only when the error's own line, code or wording matches an entry, and otherwise says it has no exact answer yet rather than guessing. [`site-tests/fix_corpus.json`](site-tests/fix_corpus.json) holds the real errors it is tested against; add yours there with a new entry.
 
 ## Contributing
 

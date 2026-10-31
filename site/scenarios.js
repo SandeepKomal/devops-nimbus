@@ -1921,7 +1921,7 @@ python3 check.py
         "--break-system-packages does what it says: pip can then replace files apt owns, and a later apt upgrade breaks one or the other. --user and sudo are refused too.",
         "Create a venv and use its tools: `python3 -m venv .venv`, `.venv/bin/pip install -r requirements.txt`, `.venv/bin/python check.py`."
       ],
-      lesson: "On current Debian, Ubuntu and Fedora the system Python belongs to the OS. Give every application its own venv (or use pipx for tools) and call that venv's binaries.",
+      lesson: "On current Debian and Ubuntu (and other distributions that adopted PEP 668) the system Python belongs to the OS. Give every application its own venv (or use pipx for tools) and call that venv's binaries.",
       real: ["python3 -m venv /tmp/demo-venv && /tmp/demo-venv/bin/pip install requests && /tmp/demo-venv/bin/python -c 'import requests; print(requests.__file__)'"],
       sim(py) {
         const steps = py.code.map((l) => l.trim()).filter((l) => l && !l.startsWith("#!"));

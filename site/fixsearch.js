@@ -33,7 +33,7 @@
       const line = shape(d.error.split("\n")[0]), rest = line.replace(/^[\w.]+: /, "");
       const head = rest.replace(/[^a-z]/g, "").length >= 10 ? line : "";
       const key = new Set(words(`${d.title.replace(/'[^']*'/g, " ")} ${d.error.split("\n")[0].replace(/'[^']*'|"[^"]*"/g, " ")}`));
-      const all = new Set(words(`${d.title} ${d.error} ${d.symptom}`));
+      const all = new Set(words(`${d.title} ${d.error} ${d.meaning} ${d.symptom || ""}`));
       const signals = (d.match || []).map((m) => (Array.isArray(m) ? m : [m, 0])).map(([m, bonus]) => [typeof m === "string" ? norm(m) : m, bonus]);
       return { d, head, key, all, signals };
     });
@@ -76,7 +76,7 @@
     if (typed.length <= 3 && !/[:()[\]\n]/.test(raw) && raw.trim().length <= 40) {
       const q = typed.map((w) => w.toLowerCase()).filter((w) => w.length > 1);
       const hits = entries.filter((e) => {
-        const hay = `${e.d.title} ${e.d.error} ${e.d.symptom} ${e.d.cause.join(" ")}`.toLowerCase();
+        const hay = `${e.d.title} ${e.d.error} ${e.d.meaning} ${e.d.symptom || ""} ${e.d.causes.map((c) => c.why).join(" ")}`.toLowerCase();
         return q.length && q.every((w) => hay.includes(w));
       }).map((e) => e.d);
       return { mode: "keyword", hits, related: [] };

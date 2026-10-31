@@ -28,8 +28,14 @@ const ids = Q.doctor.map((d) => d.id);
 assert.strictEqual(new Set(ids).size, ids.length, "troubleshoot ids are unique");
 assert.deepStrictEqual(Q.doctorGroups.flatMap(([, g]) => g).sort(), [...ids].sort(), "every entry in exactly one group");
 for (const d of Q.doctor) {
-  for (const k of ["title", "error", "symptom", "fix", "prevent"]) assert.ok(d[k] && d[k].length > 5, `${d.id}: ${k}`);
-  assert.ok(d.cause.length && d.confirm.length, `${d.id}: cause and confirm`);
+  for (const k of ["title", "error", "meaning", "prevent"]) assert.ok(d[k] && d[k].length > 5, `${d.id}: ${k}`);
+  assert.ok(Array.isArray(d.causes) && d.causes.length, `${d.id}: at least one cause`);
+  for (const c of d.causes) {
+    assert.ok(c.why && c.why.length > 5 && c.fix && c.fix.length > 3, `${d.id}: every cause has a why and a fix`);
+    assert.ok(Array.isArray(c.check) && c.check.length && c.check.every((x) => x.trim()), `${d.id}: every cause has a check`);
+  }
+  for (const k of ["cause", "confirm", "fix"]) assert.ok(!(k in d), `${d.id}: old field ${k} is gone`);
+  for (const t of [d.meaning, ...d.causes.flatMap((c) => [c.why, c.fix])]) assert.strictEqual((t.match(/`/g) || []).length % 2, 0, `${d.id}: unbalanced backticks: ${t}`);
   assert.ok(/^[a-z0-9]+$/.test(d.id), `${d.id}: link-safe id`);
   assert.ok(Q.levels.some((l) => l.id === d.level), `${d.id}: level`);
 }

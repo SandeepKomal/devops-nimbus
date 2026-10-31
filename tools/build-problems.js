@@ -25,16 +25,18 @@ function render() {
     return `    <section class="card fix" id="${d.id}">
       <h2>${esc(d.title)}</h2>
       <pre class="err-text"><code>${esc(d.error)}</code></pre>
-      <h3>Symptom</h3>
-      <p>${rich(d.symptom)}</p>
-      <h3>Why it happens</h3>
-      <ul>
-${d.cause.map((c) => `        <li>${rich(c)}</li>`).join("\n")}
-      </ul>
-      <h3>Confirm</h3>
-      <pre><code>${esc(d.confirm.join("\n"))}</code></pre>
-      <h3>Fix</h3>
-      <p>${rich(d.fix)}</p>
+      <h3>What it means</h3>
+      <p>${rich(d.meaning)}</p>${d.symptom ? `\n      <p class="note">${rich(d.symptom)}</p>` : ""}
+      <h3>${d.causes.length > 1 ? "Causes, most likely first" : "Cause"}</h3>
+      <ol class="causes">
+${d.causes.map((c) => `        <li class="cause">
+          <p>${rich(c.why)}</p>
+          <p class="cause-k">Check</p>
+          <pre><code>${esc(c.check.join("\n"))}</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>${rich(c.fix)}</p>
+        </li>`).join("\n")}
+      </ol>
       <h3>Prevent</h3>
       <p>${rich(d.prevent)}</p>
       <p><strong>Now learn it:</strong> ${practise ? `break and fix it yourself in ${practise}, then take ${level}` : `take ${level}`}. Interactive version: <a href="index.html#fix/${d.id}">#fix/${d.id}</a>.</p>
@@ -46,7 +48,7 @@ ${d.cause.map((c) => `        <li>${rich(c)}</li>`).join("\n")}
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="Common Python errors in automation scripts, each with the exact error text, its cause, how to confirm it, the fix and how to prevent it: ${esc(Q.doctor.slice(0, 6).map((d) => d.title.split(":")[0]).join(", "))} and more.">
+  <meta name="description" content="Common Python errors in automation scripts, each with the exact error text, what it means, its causes with a check and a fix for each, and how to prevent it: ${esc(Q.doctor.slice(0, 6).map((d) => d.title.split(":")[0]).join(", "))} and more.">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Python errors and fixes for DevOps">
   <meta property="og:description" content="${Q.doctor.length} common Python errors in automation, with cause, fix and prevention.">
@@ -60,7 +62,7 @@ ${d.cause.map((c) => `        <li>${rich(c)}</li>`).join("\n")}
   <main class="wrap problems">
     <p><a href="index.html">DevOps Nimbus · Python for DevOps</a></p>
     <h1>Python errors and fixes for DevOps</h1>
-    <p class="lede">${Q.doctor.length} errors that automation scripts meet, each with the exact message, why it happens, how to confirm it, the fix and how to prevent it. Then learn it for good: break and fix each one yourself in the <a href="index.html#pg">browser playground</a>. Generated from the site's troubleshooting reference.</p>
+    <p class="lede">${Q.doctor.length} errors that automation scripts meet, each with the exact message, what it means, each cause with how to check it and its fix, and how to prevent it. Then learn it for good: break and fix each one yourself in the <a href="index.html#pg">browser playground</a>. Generated from the site's troubleshooting reference.</p>
     <nav class="card" aria-label="Problems">
 ${toc}
     </nav>

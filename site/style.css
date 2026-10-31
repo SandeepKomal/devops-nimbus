@@ -272,6 +272,14 @@ select:focus, input[type="search"]:focus { border-color: var(--accent); outline:
 .fix h4 { margin: 18px 0 6px; font-size: .86rem; color: var(--muted); }
 .fix p, .fix ul { margin: 0; }
 .fix ul { padding-left: 20px; }
+.fix .causes { list-style: none; padding: 0; margin: 0; counter-reset: cause; display: grid; gap: 12px; }
+.fix .cause { counter-increment: cause; position: relative; padding: 12px 0 12px 34px; border-top: 1px solid var(--hair); }
+.fix .cause:first-child { border-top: 0; padding-top: 4px; }
+.fix .cause::before { content: counter(cause); position: absolute; left: 0; top: 12px; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line); color: var(--muted); font-size: .78rem; line-height: 20px; text-align: center; }
+.fix .cause:first-child::before { top: 4px; }
+.fix .cause-k { margin: 10px 0 4px; font-size: .78rem; font-weight: 600; color: var(--muted); }
+.fix .cause pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.fix > .note { margin-top: 8px; color: var(--muted); font-size: .92rem; }
 .learn-it { margin-top: 24px; padding: 18px 20px; border-radius: 14px; background: var(--accent-soft); border: 1px solid var(--hair); }
 .fix .learn-it h4 { margin-top: 0; color: var(--text); }
 .learn-it > p { margin: 4px 0 0; }
