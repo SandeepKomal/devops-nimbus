@@ -31,7 +31,9 @@ function render() {
   <link rel="canonical" href="${Q.site}problems.html">
   <title>Terraform errors and fixes</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
   <main class="wrap problems-page">
