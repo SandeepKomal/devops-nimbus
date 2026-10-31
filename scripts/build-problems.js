@@ -24,13 +24,17 @@ function render() {
     <p class="tag">${esc(d.tool)}</p>
     <h4>The error</h4>
     <pre><code>${esc(d.error)}</code></pre>
-    <h4>Why it happens</h4>
-    <p>${esc(d.cause)}</p>
-    <h4>Confirm it</h4>
-    <pre><code>${esc(d.confirm.join("\n"))}</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-${d.fix.map((f) => `      <li>${code(f)}</li>`).join("\n")}
+    <h4>What it means</h4>
+    <p>${code(d.meaning)}</p>
+    <h4>${d.causes.length > 1 ? "Causes, most likely first" : "Cause"}</h4>
+    <ol class="causes">
+${d.causes.map((c) => `      <li class="cause">
+        <p class="cause-why">${code(c.why)}</p>
+        <p class="cause-k">Check</p>
+        <pre><code>${esc(c.check.join("\n"))}</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>${code(c.fix)}</p>
+      </li>`).join("\n")}
     </ol>
     <h4>Prevent it</h4>
     <p>${esc(d.prevent)}</p>
@@ -44,7 +48,7 @@ ${d.fix.map((f) => `      <li>${code(f)}</li>`).join("\n")}
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>DevSecOps problems and fixes · DevSecOps · DevOps Nimbus</title>
-  <meta name="description" content="${Q.doctor.length} DevSecOps errors and scanner findings with their exact text, cause, how to confirm, the fix and how to prevent it: gitleaks, Trivy, Semgrep, Checkov, cosign, GitHub Actions, Kubernetes and AWS.">
+  <meta name="description" content="${Q.doctor.length} DevSecOps errors and scanner findings with their exact text, what they mean, each cause with how to check for it and its fix, and how to prevent it: gitleaks, Trivy, Semgrep, Checkov, cosign, GitHub Actions, Kubernetes and AWS.">
   <meta property="og:type" content="article">
   <meta property="og:title" content="DevSecOps problems and fixes">
   <meta property="og:description" content="Scanner findings and pipeline errors, from symptom to fix.">
@@ -57,7 +61,7 @@ ${d.fix.map((f) => `      <li>${code(f)}</li>`).join("\n")}
 <main class="wrap problems">
   <p><a href="index.html">DevOps Nimbus · DevSecOps</a> · <a href="index.html#doctor">Searchable version</a></p>
   <h1>DevSecOps problems and fixes</h1>
-  <p class="lede">${Q.doctor.length} errors and scanner findings: the exact text, why it happens, how to confirm it, how to fix it and how to stop it coming back. Then learn it for good: break and fix each one yourself in the <a href="index.html#playground">browser playground</a>. Practice examples use invented IDs such as PRACTICE-2026-0001.</p>
+  <p class="lede">${Q.doctor.length} errors and scanner findings: the exact text, what it means, each cause with the check that proves it and the fix for it, and how to stop it coming back. Then learn it for good: break and fix each one yourself in the <a href="index.html#playground">browser playground</a>. Practice examples use invented IDs such as PRACTICE-2026-0001.</p>
   <nav aria-label="Groups"><ul>
 ${Q.doctorGroups.map(([g, ids]) => `    <li><a href="#${esc(g.toLowerCase().replace(/\W+/g, "-"))}">${esc(g)}</a> (${ids.length})</li>`).join("\n")}
   </ul></nav>

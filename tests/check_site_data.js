@@ -51,11 +51,16 @@ const docIds = new Set();
 for (const d of Q.doctor) {
   assert.ok(/^[a-z0-9-]+$/.test(d.id) && !docIds.has(d.id), `troubleshoot id ${d.id}`);
   docIds.add(d.id);
-  for (const k of ["title", "error", "tool", "cause", "prevent", "group"]) assert.ok(d[k], `troubleshoot ${d.id}: ${k}`);
-  assert.ok(d.confirm.length && d.fix.length, `troubleshoot ${d.id}: confirm and fix`);
+  for (const k of ["title", "error", "tool", "meaning", "prevent", "group"]) assert.ok(d[k], `troubleshoot ${d.id}: ${k}`);
+  assert.ok(Array.isArray(d.causes) && d.causes.length, `troubleshoot ${d.id}: at least one cause`);
+  for (const c of d.causes) {
+    assert.ok(c.why && c.why.trim() && c.fix && c.fix.trim(), `troubleshoot ${d.id}: each cause has why and fix`);
+    assert.ok(Array.isArray(c.check) && c.check.length && c.check.every((x) => x && x.trim()), `troubleshoot ${d.id}: each cause has a check`);
+    for (const t of [c.why, c.fix, ...c.check]) backticks(t, d.id);
+  }
+  for (const k of ["cause", "confirm", "fix"]) assert.ok(!(k in d), `troubleshoot ${d.id}: old field ${k} removed`);
   assert.ok(d.scenarios.length && d.scenarios.every((s) => ids.has(s)), `troubleshoot ${d.id}: practise links`);
   assert.ok(levelIds.has(d.level), `troubleshoot ${d.id}: level`);
-  for (const t of d.fix) backticks(t, d.id);
 }
 assert.ok(Q.doctor.length >= 40, "at least 40 troubleshooting entries");
 assert.deepStrictEqual(Q.doctorGroups.flatMap(([, x]) => x).sort(), [...docIds].sort());

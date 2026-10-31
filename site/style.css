@@ -341,6 +341,13 @@ select:focus, input[type="search"]:focus { border-color: var(--accent); outline:
 .fix ol, .fix ul { margin: 0; padding-left: 20px; }
 .fix li { margin: 4px 0; }
 .fix pre { white-space: pre-wrap; word-break: break-word; }
+.fix ol.causes, .problems ol.causes { list-style: none; padding: 0; margin: 0; counter-reset: cause; display: grid; gap: 12px; }
+.causes .cause { counter-increment: cause; margin: 0; padding: 14px 16px 16px; border: 1px solid var(--hair); border-radius: var(--radius-sm); background: var(--surface); }
+.causes .cause-why { margin: 0; font-weight: 500; }
+.causes .cause-why::before { content: counter(cause) ". "; color: var(--muted); font-weight: 600; }
+.causes .cause-k { margin: 12px 0 6px; font-size: .78rem; font-weight: 600; color: var(--muted); }
+.causes .cause > p:last-child { margin: 0; }
+.causes pre { font-size: .8rem; white-space: pre-wrap; word-break: break-word; }
 .fix-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
 .fix-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 16px; }
 .learn-it { margin-top: 24px; padding: 18px 20px; border-radius: var(--radius-sm); background: var(--accent-soft); border: 1px solid var(--hair); }

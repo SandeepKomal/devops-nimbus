@@ -172,7 +172,7 @@ Some workflows are conditional/manual because this is a security lab and may not
 
 ## Troubleshooting
 
-Paste a scanner finding or error message into [Troubleshoot](https://sandeepkomal.github.io/DevSecOps/#doctor) on the site, or search [every error on one page](https://sandeepkomal.github.io/DevSecOps/problems.html). Each entry gives the cause, how to confirm it, the fix and how to prevent it. Log prefixes, timestamps and names are ignored; an error from another tool gets "No exact answer for this error yet" rather than a guess. `tests/fix_search_corpus.js` holds the real-world errors the search is tested against.
+Paste a scanner finding or error message into [Troubleshoot](https://sandeepkomal.github.io/DevSecOps/#doctor) on the site, or search [every error on one page](https://sandeepkomal.github.io/DevSecOps/problems.html). Each entry says what the error means, then lists its causes, most likely first, each with a read-only check that proves it and the fix for that cause, and how to prevent it. Log prefixes, timestamps and names are ignored; an error from another tool gets "No exact answer for this error yet" rather than a guess. `tests/fix_search_corpus.js` holds the real-world errors the search is tested against.
 
 ## Contributing
 

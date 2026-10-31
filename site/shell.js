@@ -608,8 +608,8 @@ Use "gitleaks [command] --help" for more information about a command.`);
       if (scanners.includes("license")) {
         const lic = sim.licenseFindings(sim.files);
         const all = Object.entries(sim.lockOf().pins).map(([n, p]) => ({ n, v: p.version, lic: ((D.INDEX[n] || {})[p.version] || {}).license }));
-        out.push(L(""), L("Python (license)", "head"), L("================", "head"), L(`Total: ${lic.length} (UNKNOWN: 0, LOW: 0, MEDIUM: 0, HIGH: ${lic.length}, CRITICAL: 0)`, lic.length ? "warn" : ""));
-        if (lic.length) out.push(L(""), ...table(["Package", "License", "Classification", "Severity"], lic.map((x) => [x.name, x.license, "forbidden", "HIGH"])));
+        out.push(L(""), L("Python (license)", "head"), L("================", "head"), L(`Total: ${lic.length} (UNKNOWN: 0, LOW: 0, MEDIUM: 0, HIGH: 0, CRITICAL: ${lic.length})`, lic.length ? "warn" : ""));
+        if (lic.length) out.push(L(""), ...table(["Package", "License", "Classification", "Severity"], lic.map((x) => [x.name, x.license, "forbidden", "CRITICAL"])));
         if (!lic.length) out.push(L(`${all.length} packages checked; no forbidden licences.`, "dim"));
       }
       if (scanners.includes("misconfig")) out.push(...trivyConfig(sim, "."));

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>DevSecOps problems and fixes · DevSecOps · DevOps Nimbus</title>
-  <meta name="description" content="58 DevSecOps errors and scanner findings with their exact text, cause, how to confirm, the fix and how to prevent it: gitleaks, Trivy, Semgrep, Checkov, cosign, GitHub Actions, Kubernetes and AWS.">
+  <meta name="description" content="58 DevSecOps errors and scanner findings with their exact text, what they mean, each cause with how to check for it and its fix, and how to prevent it: gitleaks, Trivy, Semgrep, Checkov, cosign, GitHub Actions, Kubernetes and AWS.">
   <meta property="og:type" content="article">
   <meta property="og:title" content="DevSecOps problems and fixes">
   <meta property="og:description" content="Scanner findings and pipeline errors, from symptom to fix.">
@@ -18,7 +18,7 @@
 <main class="wrap problems">
   <p><a href="index.html">DevOps Nimbus · DevSecOps</a> · <a href="index.html#doctor">Searchable version</a></p>
   <h1>DevSecOps problems and fixes</h1>
-  <p class="lede">58 errors and scanner findings: the exact text, why it happens, how to confirm it, how to fix it and how to stop it coming back. Then learn it for good: break and fix each one yourself in the <a href="index.html#playground">browser playground</a>. Practice examples use invented IDs such as PRACTICE-2026-0001.</p>
+  <p class="lede">58 errors and scanner findings: the exact text, what it means, each cause with the check that proves it and the fix for it, and how to stop it coming back. Then learn it for good: break and fix each one yourself in the <a href="index.html#playground">browser playground</a>. Practice examples use invented IDs such as PRACTICE-2026-0001.</p>
   <nav aria-label="Groups"><ul>
     <li><a href="#secrets">Secrets</a> (5)</li>
     <li><a href="#dependencies">Dependencies</a> (8)</li>
@@ -38,18 +38,34 @@
     <pre><code>RuleID:      aws-access-token
 ...
 WRN leaks found: 1</code></pre>
-    <h4>Why it happens</h4>
-    <p>An access key (AKIA...) was committed. Once pushed, anyone who cloned, forked or viewed the repository may have it.</p>
-    <h4>Confirm it</h4>
-    <pre><code>gitleaks git -v
-aws iam list-access-keys --user-name &lt;user&gt;
-aws cloudtrail lookup-events --lookup-attributes AttributeKey=AccessKeyId,AttributeValue=&lt;key&gt;</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Rotate first: create a new key if one is still needed, deactivate and later delete the leaked one.</li>
-      <li>Check CloudTrail for use of the leaked key.</li>
-      <li>Remove it from code; load credentials from a role or secret store.</li>
-      <li>Purge history: git filter-repo --replace-text replace.txt --force, re-add origin, push --force, and ask collaborators to re-clone.</li>
+    <h4>What it means</h4>
+    <p>gitleaks matched its aws-access-token rule: a string shaped like an AWS access key ID (AKIA... for a long-term key) is in a commit. The key ID alone cannot sign requests, but the secret access key is usually committed next to it. Once pushed, anyone who cloned, forked or viewed the repository may have both.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">A live key from your own account was committed, usually pasted into a config file or script for a quick test. This is the common case.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>gitleaks git -v --redact   # commit, file and line, without printing the key
+aws sts get-access-key-info --access-key-id &lt;key&gt;   # Account is your account ID: the key is yours
+aws iam get-access-key-last-used --access-key-id &lt;key&gt;   # its user and last use; a recent use you cannot explain means it may already be in use
+aws cloudtrail lookup-events --lookup-attributes AttributeKey=AccessKeyId,AttributeValue=&lt;key&gt;   # what it did: management events, last 90 days, this region only; repeat per region</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Rotate first: give the app a new key (better, a role), deactivate the leaked one at once (aws iam update-access-key --status Inactive) and delete it once nothing breaks. Deleting it from git does not revoke it. If CloudTrail shows use you do not recognise, follow &quot;Leaked key already used by an attacker&quot;. Then remove it from code, and purge history in a fresh clone: git filter-repo --replace-text replace.txt, re-add origin, push --force, and ask collaborators to re-clone. Forks, pull request refs and caches keep the old commits, which is why rotation comes first.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The key belongs to another AWS account (a vendor's, a customer's, a former employer's). The rule matches the shape, not the owner.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>aws sts get-access-key-info --access-key-id &lt;key&gt;   # an Account that is not yours</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Tell that account's owner now, through a channel you trust; only they can revoke it. Then remove it from code and history as above.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">It is a documented example key, not a real one. The keys in AWS's documentation end in EXAMPLE and have the same shape.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>gitleaks git -v --redact   # then open that file and line: a key ending in EXAMPLE, in docs or a test fixture</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Suppress that one finding: add its Fingerprint to .gitleaksignore with a comment saying why. Not a rule-wide allowlist.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Pre-commit gitleaks, push protection, and roles or OIDC instead of keys.</p>
@@ -60,16 +76,33 @@ aws cloudtrail lookup-events --lookup-attributes AttributeKey=AccessKeyId,Attrib
     <p class="tag">git</p>
     <h4>The error</h4>
     <pre><code>	new file:   .env</code></pre>
-    <h4>Why it happens</h4>
-    <p>.env was not ignored, or was added before it was ignored. .gitignore does not untrack files git already tracks.</p>
-    <h4>Confirm it</h4>
-    <pre><code>git ls-files .env
-git log --stat -- .env</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Rotate every value in it.</li>
-      <li>git rm --cached .env and add .env to .gitignore.</li>
-      <li>git filter-repo --path .env --invert-paths --force; push --force.</li>
+    <h4>What it means</h4>
+    <p>git status lists .env under &quot;Changes to be committed&quot; as a new file: git is about to add it. A .env file usually holds passwords and API keys. How far it got decides the fix: only staged, committed locally, or already pushed.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">No ignore rule matches .env, so git add . picked it up. /.env only matches the top folder, and .env.local or .env.production need their own pattern.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>git check-ignore -v .env   # prints nothing: no rule ignores it
+git log --oneline --all -- .env   # empty: only staged, never committed</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>git rm --cached .env (your file stays on disk), add .env and .env.* to .gitignore, and keep !.env.example if the template should stay tracked. Nothing left your machine, so nothing needs rotating.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">It was forced in with git add -f, which overrides ignore rules.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>git check-ignore -v .env   # names a rule, yet the file is staged: it was added with -f</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>git rm --cached .env. The existing rule then keeps it out.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">It was already committed, and maybe pushed. Unstaging no longer removes it: it is in history.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>git log --oneline --all -- .env   # lists commits: it is in history
+git branch -r --contains &lt;commit&gt;   # a remote branch listed: it was pushed</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Committed, not pushed: take it out of those commits (git commit --amend, or git reset --soft to before it) before you push. Pushed: rotate every value in it first, then git rm --cached .env, fix .gitignore and purge it in a fresh clone: git filter-repo --path .env --invert-paths; push --force.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>A template file (.env.example) with no values; gitleaks in pre-commit.</p>
@@ -82,15 +115,27 @@ git log --stat -- .env</code></pre>
     <pre><code>remote: error: GH013: Repository rule violations found for refs/heads/main.
 ...
  ! [remote rejected] main -&gt; main (push declined due to repository rule violations)</code></pre>
-    <h4>Why it happens</h4>
-    <p>GitHub's push protection found a secret in one of the commits you are pushing, not only the last one.</p>
-    <h4>Confirm it</h4>
-    <pre><code>git log -p origin/main..HEAD | grep -n &lt;part of the secret&gt;</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>If it is in the last commit: remove it, git commit -a --amend, push.</li>
-      <li>If older: git rebase -i to edit that commit, or git reset --soft origin/main and recommit.</li>
-      <li>Do not use the bypass URL for a real secret.</li>
+    <h4>What it means</h4>
+    <p>GitHub rejected the whole push because a repository rule failed on at least one of the commits being pushed, not only the last one. The remote: lines come from GitHub; the ones after the error name the rule, and for push protection they show the secret type and each commit: &lt;sha&gt; and path: &lt;file&gt;:&lt;line&gt; where it was found. (Without rulesets, a push protection block is GH009: Secrets detected.)</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">Push protection found a secret in one of the commits. Removing it in a newer commit does not help: the older commit is still part of the push.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>Read the remote: lines   # GITHUB PUSH PROTECTION, a secret type, commit: and path:
+git log --oneline origin/main..HEAD   # every commit this push sends
+git show &lt;sha&gt; -- &lt;path&gt;   # the commit that holds it</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>In the last commit: remove it, git commit -a --amend, push. Older: git rebase -i to edit that commit, or git reset --soft origin/main and recommit. GitHub did not receive the secret, but rotate it anyway if those commits went anywhere else (another remote, a fork, a CI cache). Do not use the bypass URL for a real secret.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">Another ruleset rule failed: signed commits required, restricted file paths, extensions or sizes, or a commit message pattern. GH013 is the code for every ruleset rule, not only secrets.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>Read the remote: lines   # a rule such as Commits must have verified signatures
+git log --show-signature origin/main..HEAD   # unsigned commits, if signatures are required</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Change the commits to meet the rule (sign them, drop the file, reword the message) instead of asking for a bypass.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Keep secrets in the environment or a secret store from the first line of a script.</p>
@@ -102,15 +147,27 @@ git log --stat -- .env</code></pre>
     <h4>The error</h4>
     <pre><code>CRITICAL: ... (secrets)
  /etc/pip.conf:2 (added by 'COPY pip.conf /etc/pip.conf')</code></pre>
-    <h4>Why it happens</h4>
-    <p>A file with a credential was copied into the image. Deleting it in a later RUN does not remove it from the earlier layer.</p>
-    <h4>Confirm it</h4>
-    <pre><code>docker history --no-trunc &lt;image&gt;
-trivy image &lt;image&gt;</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Use RUN --mount=type=secret,id=&lt;id&gt; for the step that needs it, and docker build --secret id=&lt;id&gt;,env=VAR.</li>
-      <li>Rotate the credential: every pulled copy of the image has it.</li>
+    <h4>What it means</h4>
+    <p>Trivy's secret scanner found a credential inside the image. (secrets) marks that scanner, and added by 'COPY pip.conf /etc/pip.conf' names the Dockerfile step whose layer holds the file. Every layer is kept in the image and can be extracted by anyone who can pull it.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">A file with a credential was copied in, and a later step deleted it. Deleting in a later RUN only hides the file; the earlier layer still contains it.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>trivy image --scanners secret &lt;image&gt;   # the file and the step that added it
+docker history --no-trunc &lt;image&gt;   # a COPY of the file, and a later RUN rm of it</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Rotate the credential first: every pulled copy of the image has it, and deleting the tag does not reach them. Then mount it only for the step that needs it: RUN --mount=type=secret,id=&lt;id&gt; with docker build --secret id=&lt;id&gt;,env=VAR. Rebuild, then delete the old image versions from the registry.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The token was passed as ARG or ENV. Build args stay in the image history and ENV in the image config, so it leaks without any file, and a file-only scan may not report it.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>trivy image --scanners secret --image-config-scanners secret &lt;image&gt;   # findings in the image config: ENV or history
+docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' &lt;image&gt; | cut -d= -f1   # names of baked-in variables, not values
+docker history --no-trunc &lt;image&gt;   # build-arg values show in RUN lines: do not paste the output</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Rotate it, use a build secret (above) instead of ARG or ENV, and pass runtime secrets when the container starts, from the platform's secret store.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>.dockerignore for credential files; image secret scanning in CI.</p>
@@ -122,16 +179,32 @@ trivy image &lt;image&gt;</code></pre>
     <h4>The error</h4>
     <pre><code>RuleID:      generic-api-key
 File:        terraform/terraform.tfstate</code></pre>
-    <h4>Why it happens</h4>
-    <p>Terraform state stores every attribute in plain text, including passwords set from variables. A local state file was committed.</p>
-    <h4>Confirm it</h4>
-    <pre><code>git ls-files '*.tfstate*'
-grep -n password terraform/terraform.tfstate</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Rotate the secrets it holds.</li>
-      <li>Move state to an encrypted, access-controlled backend (backend &quot;s3&quot; with encrypt = true and locking).</li>
-      <li>git rm --cached the state file, add *.tfstate* to .gitignore, purge it from history.</li>
+    <h4>What it means</h4>
+    <p>gitleaks found a credential in terraform.tfstate. Terraform state stores every attribute of every resource in plain JSON, passwords and keys included, even values hidden as sensitive in plan output.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">A local state file was committed, because there is no remote backend and no ignore rule.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>git ls-files '*.tfstate*'   # state files tracked by git
+grep -c '&quot;password&quot;' terraform/terraform.tfstate   # counts matches without printing values</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Rotate the secrets it holds first. Move state to an encrypted, access-controlled backend (backend &quot;s3&quot; with encrypt = true and locking). git rm --cached the state file, add *.tfstate* to .gitignore, purge it from history.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">State is remote, but a copy was pulled for debugging (terraform state pull) or a backup file was committed.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>git log --stat --all -- '*.tfstate*'   # who added which file</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Rotate, remove and purge as above; never write state into the working tree.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The secret is in state by design: a password passed as a variable is stored there, whichever backend you use.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>grep -n password terraform/*.tf   # a password argument set from a variable</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Let the service manage it (manage_master_user_password for RDS), or read it at run time from a secret store, so state never holds it.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>A remote backend from day one; managed passwords (manage_master_user_password) so state never holds them.</p>
@@ -143,15 +216,32 @@ grep -n password terraform/terraform.tfstate</code></pre>
     <p class="tag">osv-scanner, trivy</p>
     <h4>The error</h4>
     <pre><code>│ PRACTICE-2026-0001 │ 9.8 │ PyPI │ imgresize │ 2.1.0 │ 2.1.4 │ requirements.txt │</code></pre>
-    <h4>Why it happens</h4>
-    <p>A dependency version has a known advisory, and a release with the fix exists.</p>
-    <h4>Confirm it</h4>
-    <pre><code>osv-scanner scan source -r .
-pip index versions &lt;package&gt;</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Change the constraint at its source (requirements.in, package.json) and regenerate the lock: pip-compile --upgrade-package &lt;package&gt;.</li>
-      <li>Run the tests and the pipeline.</li>
+    <h4>What it means</h4>
+    <p>The scanner matched a package version against an advisory database. The row reads: advisory ID, CVSS score (9.8 is critical), ecosystem, package, installed version, fixed version, and the file it came from. A fixed version (2.1.4) means an upgrade clears it.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">The version pinned in your lock file has the advisory, and a release with the fix exists. The scanner reads the lock file, so the file in the row is where to change it.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>osv-scanner scan source -r .   # the row and its fixed version
+pip index versions &lt;package&gt;   # the fixed version is available from your index</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Change the constraint at its source (requirements.in, package.json) and regenerate the lock: pip-compile --upgrade-package &lt;package&gt;. Run the tests and the pipeline.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The lock file already has the fix, but the scan read an older image or another manifest, so it reports what shipped before.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>docker run --rm &lt;image&gt; pip show &lt;package&gt;   # Version: the one installed in the image you ship</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Rebuild and redeploy through the pipeline; scan the image you ship, not only the source.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The package is a transitive dependency and its parent's range stops the upgrade, so pip-compile cannot resolve the fixed version.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>grep -n -A3 &lt;package&gt; requirements.txt   # a '# via' line names the parent</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Upgrade the parent; see &quot;Vulnerable transitive dependency&quot;.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Dependabot or Renovate pull requests, merged often.</p>
@@ -162,15 +252,26 @@ pip index versions &lt;package&gt;</code></pre>
     <p class="tag">osv-scanner</p>
     <h4>The error</h4>
     <pre><code>Could not find a version that matches xmlsafe&lt;0.9.3,==0.9.5 (from reportgen==1.8.0, --upgrade-package)</code></pre>
-    <h4>Why it happens</h4>
-    <p>The vulnerable package came with another one, whose version range forbids the fix.</p>
-    <h4>Confirm it</h4>
-    <pre><code>grep -n -A3 &lt;package&gt; requirements.txt   # the '# via' line names the parent
-pip index versions &lt;parent&gt;</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Upgrade the parent to a version that allows the fixed child.</li>
-      <li>If no parent release exists, add a constraint and test, or replace the parent.</li>
+    <h4>What it means</h4>
+    <p>pip-compile was asked to upgrade a package (--upgrade-package) to a fixed version, but another package's requirement forbids that version. xmlsafe&lt;0.9.3 is reportgen 1.8.0's range, ==0.9.5 is the fix you asked for, and no version satisfies both.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">The parent caps the child below the fix, and a newer parent release allows it.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>grep -n -A3 &lt;package&gt; requirements.txt   # the '# via' line names the parent
+pipdeptree -r -p &lt;package&gt;   # every package that requires it, with its range
+pip index versions &lt;parent&gt;   # newer parent releases</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Upgrade the parent to a version that allows the fixed child: pip-compile --upgrade-package &lt;parent&gt; --upgrade-package &lt;package&gt;. Run the tests.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">No parent release allows the fix yet, so upgrading cannot meet both ranges.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>curl -s https://pypi.org/pypi/&lt;parent&gt;/json | python3 -c &quot;import json,sys; print(json.load(sys.stdin)['info']['requires_dist'])&quot;   # the newest release still caps the child below the fix</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Replace the parent, or override the child in a resolver that supports overrides (uv's override-dependencies) and test it. A pip constraints file cannot do this: it only narrows ranges, it never overrides a parent's requirement. Ask the parent's maintainers to widen the range.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Keep parents current; small, frequent upgrades.</p>
@@ -181,15 +282,32 @@ pip index versions &lt;parent&gt;</code></pre>
     <p class="tag">osv-scanner, trivy</p>
     <h4>The error</h4>
     <pre><code>│ PRACTICE-2026-0012 │ 7.5 │ PyPI │ pdfstamp │ 4.2.0 │ -- │ requirements.txt │</code></pre>
-    <h4>Why it happens</h4>
-    <p>No patched version exists yet.</p>
-    <h4>Confirm it</h4>
-    <pre><code>osv-scanner scan source -r .
-Read the advisory: which input reaches the vulnerable code?</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>If your use is not reachable or you can mitigate, record a scoped exception: osv-scanner.toml [[IgnoredVulns]] with id, ignoreUntil and reason (or .trivyignore.yaml with statement and expired_at).</li>
-      <li>Track it; when the exception expires the gate fails again.</li>
+    <h4>What it means</h4>
+    <p>The scanner found an advisory for the installed version, and -- in the fixed-version column means no patched release exists yet. Upgrading cannot clear it.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">Your use does not reach the vulnerable code, or you can block the input that does. Advisories name a function or an input, and many projects never use it.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>osv-scanner scan source -r .   # the advisory ID
+Read the advisory, then grep your code for the affected function   # no call, or only input you control: not reachable</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Record a scoped exception: osv-scanner.toml [[IgnoredVulns]] with id, ignoreUntil and reason (or .trivyignore.yaml with id, statement and expired_at). Track it; when the exception expires the gate fails again. Not trivy --ignore-unfixed in the gate: it hides every unfixed finding, including the next one that matters.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">Your code does reach it with outside input, so the risk is real today.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>grep -rn &lt;affected function&gt; app/   # called with data from requests, files or other services</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Mitigate now: validate or block that input, or move to a maintained alternative. Keep the finding open until a fix ships.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">A fix exists in a newer release that the advisory database does not list yet.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>pip index versions &lt;package&gt;   # releases newer than the advisory's affected range</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Read the release notes; if a later release fixes it, upgrade, and report the missing fixed version to the advisory's source.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Prefer maintained libraries; have an exception process with owners and expiry.</p>
@@ -199,15 +317,27 @@ Read the advisory: which input reaches the vulnerable code?</code></pre>
     <h3>Forbidden licence in a dependency</h3>
     <p class="tag">trivy fs --scanners license</p>
     <h4>The error</h4>
-    <pre><code>│ chartforge │ AGPL-3.0-only │ forbidden │ HIGH │</code></pre>
-    <h4>Why it happens</h4>
-    <p>A package's licence is on your organisation's deny list.</p>
-    <h4>Confirm it</h4>
-    <pre><code>trivy fs --scanners license .
-syft &lt;image&gt; -o cyclonedx-json | grep -i license</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Replace the package, or get a written legal decision before changing the policy.</li>
+    <pre><code>│ chartforge │ AGPL-3.0-only │ forbidden │ CRITICAL │</code></pre>
+    <h4>What it means</h4>
+    <p>Trivy's licence scanner classified each package's licence. The row reads package, licence, classification and severity. forbidden is the strictest category (Trivy reports it as CRITICAL; restricted is HIGH): your policy does not allow it in what you ship.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">The package really is under a licence on your deny list, such as AGPL-3.0, whose terms can require you to publish your own source.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>trivy fs --scanners license .   # the package and its licence
+pip show -v &lt;package&gt;   # License and classifiers as the package declares them; read its LICENSE file too</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Replace the package, or get a written legal decision before changing the policy.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The metadata is wrong or incomplete: an old classifier, no licence at all (UNKNOWN), or one side of a dual licence. Scanners read metadata, not the licence text.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>pip show -v &lt;package&gt;   # differs from the project's LICENSE file, or offers a choice of licences
+syft &lt;image&gt; -o cyclonedx-json | grep -i license   # what another tool reads</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Record the real licence with the evidence as a reviewed exception in the scanner's configuration, and ask the project to fix its metadata.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Licence checks on pull requests (Dependency Review can deny licences).</p>
@@ -218,15 +348,24 @@ syft &lt;image&gt; -o cyclonedx-json | grep -i license</code></pre>
     <p class="tag">dependency-review-action</p>
     <h4>The error</h4>
     <pre><code>Error: Dependency review is not supported on this repository. Please ensure that Dependency graph is enabled along with GitHub Advanced Security on private repositories</code></pre>
-    <h4>Why it happens</h4>
-    <p>The action reads the dependency graph's diff for the pull request. The dependency graph is off, or the repository is private without GitHub Code Security.</p>
-    <h4>Confirm it</h4>
-    <pre><code>gh api repos/&lt;owner&gt;/&lt;repo&gt; --jq .security_and_analysis
-Settings &gt; Advanced Security: is Dependency graph enabled?</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Enable the dependency graph (and Code Security for a private repository).</li>
-      <li>Run the action on pull_request events: it compares the base and head of a pull request.</li>
+    <h4>What it means</h4>
+    <p>dependency-review-action compares the dependency graph of a pull request's base and head. GitHub refused because the repository has no dependency graph the action can read.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">The dependency graph is off for the repository, so there is nothing to compare.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>Settings &gt; Advanced Security: Dependency graph   # disabled</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Enable the dependency graph, and run the action on pull_request events: it compares a pull request's base and head.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The repository is private or internal without GitHub Code Security (part of Advanced Security), which the action needs there.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>gh api repos/&lt;owner&gt;/&lt;repo&gt; --jq '.visibility, .security_and_analysis'   # private or internal, with Advanced Security or Code Security disabled</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Have an organisation owner or security manager turn on Code Security for the repository.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Turn on the dependency graph for every repository through the organisation's security configuration.</p>
@@ -237,16 +376,26 @@ Settings &gt; Advanced Security: is Dependency graph enabled?</code></pre>
     <p class="tag">osv-scanner</p>
     <h4>The error</h4>
     <pre><code>PRACTICE-2026-0031: Malicious code in reqeusts (PyPI): a typosquat of requests ...</code></pre>
-    <h4>Why it happens</h4>
-    <p>A package name one letter off a popular one, or a public package claiming an internal name (dependency confusion).</p>
-    <h4>Confirm it</h4>
-    <pre><code>osv-scanner scan source -r .
-pip install -r requirements.txt   # Looking in indexes: ...</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Remove it and install the intended package.</li>
-      <li>Rotate every secret the installing job or laptop could read.</li>
-      <li>For confusion: one index that serves internal names only internally; no --extra-index-url.</li>
+    <h4>What it means</h4>
+    <p>OSV has an entry saying this package contains malicious code: it is malware, not a bug. Such packages usually act at install time (setup scripts) or on first import, so if it was installed, assume its code ran.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">Typosquat: the name is one letter off a popular package (reqeusts for requests), from a typo in a requirements file or a command.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>osv-scanner scan source -r .   # MAL-... ids are known malicious packages
+git log -p -S &lt;name&gt; -- 'requirements*'   # the commit that added the misspelled name</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Treat the machine or job that installed it as compromised: rotate every secret it could read, then remove the package and install the intended one.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">Dependency confusion: the name is your internal package, but the installer also searched the public index and took a higher version someone published there.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>pip config debug   # the index-url and extra-index-url in effect; they can hold a token, do not paste them
+pip index versions &lt;internal-name&gt; --index-url https://pypi.org/simple   # found on the public index: confusion</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Rotate what the installing job could read. Then use one index that serves internal names only from inside (a proxy that blocks public copies of them), with no --extra-index-url, and reserve your names on the public index.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Lock files with hashes; review new dependencies; scoped or reserved internal names.</p>
@@ -256,14 +405,33 @@ pip install -r requirements.txt   # Looking in indexes: ...</code></pre>
     <h3>Dependencies not pinned</h3>
     <p class="tag">osv-scanner, pip</p>
     <h4>The error</h4>
-    <pre><code>Warning: 10 requirements are not pinned to a version</code></pre>
-    <h4>Why it happens</h4>
-    <p>Ranges like flask&gt;=3.0 resolve to different versions over time; scans and SBOMs no longer describe the build.</p>
-    <h4>Confirm it</h4>
-    <pre><code>grep -v '==' requirements.txt</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Generate a lock: pip-compile --generate-hashes requirements.in (npm ci with package-lock.json, and so on).</li>
+    <pre><code>ERROR: In --require-hashes mode, all requirements must have their versions pinned with ==. These do not:
+    flask&gt;=3.0 from -r requirements.txt (line 1)</code></pre>
+    <h4>What it means</h4>
+    <p>pip is in hash-checking mode: a line in the file has --hash, or --require-hashes was given. In that mode every requirement must be pinned exactly with == and have a hash, so pip stops and lists the lines that do not.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">The file has ranges like flask&gt;=3.0. They resolve to different versions over time, so scans and SBOMs no longer describe the build.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>grep -vE '==|^\s*(#|--hash)' requirements.txt   # requirement lines without an exact pin</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Generate a lock: pip-compile --generate-hashes requirements.in (npm ci with package-lock.json, and so on), and install only from it.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">A transitive package is missing from the hashed file, so pip has to fetch it unpinned. The lock was edited by hand, or generated on another Python version or platform.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>Read the lines after &quot;These do not:&quot;   # a package that is not in requirements.txt at all: a missing transitive pin</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Regenerate the whole lock with pip-compile --generate-hashes on the Python version CI uses, instead of editing it.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">Scorecard reports the same problem as pipCommand not pinned by hash: a pip install in a Dockerfile or workflow names packages directly.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>grep -rn 'pip install' Dockerfile .github/workflows   # pip install &lt;name&gt; instead of -r requirements.txt</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Install from the hashed lock file: pip install --require-hashes -r requirements.txt.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>CI installs only from the lock file.</p>
@@ -275,16 +443,24 @@ pip install -r requirements.txt   # Looking in indexes: ...</code></pre>
     <h4>The error</h4>
     <pre><code>#101  Bump imgresize from 2.1.0 to 2.1.4
 #104  Bump plotkit from 1.6.0 to 2.0.0</code></pre>
-    <h4>Why it happens</h4>
-    <p>Nobody triages bot pull requests, or an auto-merge workflow merges everything, majors included, before checks finish.</p>
-    <h4>Confirm it</h4>
-    <pre><code>gh pr list --author app/dependabot
-cat .github/workflows/dependabot-automerge.yml</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Merge security fixes first.</li>
-      <li>Auto-merge only dependabot[bot], only patch and minor (dependabot/fetch-metadata update-type), with gh pr merge --auto so required checks gate it.</li>
-      <li>Leave majors for a person.</li>
+    <h4>What it means</h4>
+    <p>Dependabot opens one pull request per update. Left alone they pile up and security fixes wait; merged automatically without limits, majors and breaking changes reach main with nobody looking.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">Nobody owns triage, so security fixes wait behind routine bumps.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>gh pr list --author app/dependabot   # many open, some weeks old</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Merge security fixes first; group routine updates and schedule them.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">An auto-merge workflow merges everything, majors included, sometimes before checks finish.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>cat .github/workflows/dependabot-automerge.yml   # no update-type condition, or a direct merge without --auto</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Auto-merge only dependabot[bot], only patch and minor (dependabot/fetch-metadata update-type), with gh pr merge --auto so required checks gate it. Leave majors for a person.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Group updates, schedule them, and protect main with required checks.</p>
@@ -297,14 +473,32 @@ cat .github/workflows/dependabot-automerge.yml</code></pre>
     <h4>The error</h4>
     <pre><code>❯❯❱ python.lang.security.audit.formatted-sql-query.formatted-sql-query
    Detected possible formatted SQL query. Use parameterized queries instead.</code></pre>
-    <h4>Why it happens</h4>
-    <p>Input is placed into SQL text with an f-string, % or +.</p>
-    <h4>Confirm it</h4>
-    <pre><code>semgrep scan --config p/python app/</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Pass values as parameters: cur.execute(&quot;... WHERE id = %s&quot;, (value,)).</li>
-      <li>For identifiers, use an allowlist and psycopg.sql.Identifier.</li>
+    <h4>What it means</h4>
+    <p>Semgrep's formatted-sql-query rule found SQL text built with string formatting (an f-string, % or +) and passed to a database call. If any formatted part comes from a user, they can change the query itself: SQL injection.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">Outside input is placed into the SQL text, so the driver sends the attacker's text as part of the query.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>semgrep scan --config p/python app/   # file and line of the query
+Trace each formatted value back   # one comes from a request, a file or another service: injectable</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Pass values as parameters: cur.execute(&quot;... WHERE id = %s&quot;, (value,)). The placeholder depends on the driver: %s for psycopg, ? for sqlite3.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The formatted part is an identifier (a table, column or ORDER BY name), which parameters cannot carry.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>Look at what is formatted in   # a table or column name, not a value</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Choose it from an allowlist and quote it with psycopg.sql.Identifier.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">Only constants are formatted in, so it is a false positive.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>Trace each formatted value   # all are literals in the code</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Prefer parameters anyway; otherwise suppress that one line with the reason: # nosemgrep: &lt;rule-id&gt;. See &quot;A finding is a false positive&quot;.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>An ORM or query builder; SAST on every pull request.</p>
@@ -315,14 +509,25 @@ cat .github/workflows/dependabot-automerge.yml</code></pre>
     <p class="tag">semgrep</p>
     <h4>The error</h4>
     <pre><code>❯❯❱ python.flask.security.audit.directly-returned-format-string.directly-returned-format-string</code></pre>
-    <h4>Why it happens</h4>
-    <p>A route returns HTML built from input without escaping.</p>
-    <h4>Confirm it</h4>
-    <pre><code>semgrep scan --config p/python app/
-curl '&lt;url&gt;/search?q=&lt;script&gt;alert(1)&lt;/script&gt;'</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Escape every value (markupsafe.escape) or render with a template that escapes by default.</li>
+    <h4>What it means</h4>
+    <p>Semgrep found a Flask route that returns a string built with formatting. Flask sends a returned string as HTML, so input inside it reaches the browser unescaped and can run as script: reflected cross-site scripting (XSS).</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">Request input is formatted into the HTML without escaping.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>semgrep scan --config p/python app/   # the route
+curl -s '&lt;url&gt;/search?q=&lt;script&gt;alert(1)&lt;/script&gt;'   # the script tag comes back unchanged: exploitable</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Render with a template (Jinja escapes by default), or escape each value with markupsafe.escape.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">Only trusted values are formatted in, or the response is not HTML.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>curl -sI '&lt;url&gt;/search?q=x'   # Content-Type is not text/html, or nothing user-controlled reaches the string</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Return the right type (jsonify for JSON); if it still matches, suppress that one line with the reason.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Templates, not f-strings, for HTML; a Content-Security-Policy as a second layer.</p>
@@ -333,15 +538,24 @@ curl '&lt;url&gt;/search?q=&lt;script&gt;alert(1)&lt;/script&gt;'</code></pre>
     <p class="tag">CodeQL, upload-sarif</p>
     <h4>The error</h4>
     <pre><code>Error: Advanced Security must be enabled for this repository to use code scanning.</code></pre>
-    <h4>Why it happens</h4>
-    <p>The analysis ran, but GitHub refused the results: code scanning is not enabled for the repository. Private and internal repositories need GitHub Code Security (part of Advanced Security); public repositories have it free but it can still be switched off.</p>
-    <h4>Confirm it</h4>
-    <pre><code>gh api repos/&lt;owner&gt;/&lt;repo&gt; --jq .security_and_analysis
-Settings &gt; Advanced Security (Code security on older pages): is code scanning set up?</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Enable code scanning for the repository (an organisation owner or security manager may need to turn on Code Security for private repositories first).</li>
-      <li>Keep security-events: write on the analysing job only, then re-run the workflow.</li>
+    <h4>What it means</h4>
+    <p>CodeQL (or another tool through upload-sarif) finished its analysis, but GitHub refused to store the results: the repository does not accept code scanning results. The analysis itself worked.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">The repository is private or internal without GitHub Code Security (part of Advanced Security), which code scanning needs there.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>gh api repos/&lt;owner&gt;/&lt;repo&gt; --jq '.visibility, .security_and_analysis'   # private or internal, with Advanced Security or Code Security disabled</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Have an organisation owner or security manager turn on Code Security for the repository, then re-run the workflow.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">Code scanning is switched off for the repository, which can happen on public ones too.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>Settings &gt; Advanced Security (Code security on older pages)   # code scanning not set up</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Enable code scanning, keep security-events: write on the analysing job only, and re-run the workflow.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Enable code scanning through the organisation's security configuration, so new repositories have it from the start.</p>
@@ -352,15 +566,31 @@ Settings &gt; Advanced Security (Code security on older pages): is code scanning
     <p class="tag">semgrep, checkov, trivy</p>
     <h4>The error</h4>
     <pre><code>(a finding you have proven cannot be exploited)</code></pre>
-    <h4>Why it happens</h4>
-    <p>Rules match patterns, not intent: an identifier from a fixed allowlist, a test fixture, an example key.</p>
-    <h4>Confirm it</h4>
-    <pre><code>Trace the input to the flagged line and write down why it is safe.
-Ask a second reviewer.</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Suppress one rule on one line, with the reason above it: # nosemgrep: &lt;rule-id&gt;, #checkov:skip=&lt;ID&gt;:&lt;reason&gt;, a .trivyignore.yaml entry with statement.</li>
-      <li>Never a bare # nosemgrep, a global rule exclusion, or continue-on-error.</li>
+    <h4>What it means</h4>
+    <p>Scanner rules match patterns in code or config, not intent, so some findings cannot be exploited in your context. Proving that, and suppressing only that one finding, is part of the job.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">The flagged value comes from a fixed source: an allowlist, a constant, a validated enum. The rule cannot see that.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>Trace the input to the flagged line   # it never carries outside data: write down why</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Suppress one rule on one line, with the reason above it: # nosemgrep: &lt;rule-id&gt;, #checkov:skip=&lt;ID&gt;:&lt;reason&gt;, a .trivyignore.yaml entry with statement. Ask a second reviewer.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">It is test or example data: a fixture, a documented example key.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>Look at the path   # tests/, docs/ or examples/</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Mark that line with the reason, or exclude that path for that rule only. Never a bare # nosemgrep, a global rule exclusion, or continue-on-error.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">It is not a false positive after all: the safe-looking path has a way round.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>Ask a second reviewer to try to break it   # they find an input that reaches it</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Fix the code; see the entry for that rule.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Review suppressions like code (CODEOWNERS on the files and paths).</p>
@@ -372,15 +602,25 @@ Ask a second reviewer.</code></pre>
     <p class="tag">kubelet</p>
     <h4>The error</h4>
     <pre><code>Error: container has runAsNonRoot and image will run as root (pod: &quot;api-...&quot;, container: api)</code></pre>
-    <h4>Why it happens</h4>
-    <p>The image has no USER (so root) while the Pod requires a non-root user.</p>
-    <h4>Confirm it</h4>
-    <pre><code>kubectl describe pod &lt;pod&gt;
-docker inspect --format '{{.Config.User}}' &lt;image&gt;</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Add USER 10001 (numeric) to the Dockerfile and make files the app writes owned by that user.</li>
-      <li>Keep runAsNonRoot: true.</li>
+    <h4>What it means</h4>
+    <p>The Pod's securityContext says runAsNonRoot: true. Before starting the container, the kubelet checked which user the image runs as, found root (UID 0), and refused to start it. The Pod shows CreateContainerConfigError.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">The image has no USER instruction, so it runs as root, often inherited from the base image, and the Pod sets no runAsUser.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>docker inspect --format '{{.Config.User}}' &lt;image&gt;   # empty: root by default
+kubectl get pod &lt;pod&gt; -o jsonpath='{.spec.securityContext.runAsUser} {.spec.containers[*].securityContext.runAsUser}'   # empty: the Pod does not choose a user</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Add USER 10001 (numeric) to the Dockerfile and make the files the app writes owned by that user; or set runAsUser: 10001 in the securityContext if the image works as that user. Keep runAsNonRoot: true.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The image sets USER 0 or USER root, or the base image does and yours does not override it.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>docker inspect --format '{{.Config.User}}' &lt;image&gt;   # 0 or root</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>A numeric non-root USER in your Dockerfile, after the steps that need root.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Hadolint and Trivy config (DS002) in CI.</p>
@@ -391,13 +631,17 @@ docker inspect --format '{{.Config.User}}' &lt;image&gt;</code></pre>
     <p class="tag">kubelet</p>
     <h4>The error</h4>
     <pre><code>Error: container has runAsNonRoot and image has non-numeric user (app), cannot verify user is non-root</code></pre>
-    <h4>Why it happens</h4>
-    <p>USER app is a name; the kubelet cannot know its UID.</p>
-    <h4>Confirm it</h4>
-    <pre><code>docker inspect --format '{{.Config.User}}' &lt;image&gt;</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>USER 10001 in the Dockerfile, or runAsUser: 10001 in the securityContext.</li>
+    <h4>What it means</h4>
+    <p>runAsNonRoot: true makes the kubelet prove the user is not root. The image says USER app, a name, and the kubelet does not read the image's /etc/passwd, so it cannot know app's UID and refuses to start the container.</p>
+    <h4>Cause</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">The Dockerfile names the user instead of giving its number.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>docker inspect --format '{{.Config.User}}' &lt;image&gt;   # a name, such as app</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>USER 10001 in the Dockerfile (create the user with that UID), or runAsUser: 10001 in the securityContext.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Always use numeric users in images.</p>
@@ -408,15 +652,33 @@ docker inspect --format '{{.Config.User}}' &lt;image&gt;</code></pre>
     <p class="tag">trivy image, grype</p>
     <h4>The error</h4>
     <pre><code>Total: 213 (UNKNOWN: 2, LOW: 118, MEDIUM: 61, HIGH: 24, CRITICAL: 5)</code></pre>
-    <h4>Why it happens</h4>
-    <p>A full OS base image ships hundreds of packages the app never uses.</p>
-    <h4>Confirm it</h4>
-    <pre><code>trivy image --severity HIGH,CRITICAL &lt;image&gt;
-docker images   # size</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Multi-stage build; ship from slim, alpine or distroless.</li>
-      <li>Rebuild regularly to pick up base fixes.</li>
+    <h4>What it means</h4>
+    <p>Trivy or Grype counted the known vulnerabilities in the image by severity. In a total this large, most come from operating system packages in the base image, not from your code or your dependencies.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">A full OS base image ships hundreds of packages the app never uses, each with its own advisories.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>trivy image --severity HIGH,CRITICAL --pkg-types os &lt;image&gt;   # most findings are OS packages
+docker images &lt;image&gt;   # a size near 1 GB points to a full base</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Multi-stage build: build in a full image, ship from slim, alpine or distroless.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The base image is old: the fixes exist, but this image was built before them.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>trivy image --severity HIGH,CRITICAL --ignore-unfixed &lt;image&gt;   # what a rebuild on a current base would fix
+docker inspect --format '{{.Created}}' &lt;image&gt;   # built weeks ago</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Rebuild regularly on a current base, pinned by digest and updated by a bot.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The findings are in your app's packages, not the OS.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>trivy image --pkg-types library &lt;image&gt;   # Python, npm or Java packages</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Upgrade those dependencies at their source; see &quot;Critical vulnerability with a fixed version&quot;.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Pin base images by digest and let a bot propose updates.</p>
@@ -427,14 +689,33 @@ docker images   # size</code></pre>
     <p class="tag">pip, docker build</p>
     <h4>The error</h4>
     <pre><code>ERROR: Failed to build installable wheels for some pyproject.toml based projects (imgresize)</code></pre>
-    <h4>Why it happens</h4>
-    <p>A floating base tag (python:latest) moved to a new Python version that a dependency does not support yet.</p>
-    <h4>Confirm it</h4>
-    <pre><code>docker pull python:latest
-grep FROM Dockerfile</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Pin the version you tested, ideally with its digest: FROM python:3.12-slim@sha256:...</li>
+    <h4>What it means</h4>
+    <p>pip found no prebuilt wheel for this package on this Python version and platform, so it tried to build one from source, and that build failed. The real reason is earlier in the log, in the package's build output.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">A floating base tag (python:latest, python:3) moved to a newer Python that the package has no wheels for yet and does not build on.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>grep FROM Dockerfile   # a tag without a fixed minor version
+docker run --rm &lt;base&gt; python -V   # newer than the package supports</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Pin the version you tested, ideally with its digest: FROM python:3.12-slim@sha256:..., or upgrade the package to a release with wheels for it.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The base changed to slim or alpine, which has no compiler or headers, so the source build cannot run.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>Scroll up in the log   # gcc: not found, or Python.h: No such file or directory</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Install the build tools in a build stage only, build the wheels there, and copy them into the final image.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The base is alpine, which uses musl: manylinux wheels do not apply, so pip builds from source unless the package publishes musllinux wheels.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>grep FROM Dockerfile   # an alpine image
+pip download --only-binary=:all: --platform musllinux_1_2_x86_64 --no-deps &lt;package&gt;   # fails: no musl wheel</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Use a slim (Debian) base, or build the wheels in an alpine build stage with the tools installed.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>No :latest in Dockerfiles; DS001 / CKV_DOCKER_7 in CI.</p>
@@ -445,15 +726,25 @@ grep FROM Dockerfile</code></pre>
     <p class="tag">trivy, OpenVEX</p>
     <h4>The error</h4>
     <pre><code>│ libpractice-glyphs2 │ PRACTICE-2026-0140 │ HIGH │ affected │ 2.13.1-1 │  │</code></pre>
-    <h4>Why it happens</h4>
-    <p>A scanner matches package versions, not reachability. The vulnerable code may never run in your product.</p>
-    <h4>Confirm it</h4>
-    <pre><code>trivy image --severity HIGH,CRITICAL &lt;image&gt;
-Show that nothing in the product calls the vulnerable code.</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Write an OpenVEX statement: status not_affected, a justification such as vulnerable_code_not_in_execute_path, and an impact_statement.</li>
-      <li>Pass it to the scanner: trivy image --vex vex.openvex.json &lt;image&gt;.</li>
+    <h4>What it means</h4>
+    <p>The scanner matched a vulnerable package version in the image. It cannot tell whether your product ever runs the vulnerable code, so it reports affected and the gate fails.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">The vulnerable code is in the package, but your product never runs it.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>trivy image --severity HIGH,CRITICAL &lt;image&gt;   # the package and advisory
+Show that nothing in the product calls the vulnerable code   # the advisory's function is never reached</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Write an OpenVEX statement: status not_affected, a justification such as vulnerable_code_not_in_execute_path, and an impact_statement. Pass it to the scanner: trivy image --vex vex.openvex.json &lt;image&gt;.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The product does reach it, so it is affected.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>Trace calls into the package   # the vulnerable function is used</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Upgrade or remove the package. A not_affected statement here would be false.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Review VEX statements like code; revisit them when the product changes.</p>
@@ -466,15 +757,33 @@ Show that nothing in the product calls the vulnerable code.</code></pre>
     <h4>The error</h4>
     <pre><code>Check: CKV_AWS_20: &quot;S3 Bucket has an ACL defined which allows public READ access.&quot;
 	FAILED for resource: aws_s3_bucket_acl.invoices</code></pre>
-    <h4>Why it happens</h4>
-    <p>An ACL of public-read, often with the public access block turned off.</p>
-    <h4>Confirm it</h4>
-    <pre><code>checkov -d terraform
-aws s3api get-public-access-block --bucket &lt;bucket&gt;</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Remove the ACL; set all four public access block settings to true.</li>
-      <li>Share objects with presigned URLs.</li>
+    <h4>What it means</h4>
+    <p>Checkov found an S3 bucket ACL that grants READ to everyone (public-read, the AllUsers group). Anyone on the internet can then list the bucket's objects without signing in.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">The Terraform sets acl = &quot;public-read&quot; or a grant to AllUsers. It only takes effect if ACLs are enabled and the public access block is off, which the same code often changes to make it apply.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>checkov -d terraform   # CKV_AWS_20 on the bucket's ACL resource
+aws s3api get-public-access-block --bucket &lt;bucket&gt;   # BlockPublicAcls or IgnorePublicAcls false
+aws s3control get-public-access-block --account-id 111122223333   # the account-wide setting</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Remove the ACL and set object ownership to BucketOwnerEnforced; set all four public access block settings to true. Share single objects with presigned URLs.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The bucket is also, or instead, public through a bucket policy with Principal &quot;*&quot;. This check does not cover that, so passing CKV_AWS_20 is not proof it is private.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>aws s3api get-bucket-policy-status --bucket &lt;bucket&gt;   # IsPublic: true is what AWS actually evaluates</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Narrow the policy to named principals or a CloudFront origin access control; BlockPublicPolicy then stops it coming back.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">It is meant to be public, such as a static website.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>Read the bucket's purpose in the code or its tags   # website hosting, public assets</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Serve it through CloudFront with origin access control and keep the bucket private; if it must be public, skip the check on that resource with the reason.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Account-level S3 Block Public Access.</p>
@@ -485,14 +794,25 @@ aws s3api get-public-access-block --bucket &lt;bucket&gt;</code></pre>
     <p class="tag">checkov</p>
     <h4>The error</h4>
     <pre><code>Check: CKV_AWS_24: &quot;Ensure no security groups allow ingress from 0.0.0.0:0 to port 22&quot;</code></pre>
-    <h4>Why it happens</h4>
-    <p>An ingress rule allows port 22 from the whole internet.</p>
-    <h4>Confirm it</h4>
-    <pre><code>checkov -d terraform
-aws ec2 describe-security-groups --filters Name=ip-permission.cidr,Values=0.0.0.0/0</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Remove the rule and use SSM Session Manager, or allow only the VPN range.</li>
+    <h4>What it means</h4>
+    <p>Checkov found a security group rule that allows TCP port 22 (SSH) from 0.0.0.0/0, every IPv4 address. Internet-wide scanners find open SSH within minutes and try passwords and known exploits.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">An ingress rule was opened to everyone for convenience, often while debugging.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>checkov -d terraform   # the resource with CKV_AWS_24
+aws ec2 describe-security-groups --filters Name=ip-permission.from-port,Values=22 Name=ip-permission.cidr,Values=0.0.0.0/0 --query 'SecurityGroups[].GroupId'   # groups in the account open to everyone on 22</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Remove the rule and use SSM Session Manager, or allow only the VPN range. Moving SSH to another port is not a fix.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The rule opens a port range that includes 22, or all ports, which the check also flags.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>grep -n -B2 -A6 from_port terraform/*.tf   # from_port 0 and to_port 65535, or protocol &quot;-1&quot;</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Open only the ports the service needs, from the sources that need them.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>No inbound admin ports at all; moving SSH to another port is not a fix.</p>
@@ -503,13 +823,25 @@ aws ec2 describe-security-groups --filters Name=ip-permission.cidr,Values=0.0.0.
     <p class="tag">checkov</p>
     <h4>The error</h4>
     <pre><code>Check: CKV_AWS_3: &quot;Ensure all data stored in the EBS is securely encrypted&quot;</code></pre>
-    <h4>Why it happens</h4>
-    <p>encrypted or storage_encrypted is false or missing.</p>
-    <h4>Confirm it</h4>
-    <pre><code>checkov -d terraform</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Set encrypted = true / storage_encrypted = true. On an existing RDS instance: snapshot, copy encrypted, restore.</li>
+    <h4>What it means</h4>
+    <p>Checkov found an EBS volume (CKV_AWS_3) or RDS instance (CKV_AWS_16) without encryption at rest. Anyone who gets a snapshot or the underlying storage can read the data, and most compliance rules require it.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">encrypted (EBS) or storage_encrypted (RDS) is false or missing, and missing means false.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>checkov -d terraform   # the resource
+aws ec2 get-ebs-encryption-by-default   # false: new volumes in this region are not encrypted unless asked</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Set encrypted = true / storage_encrypted = true, with a KMS key if you need your own.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The resource already exists unencrypted. Changing the flag in Terraform forces a new resource, which for a database means a new, empty one if applied carelessly.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>terraform plan -lock=false   # must be replaced</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Plan first. Snapshot, copy the snapshot with encryption, restore from it and cut over; do not apply a replacement on a live database.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>EBS encryption by default in each region.</p>
@@ -520,14 +852,25 @@ aws ec2 describe-security-groups --filters Name=ip-permission.cidr,Values=0.0.0.
     <p class="tag">checkov, trivy config</p>
     <h4>The error</h4>
     <pre><code>Check: CKV_AWS_62: &quot;Ensure IAM policies that allow full &quot;*-*&quot; administrative privileges are not created&quot;</code></pre>
-    <h4>Why it happens</h4>
-    <p>A quick fix for AccessDenied.</p>
-    <h4>Confirm it</h4>
-    <pre><code>checkov -d terraform
-trivy config terraform</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Name the actions and resources. IAM Access Analyzer can generate a policy from CloudTrail activity.</li>
+    <h4>What it means</h4>
+    <p>Checkov found an IAM policy statement with Action &quot;*&quot; on Resource &quot;*&quot;: full administrator access. Whoever holds it (a role, a user, a CI job) can do anything in the account, including granting themselves more.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">It was a quick fix for an AccessDenied error: widening to * made the error go away.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>checkov -d terraform   # the policy
+git log -p -S 'Action' -- terraform/   # the commit that widened it, and the error it was fixing</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Name the actions and resources the code needs. IAM Access Analyzer can generate a policy from the role's CloudTrail activity.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">It is meant as an admin role, but it is attached to something that is not a person (CI, an app).</p>
+        <p class="cause-k">Check</p>
+        <pre><code>aws iam list-entities-for-policy --policy-arn &lt;arn&gt;   # roles and users that have it</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Keep admin for break-glass human roles with MFA; give CI and apps their own narrow roles.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Review IAM changes like code; permission boundaries.</p>
@@ -538,15 +881,25 @@ trivy config terraform</code></pre>
     <p class="tag">checkov</p>
     <h4>The error</h4>
     <pre><code>Check: CKV_AWS_79: &quot;Ensure Instance Metadata Service Version 1 is not enabled&quot;</code></pre>
-    <h4>Why it happens</h4>
-    <p>http_tokens = &quot;optional&quot; lets a plain GET (for example through an SSRF bug) read the instance role's credentials.</p>
-    <h4>Confirm it</h4>
-    <pre><code>checkov -d terraform
-aws ec2 describe-instances --query 'Reservations[].Instances[].MetadataOptions'</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>metadata_options { http_tokens = &quot;required&quot; } on instances and launch templates.</li>
-      <li>Fix the SSRF itself: allowlist the hosts the app may fetch.</li>
+    <h4>What it means</h4>
+    <p>Checkov found an instance or launch template that allows IMDSv1: the instance metadata service answers a plain GET without a session token. Any bug that makes the app fetch a URL (SSRF) can then read the instance role's credentials from 169.254.169.254.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">metadata_options sets http_tokens = &quot;optional&quot;, or is missing and the AMI or account default allows v1.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>checkov -d terraform   # CKV_AWS_79 on the resource
+aws ec2 describe-instances --query 'Reservations[].Instances[].[InstanceId,MetadataOptions.HttpTokens]'   # optional: v1 allowed</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>metadata_options { http_tokens = &quot;required&quot; } on instances and launch templates. Fix the SSRF itself too: allowlist the hosts the app may fetch.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">Old software on the instance still uses v1 (an old SDK or agent), so it was left on.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>aws cloudwatch get-metric-statistics --namespace AWS/EC2 --metric-name MetadataNoToken --dimensions Name=InstanceId,Value=&lt;id&gt; --start-time &lt;start&gt; --end-time &lt;end&gt; --period 3600 --statistics Sum   # above 0: something still calls v1</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Update that software, then require tokens.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Set the account default to IMDSv2 only.</p>
@@ -558,13 +911,32 @@ aws ec2 describe-instances --query 'Reservations[].Instances[].MetadataOptions'<
     <p class="tag">kube-linter</p>
     <h4>The error</h4>
     <pre><code>container &quot;debug&quot; is privileged (check: privileged-container, remediation: Do not run your container as privileged unless it is required.)</code></pre>
-    <h4>Why it happens</h4>
-    <p>privileged: true or a hostPath to the runtime socket gives root on the node.</p>
-    <h4>Confirm it</h4>
-    <pre><code>kube-linter lint k8s/</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Remove the sidecar; use kubectl debug for live debugging.</li>
+    <h4>What it means</h4>
+    <p>kube-linter found a container with securityContext.privileged: true, or a hostPath mount of the container runtime socket. Either gives the container root on the node: it can reach every other container and the node's files.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">A debug or tooling sidecar was left in the manifest with privileged: true.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>kube-linter lint k8s/   # privileged-container and the container's name
+grep -rn 'privileged: true' k8s/</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Remove the sidecar; use kubectl debug for live debugging.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">A container mounts /var/run/docker.sock (or containerd's socket) to build or inspect images. Control of the runtime is control of the node.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>grep -rn -A3 hostPath k8s/   # docker.sock or containerd.sock</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Build images in CI, or with a rootless builder (BuildKit rootless) that needs no socket.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">A node agent (network plugin, storage driver, monitoring) really needs it.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>kubectl get ds -A   # a vendor DaemonSet</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Run it in its own namespace with privileged allowed only there, and keep restricted everywhere else.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Pod Security Admission enforce: restricted on the namespace.</p>
@@ -575,17 +947,32 @@ aws ec2 describe-instances --query 'Reservations[].Instances[].MetadataOptions'<
     <p class="tag">Pod Security Admission</p>
     <h4>The error</h4>
     <pre><code>Error from server (Forbidden): error when creating &quot;deploy.yaml&quot;: pods &quot;api&quot; is forbidden: violates PodSecurity &quot;restricted:latest&quot;: allowPrivilegeEscalation != false (container &quot;api&quot; must set securityContext.allowPrivilegeEscalation=false), runAsNonRoot != true (pod or container &quot;api&quot; must set securityContext.runAsNonRoot=true)</code></pre>
-    <h4>Why it happens</h4>
-    <p>The namespace has the label pod-security.kubernetes.io/enforce=restricted and the Pod spec does not meet the restricted profile. For a Deployment, kubectl only warns (would violate PodSecurity) and the ReplicaSet then fails to create Pods.</p>
-    <h4>Confirm it</h4>
-    <pre><code>kubectl get ns &lt;namespace&gt; --show-labels
-kubectl get events -n &lt;namespace&gt; --field-selector reason=FailedCreate
-kubectl label --dry-run=server --overwrite ns &lt;namespace&gt; pod-security.kubernetes.io/enforce=restricted</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Fix the Pod, not the namespace: set runAsNonRoot: true and a numeric runAsUser, allowPrivilegeEscalation: false, capabilities drop ALL and seccompProfile type RuntimeDefault.</li>
-      <li>Build the image with a numeric USER so it can run that way.</li>
-      <li>Do not lower the namespace label to make the deployment pass.</li>
+    <h4>What it means</h4>
+    <p>Pod Security Admission rejected the Pod. The namespace has the label pod-security.kubernetes.io/enforce=restricted, and the message lists each rule of the restricted profile the Pod breaks, with the field to set: here allowPrivilegeEscalation and runAsNonRoot.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">The Pod spec does not set the fields the restricted profile requires; a field left out counts as not set.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>kubectl get ns &lt;namespace&gt; --show-labels   # pod-security.kubernetes.io/enforce=restricted
+kubectl label --dry-run=server --overwrite ns &lt;namespace&gt; pod-security.kubernetes.io/enforce=restricted   # warns for each running Pod that would fail</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Fix the Pod, not the namespace: runAsNonRoot: true and a numeric runAsUser, allowPrivilegeEscalation: false, capabilities drop ALL, seccompProfile type RuntimeDefault. Do not lower the namespace label to make it pass.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">It came through a Deployment: kubectl only warned (would violate PodSecurity), and the ReplicaSet then failed to create Pods, so the Deployment looks applied but has none.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>kubectl get events -n &lt;namespace&gt; --field-selector reason=FailedCreate   # the same violates PodSecurity message</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>The same fix in the Deployment's Pod template; the ReplicaSet then creates the Pods.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The image runs as root, so with the fields set it still fails at start (runAsNonRoot).</p>
+        <p class="cause-k">Check</p>
+        <pre><code>docker inspect --format '{{.Config.User}}' &lt;image&gt;   # empty, 0 or root</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Build the image with a numeric USER so it can run that way.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Check manifests against the restricted profile in CI (kube-linter, conftest) and use the warn label in staging first.</p>
@@ -596,14 +983,33 @@ kubectl label --dry-run=server --overwrite ns &lt;namespace&gt; pod-security.kub
     <p class="tag">conftest</p>
     <h4>The error</h4>
     <pre><code>FAIL - k8s/deployment.yaml - main - namespace &quot;shop&quot; has no default-deny NetworkPolicy</code></pre>
-    <h4>Why it happens</h4>
-    <p>Without policies every Pod can reach every other Pod, across namespaces.</p>
-    <h4>Confirm it</h4>
-    <pre><code>kubectl get networkpolicy -n shop
-kubectl exec -n other deploy/x -- nc -zv postgres.shop:5432</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>A default-deny-ingress policy, then explicit allows for each flow (ingress controller, monitoring, app to database).</li>
+    <h4>What it means</h4>
+    <p>A conftest (OPA) policy in this repository requires each namespace to have a NetworkPolicy that denies traffic by default. Kubernetes allows all Pod-to-Pod traffic, across namespaces, until a policy selects a Pod.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">No NetworkPolicy exists for the namespace, so every Pod can reach every other Pod, the database included.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>kubectl get networkpolicy -n shop   # No resources found
+kubectl exec -n other deploy/x -- nc -zv -w 3 postgres.shop 5432   # succeeded: reachable from another namespace</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>A default-deny-ingress policy (podSelector: {}, policyTypes: [Ingress]), then explicit allows for each flow: ingress controller, monitoring, app to database.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The policy existed and was deleted, or moved to a folder conftest does not read.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>git log --diff-filter=D --oneline -- k8s/networkpolicy.yaml   # the commit that deleted it</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Restore it with git revert of that commit, or move it back to the folder conftest tests.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">Policies exist but do nothing: the cluster's network plugin does not enforce them (flannel alone, for example). The API accepts them anyway.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>kubectl get networkpolicy -n shop   # a deny policy is listed
+kubectl exec -n other deploy/x -- nc -zv -w 3 postgres.shop 5432   # still succeeds: not enforced</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Use a network plugin that enforces NetworkPolicy (Calico, Cilium, or your cloud's option), and test a deny after setting it up.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>A policy check in CI and an allow rule added with each new flow.</p>
@@ -614,13 +1020,25 @@ kubectl exec -n other deploy/x -- nc -zv postgres.shop:5432</code></pre>
     <p class="tag">kube-linter</p>
     <h4>The error</h4>
     <pre><code>cluster-admin role is bound to the service account api (check: cluster-admin-role-binding, ...)</code></pre>
-    <h4>Why it happens</h4>
-    <p>A forbidden error fixed with the biggest hammer.</p>
-    <h4>Confirm it</h4>
-    <pre><code>kubectl auth can-i --list --as=system:serviceaccount:&lt;ns&gt;:&lt;sa&gt; -n &lt;ns&gt;</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>A Role with the exact verbs and resources (and resourceNames), and a RoleBinding.</li>
+    <h4>What it means</h4>
+    <p>kube-linter found a binding that gives a ServiceAccount the cluster-admin role: every Pod using that account can do anything in every namespace, including reading all Secrets.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">A forbidden error (cannot get resource ...) was fixed with the biggest role instead of the one permission that was missing.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>kubectl auth can-i --list --as=system:serviceaccount:&lt;ns&gt;:&lt;sa&gt; -n &lt;ns&gt;   # *.* with every verb
+kubectl logs deploy/&lt;app&gt; --previous   # the original forbidden message names the verb and resource it needed</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>A Role with the exact verbs and resources (and resourceNames), and a RoleBinding in that namespace; delete the cluster-admin binding.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">A Helm chart or operator asked for it at install.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>kubectl get clusterrolebinding -o wide | grep cluster-admin   # the binding and its subjects</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Use the chart's RBAC values to scope it, or ask the vendor what it needs; do not accept cluster-admin for an app.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Review RBAC changes; kubectl auth can-i in tests.</p>
@@ -631,15 +1049,26 @@ kubectl exec -n other deploy/x -- nc -zv postgres.shop:5432</code></pre>
     <p class="tag">conftest, gitleaks</p>
     <h4>The error</h4>
     <pre><code>FAIL - k8s/secret.yaml - main - Secret &quot;orders-db&quot; is committed to git; create it from the secret store</code></pre>
-    <h4>Why it happens</h4>
-    <p>base64 in data: is an encoding anyone can reverse.</p>
-    <h4>Confirm it</h4>
-    <pre><code>git log --stat -- k8s/secret.yaml
-echo &lt;value&gt; | base64 -d</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Rotate, remove the file, purge history.</li>
-      <li>Sync from a secret store (External Secrets) or encrypt (Sealed Secrets, SOPS).</li>
+    <h4>What it means</h4>
+    <p>A conftest policy in this repository rejects any kind: Secret manifest in git. The values under data: are base64, an encoding anyone can reverse (base64 -d), not encryption, so everyone who can read the repository has them.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">A Secret with real values was committed, usually to make a deploy work.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>git log --stat -- k8s/secret.yaml   # when it was added
+git branch -r --contains &lt;commit&gt;   # pushed: treat the values as exposed
+Do not decode the real values to check them.</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Rotate every value first, then remove the file and purge it from history. Sync from a secret store (External Secrets) or commit it encrypted (Sealed Secrets, SOPS).</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The values are placeholders or already encrypted (a SOPS file), and the policy only looks at kind.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>grep -n -E '^kind:|^sops:' k8s/secret.yaml   # a sops: block: encrypted</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Keep it, and let the policy allow SOPS-encrypted files and SealedSecret objects.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>A policy that rejects kind: Secret in the repository.</p>
@@ -651,14 +1080,25 @@ echo &lt;value&gt; | base64 -d</code></pre>
     <p class="tag">zizmor</p>
     <h4>The error</h4>
     <pre><code>error[unpinned-uses]: unpinned action reference</code></pre>
-    <h4>Why it happens</h4>
-    <p>uses: owner/action@v1 follows a tag that can be moved to new code.</p>
-    <h4>Confirm it</h4>
-    <pre><code>zizmor .github/workflows/
-git ls-remote https://github.com/&lt;owner&gt;/&lt;action&gt; refs/tags/&lt;tag&gt;</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>uses: owner/action@&lt;40-char sha&gt; # vX.Y.Z (for an annotated tag use the ^{} line).</li>
+    <h4>What it means</h4>
+    <p>zizmor found a uses: line that names an action by tag or branch (owner/action@v1). Whoever controls that repository can move the tag to new code, and your workflow then runs it, with your token and secrets.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">The action is referenced by a tag or branch, as most examples show.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>zizmor .github/workflows/   # each unpinned uses: line
+git ls-remote https://github.com/&lt;owner&gt;/&lt;action&gt; 'refs/tags/&lt;tag&gt;*'   # the SHA to pin to</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>uses: owner/action@&lt;40-char sha&gt; # vX.Y.Z. For an annotated tag, take the SHA on the ^{} line: that is the commit.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">A docker:// action or container image is referenced by tag.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>grep -n 'docker://' .github/workflows/*.yml   # an image:tag without @sha256:</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Pin the image by digest: docker://image@sha256:...</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Dependabot for github-actions; an org policy requiring SHA pinning.</p>
@@ -669,13 +1109,31 @@ git ls-remote https://github.com/&lt;owner&gt;/&lt;action&gt; refs/tags/&lt;tag&
     <p class="tag">GitHub Actions</p>
     <h4>The error</h4>
     <pre><code>Error: Unable to resolve action `actions/setup-python@1111...`, unable to find version `1111...`</code></pre>
-    <h4>Why it happens</h4>
-    <p>The SHA is not a commit in that repository (typo, short SHA, or a tag object SHA).</p>
-    <h4>Confirm it</h4>
-    <pre><code>git ls-remote https://github.com/actions/setup-python | grep &lt;tag&gt;</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Use the commit SHA; for annotated tags, the line ending in ^{}.</li>
+    <h4>What it means</h4>
+    <p>The runner tried to download the action at the ref after the @, and GitHub found no commit with that SHA in that repository, so the job failed before any step ran.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">The SHA is a tag object, not a commit: annotated tags have their own SHA, which git ls-remote shows on the line without ^{}.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>git ls-remote https://github.com/actions/setup-python 'refs/tags/&lt;tag&gt;*'   # your SHA is on the line without ^{}: a tag object</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Use the SHA on the ^{} line, which is the commit.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">A typo, a shortened SHA, or a SHA copied from another repository.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>gh api repos/&lt;owner&gt;/&lt;action&gt;/commits/&lt;sha&gt; --jq .sha   # Not Found or No commit found: not in that repository</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Copy the SHA again from git ls-remote of the right repository, or let Dependabot or Renovate write the pins.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The repository was renamed, deleted or made private.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>gh api repos/&lt;owner&gt;/&lt;action&gt; --jq .full_name   # another name, or Not Found</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Point at the current repository, or move to a maintained action, pinned by SHA.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Let a bot write pins.</p>
@@ -686,13 +1144,24 @@ git ls-remote https://github.com/&lt;owner&gt;/&lt;action&gt; refs/tags/&lt;tag&
     <p class="tag">zizmor</p>
     <h4>The error</h4>
     <pre><code>error[template-injection]: code injection via template expansion</code></pre>
-    <h4>Why it happens</h4>
-    <p>${{ github.event.issue.title }} or similar is pasted into a run: script before the shell runs.</p>
-    <h4>Confirm it</h4>
-    <pre><code>zizmor .github/workflows/</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>env: TITLE: ${{ github.event.issue.title }}, then &quot;$TITLE&quot; in the script.</li>
+    <h4>What it means</h4>
+    <p>zizmor found ${{ ... }} with data an outsider controls (an issue title, a branch name, a pull request body) inside a run: script. GitHub pastes the text into the script before the shell starts, so a title like &quot;; curl ... | sh&quot; becomes a command, run with the job's token and secrets.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">An event field is expanded directly in run:. Quoting does not help: the substitution happens before the shell parses anything.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>zizmor .github/workflows/   # the line and the expression</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Pass it through the environment: env: TITLE: ${{ github.event.issue.title }}, then &quot;$TITLE&quot; in the script, quoted.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The same inside actions/github-script's script: input, which runs as JavaScript.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>grep -n -A6 github-script .github/workflows/*.yml   # ${{ github.event... }} inside script:</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Read it from context.payload in the script, or pass it through env and process.env.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Never expand event fields in run:.</p>
@@ -703,13 +1172,24 @@ git ls-remote https://github.com/&lt;owner&gt;/&lt;action&gt; refs/tags/&lt;tag&
     <p class="tag">zizmor, Scorecard</p>
     <h4>The error</h4>
     <pre><code>warning[excessive-permissions]: overly broad permissions</code></pre>
-    <h4>Why it happens</h4>
-    <p>permissions: write-all, or no permissions block with a permissive repository default.</p>
-    <h4>Confirm it</h4>
-    <pre><code>zizmor .github/workflows/</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>permissions: contents: read at the top; add packages: write or id-token: write on the job that needs it.</li>
+    <h4>What it means</h4>
+    <p>zizmor found a workflow or job whose GITHUB_TOKEN can do more than it needs. If any step is compromised, that token can push code, change releases or approve pull requests.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">permissions: write-all at the top or on a job. zizmor reports this as error.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>zizmor .github/workflows/   # error[excessive-permissions], uses write-all permissions</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>permissions: contents: read at the top; add packages: write or id-token: write only on the job that needs it.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">No permissions block, so the token gets the repository default, which may be write for everything. zizmor reports this as warning: default permissions used due to no permissions: block.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>gh api repos/&lt;owner&gt;/&lt;repo&gt;/actions/permissions/workflow   # default_workflow_permissions: write</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Add permissions: contents: read to the workflow, and set the repository default to read-only.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Set the repository default to read-only.</p>
@@ -720,13 +1200,25 @@ git ls-remote https://github.com/&lt;owner&gt;/&lt;action&gt; refs/tags/&lt;tag&
     <p class="tag">docker push (GHCR)</p>
     <h4>The error</h4>
     <pre><code>denied: installation not allowed to Write organization package</code></pre>
-    <h4>Why it happens</h4>
-    <p>The job's GITHUB_TOKEN lacks packages: write.</p>
-    <h4>Confirm it</h4>
-    <pre><code>grep -n -A4 permissions .github/workflows/ci.yml</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Add permissions: packages: write to that job only.</li>
+    <h4>What it means</h4>
+    <p>GitHub Container Registry refused the push. installation means the job's GITHUB_TOKEN (it belongs to the GitHub Actions app installation), and Write organization package means that token has no write access to this package.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">The job's GITHUB_TOKEN lacks packages: write, because the workflow sets permissions without it.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>grep -n -A4 permissions .github/workflows/ci.yml   # no packages: write on the job that pushes
+In the run log, Set up job &gt; GITHUB_TOKEN Permissions   # Packages: read</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Add permissions: packages: write to that job only.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The package already exists and this repository has no write access to it: it was first pushed from another repository or by a person.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>The package's settings &gt; Manage Actions access   # this repository missing, or without the Write role</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Add the repository with the Write role there, or connect the package to the repository. Not a personal access token.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Per-job permissions.</p>
@@ -737,16 +1229,32 @@ git ls-remote https://github.com/&lt;owner&gt;/&lt;action&gt; refs/tags/&lt;tag&
     <p class="tag">GitHub Actions</p>
     <h4>The error</h4>
     <pre><code>RequestError [HttpError]: Resource not accessible by integration</code></pre>
-    <h4>Why it happens</h4>
-    <p>The job's GITHUB_TOKEN lacks the permission that API call needs: for example issues: write or pull-requests: write to comment, security-events: write to upload SARIF, contents: write to push. On a pull request from a fork, the token is read-only whatever the workflow asks for.</p>
-    <h4>Confirm it</h4>
-    <pre><code>grep -n -A6 permissions .github/workflows/&lt;workflow&gt;.yml
-In the run log, the GITHUB_TOKEN Permissions section of Set up job lists what the token had.
-Was the run triggered by a pull request from a fork?</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Add the one permission the step needs to that job, for example permissions: pull-requests: write.</li>
-      <li>For fork pull requests, do not switch to pull_request_target with a checkout of the pull request's code; split the work into a read-only job and a separate trusted workflow.</li>
+    <h4>What it means</h4>
+    <p>A step called the GitHub API with the job's GITHUB_TOKEN, and GitHub said that token may not do this. integration means the GitHub Actions app the token belongs to. It is a permission problem, not a missing resource.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">The job's permissions lack the one the call needs: issues: write or pull-requests: write to comment, security-events: write to upload SARIF, contents: write to push.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>grep -n -A6 permissions .github/workflows/&lt;workflow&gt;.yml   # the permission is missing
+In the run log, Set up job &gt; GITHUB_TOKEN Permissions   # what the token actually had</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Add the one permission the step needs to that job, for example permissions: pull-requests: write.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The run comes from a pull request from a fork (or from Dependabot): GitHub makes the token read-only whatever the workflow asks for.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>In the run log, Set up job &gt; GITHUB_TOKEN Permissions   # all read although the workflow asks for write</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Do not switch to pull_request_target with a checkout of the pull request's code. Split the work: a read-only job on pull_request, and a separate trusted workflow that comments without running fork code.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">A job-level permissions block replaced the workflow-level one, so a permission set at the top is missing in that job.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>grep -n permissions .github/workflows/&lt;workflow&gt;.yml   # blocks both at the top and on the job</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>List every permission the job needs on the job itself.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Default the workflow to permissions: contents: read and grant more per job.</p>
@@ -758,13 +1266,32 @@ Was the run triggered by a pull request from a fork?</code></pre>
     <h4>The error</h4>
     <pre><code>It looks like you might be trying to authenticate with OIDC. Did you mean to set the `id-token` permission?
 Error: Credentials could not be loaded, please check your action inputs: Could not load credentials from any providers</code></pre>
-    <h4>Why it happens</h4>
-    <p>role-to-assume without permissions: id-token: write on the job.</p>
-    <h4>Confirm it</h4>
-    <pre><code>grep -n -B2 -A6 configure-aws-credentials .github/workflows/*.yml</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Add id-token: write to the job; check the role's trust policy names this repository and branch.</li>
+    <h4>What it means</h4>
+    <p>configure-aws-credentials was given role-to-assume but could not get a GitHub OIDC token to exchange, so it fell back to looking for keys and found none. The first line is the action's own hint: the job may not request an ID token.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">The job has no permissions: id-token: write, so the runner gets no way to request a token.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>grep -n -B2 -A6 configure-aws-credentials .github/workflows/*.yml   # no id-token: write for that job
+In the run log, Set up job &gt; GITHUB_TOKEN Permissions   # no IdToken: write</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Add id-token: write (with contents: read) to that job. Check the role's trust policy names this repository and branch.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">id-token: write is set for the workflow, but the job has its own permissions block, which replaces the workflow's.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>grep -n -A4 permissions .github/workflows/&lt;workflow&gt;.yml   # a job-level block without id-token</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Add id-token: write to the job's block.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The job is in a reusable workflow, and the calling job did not grant id-token: write; a called workflow cannot have more than its caller.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>grep -n -B4 -A4 'uses: ./.github/workflows' .github/workflows/*.yml   # the calling job's permissions</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Grant id-token: write on the calling job too.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>OIDC for every cloud, no stored keys.</p>
@@ -775,17 +1302,39 @@ Error: Credentials could not be loaded, please check your action inputs: Could n
     <p class="tag">aws-actions/configure-aws-credentials</p>
     <h4>The error</h4>
     <pre><code>Error: Could not assume role with OIDC: Not authorized to perform sts:AssumeRoleWithWebIdentity</code></pre>
-    <h4>Why it happens</h4>
-    <p>The workflow got a token, but the role's trust policy does not accept it: the sub condition names another repository, branch or environment (a job with environment: prod sends repo:&lt;owner&gt;/&lt;repo&gt;:environment:prod, not a ref), the aud is not sts.amazonaws.com, or the role ARN is wrong. No OpenIDConnect provider found means the account has no provider for token.actions.githubusercontent.com.</p>
-    <h4>Confirm it</h4>
-    <pre><code>aws iam get-role --role-name &lt;role&gt; --query Role.AssumeRolePolicyDocument
-aws iam list-open-id-connect-providers
-Compare the trust policy's token.actions.githubusercontent.com:sub with the job's repository, ref or environment.</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Make the trust policy match exactly: StringEquals token.actions.githubusercontent.com:aud = sts.amazonaws.com and token.actions.githubusercontent.com:sub = repo:&lt;owner&gt;/&lt;repo&gt;:ref:refs/heads/main (or :environment:&lt;name&gt;).</li>
-      <li>If the provider is missing, create the IAM OIDC provider for https://token.actions.githubusercontent.com with audience sts.amazonaws.com.</li>
-      <li>Do not widen sub to repo:&lt;owner&gt;/* or * to make it pass.</li>
+    <h4>What it means</h4>
+    <p>The job got a GitHub OIDC token and asked AWS STS to exchange it for the role's credentials (AssumeRoleWithWebIdentity). AWS refused: the role's trust policy did not accept this token, or the role is not the one you think.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">The trust policy's sub condition names another repository, branch or environment. A job with environment: prod sends repo:&lt;owner&gt;/&lt;repo&gt;:environment:prod, not a ref, and a pull request sends repo:&lt;owner&gt;/&lt;repo&gt;:pull_request.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>aws iam get-role --role-name &lt;role&gt; --query Role.AssumeRolePolicyDocument   # the sub and aud conditions
+Compare token.actions.githubusercontent.com:sub with the job   # repository, ref, or the environment if the job has one</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Make the condition match exactly: StringEquals token.actions.githubusercontent.com:sub = repo:&lt;owner&gt;/&lt;repo&gt;:ref:refs/heads/main (or :environment:&lt;name&gt;). Do not widen sub to repo:&lt;owner&gt;/* or * to make it pass.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The aud condition is not sts.amazonaws.com, or the action was given another audience.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>aws iam get-role --role-name &lt;role&gt; --query Role.AssumeRolePolicyDocument   # token.actions.githubusercontent.com:aud is something else</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Set aud to sts.amazonaws.com and leave the action's audience at its default.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The account has no IAM OIDC provider for GitHub, or the trust policy's Federated ARN names another account. The message then says No OpenIDConnect provider found.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>aws iam list-open-id-connect-providers   # no token.actions.githubusercontent.com</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Create the IAM OIDC provider for https://token.actions.githubusercontent.com with audience sts.amazonaws.com.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">role-to-assume is the wrong ARN: another account, a typo, or a deleted role.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>grep -n role-to-assume .github/workflows/*.yml   # compare account ID and name with aws iam get-role</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Fix the ARN; keep it in one variable rather than in many workflows.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Keep roles and trust policies in Terraform, one role per repository and environment.</p>
@@ -797,14 +1346,24 @@ Compare the trust policy's token.actions.githubusercontent.com:sub with the job'
     <h4>The error</h4>
     <pre><code>Run echo &quot;$PIP_TOKEN&quot; | base64
 UFJBQ1RJQ0Ut...</code></pre>
-    <h4>Why it happens</h4>
-    <p>Masking only hides the exact secret value; encodings and substrings print in clear.</p>
-    <h4>Confirm it</h4>
-    <pre><code>gh run view &lt;id&gt; --log | grep -A1 base64</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Rotate the secret and update it where CI reads it.</li>
-      <li>Remove the step; gh run delete &lt;id&gt; for affected runs.</li>
+    <h4>What it means</h4>
+    <p>GitHub masks a secret's exact value in logs as ***. Here the step printed the secret base64-encoded, which is a different string, so it appears in clear and anyone with read access to the logs can decode it.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">A debug step printed the secret transformed (base64, reversed, split, URL-encoded). Masking only matches the exact value.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>gh run view &lt;id&gt; --log | grep -n -A1 base64   # the step and the encoded line; it is the secret, do not paste it</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Rotate the secret first and update it where CI reads it. Then remove the step and delete the affected runs: gh run delete &lt;id&gt;.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">A value derived from a secret (a token fetched at run time, a field of a JSON secret) was never registered for masking.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>grep -n add-mask .github/workflows/*.yml   # nothing before the value is used</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Rotate it, register it with ::add-mask:: as soon as it is created, and never print it.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Never print secrets; review debug steps.</p>
@@ -815,14 +1374,25 @@ UFJBQ1RJQ0Ut...</code></pre>
     <p class="tag">Scorecard, zizmor</p>
     <h4>The error</h4>
     <pre><code>| 0 / 10  | Dangerous-Workflow     | dangerous workflow patterns detected |</code></pre>
-    <h4>Why it happens</h4>
-    <p>pull_request_target checks out and runs fork code with secrets and a write token.</p>
-    <h4>Confirm it</h4>
-    <pre><code>scorecard --repo=github.com/&lt;owner&gt;/&lt;repo&gt;
-zizmor .github/workflows/</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Use on: pull_request for anything that runs PR code.</li>
+    <h4>What it means</h4>
+    <p>OpenSSF Scorecard scored Dangerous-Workflow 0 out of 10: at least one workflow runs untrusted code with access to secrets or a write token.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">A pull_request_target (or workflow_run) workflow checks out the pull request's code and runs it. That trigger runs with secrets and a write token, so fork code gets them.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>zizmor .github/workflows/   # dangerous-triggers
+grep -n -A12 pull_request_target .github/workflows/*.yml   # a checkout with ref: github.event.pull_request.head.sha or head.ref</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Use on: pull_request for anything that runs pull request code; keep pull_request_target for metadata only (labels, comments), with no checkout of the pull request.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">Script injection: an untrusted ${{ github.event... }} is expanded inside run:.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>zizmor .github/workflows/   # template-injection</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Pass it through env: and use &quot;$VAR&quot;; see &quot;zizmor: code injection via template expansion&quot;.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Keep pull_request_target for metadata only.</p>
@@ -834,14 +1404,25 @@ zizmor .github/workflows/</code></pre>
     <h4>The error</h4>
     <pre><code>FATAL	Fatal error	run error: init error: DB error: failed to download vulnerability DB ...
 	* GET https://ghcr.io/v2/aquasecurity/trivy-db/manifests/2: TOOMANYREQUESTS: retry-after: 663.26µs, allowed: 44000/minute</code></pre>
-    <h4>Why it happens</h4>
-    <p>Too many anonymous pulls of the database from one registry.</p>
-    <h4>Confirm it</h4>
-    <pre><code>trivy fs --scanners vuln --db-repository ghcr.io/aquasecurity/trivy-db:2 .</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Use mirrors: --db-repository mirror.gcr.io/aquasec/trivy-db:2,public.ecr.aws/aquasecurity/trivy-db:2.</li>
-      <li>Cache the database between runs.</li>
+    <h4>What it means</h4>
+    <p>Before scanning, Trivy downloads its vulnerability database from a container registry. The registry answered TOOMANYREQUESTS: too many anonymous downloads from your address, so Trivy stopped.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">Shared CI runners share addresses, and every job downloads the database again.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>grep -rn -B2 -A6 'actions/cache' .github/workflows   # no cache for Trivy's cache directory</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Cache the database between runs.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The scan pulls from ghcr.io only: an older Trivy, or --db-repository (TRIVY_DB_REPOSITORY) set to ghcr.io. Recent versions try mirror.gcr.io first and fall back to ghcr.io.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>trivy --version
+grep -rn 'db-repository\|TRIVY_DB_REPOSITORY' .github/workflows   # pinned to ghcr.io</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Use mirrors, in order: --db-repository mirror.gcr.io/aquasec/trivy-db:2,public.ecr.aws/aquasecurity/trivy-db:2, or upgrade Trivy.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Mirror and cache every scanner database; never continue-on-error.</p>
@@ -852,13 +1433,31 @@ zizmor .github/workflows/</code></pre>
     <p class="tag">trivy</p>
     <h4>The error</h4>
     <pre><code>FATAL	Fatal error	flag error: --skip-db-update cannot be specified on the first run</code></pre>
-    <h4>Why it happens</h4>
-    <p>No cached database exists on a fresh runner.</p>
-    <h4>Confirm it</h4>
-    <pre><code>ls ~/.cache/trivy/db</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Restore the cache before the scan, or download from a mirror.</li>
+    <h4>What it means</h4>
+    <p>--skip-db-update tells Trivy to use the database it already has, and Trivy found none in its cache directory, so it has nothing to scan with.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">A fresh runner has an empty cache, and the job skips the download.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>ls ~/.cache/trivy/db   # No such file or directory: no database</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Restore the cache before the scan, or download from a mirror on the first run.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">A cache is restored, but to another path than Trivy reads (--cache-dir or TRIVY_CACHE_DIR; ~/.cache/trivy by default).</p>
+        <p class="cause-k">Check</p>
+        <pre><code>grep -rn 'cache-dir\|TRIVY_CACHE_DIR\|path:' .github/workflows   # the restored path and Trivy's path differ</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Restore the cache to the path Trivy reads, or pass that path with --cache-dir.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The cache key missed, so nothing was restored.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>In the run log, the cache step   # Cache not found for input keys</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Add restore-keys so yesterday's database is restored when today's is missing.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Cache keyed by date.</p>
@@ -869,16 +1468,25 @@ zizmor .github/workflows/</code></pre>
     <p class="tag">docker pull, docker build</p>
     <h4>The error</h4>
     <pre><code>toomanyrequests: You have reached your pull rate limit. You may increase the limit by authenticating and upgrading: https://www.docker.com/increase-rate-limit</code></pre>
-    <h4>Why it happens</h4>
-    <p>Docker Hub limits anonymous pulls per IP address, and shared CI runners share addresses. A base image or scanner image pulled without logging in counts against that limit.</p>
-    <h4>Confirm it</h4>
-    <pre><code>grep -rn 'FROM\|image:' Dockerfile .github/workflows
-Does the job log in to Docker Hub before it pulls?</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Log in before pulling: docker/login-action with a Docker Hub access token kept as a secret (not the account password).</li>
-      <li>Or pull the same image from a mirror: mirror.gcr.io/library/&lt;image&gt; or public.ecr.aws/docker/library/&lt;image&gt;, pinned by digest.</li>
-      <li>Cache the build so unchanged layers are not pulled again.</li>
+    <h4>What it means</h4>
+    <p>Docker Hub refused the pull because the pull limit was reached. Anonymous pulls are counted per IP address; logged-in pulls are counted per account, with a higher limit.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">The job pulls without logging in, and shared CI runners share addresses, so other people's pulls count against the same limit.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>grep -rn 'FROM\|image:' Dockerfile .github/workflows   # images from Docker Hub
+grep -rn docker/login-action .github/workflows   # no login in the job that pulls</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Log in before pulling: docker/login-action with a Docker Hub access token kept as a secret (not the account password).</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The job logs in, but after the pull or in another job, or the account's own limit is used up.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>The order of steps in the run log   # the login comes after the failing pull, or is missing in this job</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Log in first in every job that pulls. For heavy use, pull from a mirror (mirror.gcr.io/library/&lt;image&gt; or public.ecr.aws/docker/library/&lt;image&gt;, pinned by digest) and cache the build so unchanged layers are not pulled again.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Copy the base images you depend on into your own registry and pin them by digest.</p>
@@ -889,14 +1497,32 @@ Does the job log in to Docker Hub before it pulls?</code></pre>
     <p class="tag">pip</p>
     <h4>The error</h4>
     <pre><code>ERROR: 401 Client Error: Unauthorized for url: https://pypi.fernleaf.internal/simple/fernleaf-billing/</code></pre>
-    <h4>Why it happens</h4>
-    <p>The token CI passes is old or empty, often right after a rotation.</p>
-    <h4>Confirm it</h4>
-    <pre><code>gh secret list
-aws secretsmanager get-secret-value --secret-id &lt;id&gt;</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Update the CI secret with the current value (gh secret set NAME --body ...).</li>
+    <h4>What it means</h4>
+    <p>pip asked the private index for the package's page and got HTTP 401 Unauthorized: the request had no valid credentials. (A 403 would mean the credentials were valid but not allowed this package.)</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">The CI secret is stale, usually right after the token was rotated, so pip sends a revoked token.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>gh secret list   # when each secret was last updated
+aws secretsmanager describe-secret --secret-id &lt;id&gt; --query '[LastChangedDate,LastRotatedDate]'   # changed after the CI secret was set</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Update the CI secret with the current value: gh secret set NAME, which reads it from stdin, so it is not on the command line.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The token is empty because this run cannot read the secret: a pull request from a fork, a Dependabot run (which gets Dependabot secrets, not Actions secrets), or an environment secret in a job without that environment.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>In the job: test -n &quot;$PIP_TOKEN&quot; &amp;&amp; echo set || echo empty   # empty: the secret did not reach the job</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Give that kind of run the secret (add it as a Dependabot secret, or set the job's environment), or do not run the step there.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The credentials are right but sent wrongly: the wrong user name for that index, or another index URL than the one holding the token.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>pip config debug   # the index-url in effect; it can hold a token, do not paste it</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Use the user name the index documents for tokens, and set the URL in one place (PIP_INDEX_URL built from the secret).</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Fetch the token at run time (OIDC to the secret store) instead of copying it.</p>
@@ -908,15 +1534,31 @@ aws secretsmanager get-secret-value --secret-id &lt;id&gt;</code></pre>
     <h4>The error</h4>
     <pre><code>Error: no signatures found
 main.go:74: error during command execution: no signatures found</code></pre>
-    <h4>Why it happens</h4>
-    <p>The image was never signed, or signed by an identity the policy does not trust (a laptop).</p>
-    <h4>Confirm it</h4>
-    <pre><code>cosign tree &lt;image&gt;
-cosign verify --certificate-identity &lt;workflow-ref&gt; --certificate-oidc-issuer https://token.actions.githubusercontent.com &lt;image&gt;</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Sign in CI (keyless) and deploy what CI built.</li>
-      <li>Set the admission policy to Enforce once CI signs.</li>
+    <h4>What it means</h4>
+    <p>cosign looked up signatures for the image's digest and found none at all. Signatures belong to a digest, not a tag, so this is about the exact image bytes you asked about. (Signed by another identity gives no matching signatures instead: see the next entry.)</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">The image was never signed: built on a laptop, or in a job without a signing step.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>cosign tree &lt;image&gt;   # no signatures listed</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Sign in CI (keyless) and deploy what CI built.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The tag now points to a rebuild that was not signed, or one digest was signed and another verified (a multi-arch index against one platform's image).</p>
+        <p class="cause-k">Check</p>
+        <pre><code>docker buildx imagetools inspect &lt;image&gt;   # the digest the tag resolves to now; compare with the digest CI signed (in the CI log)</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Deploy and verify by digest, and sign the digest your deployments use.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The signature was stored in another repository (COSIGN_REPOSITORY), so cosign does not look for it there.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>grep -rn COSIGN_REPOSITORY .github/workflows   # set when signing</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Set the same COSIGN_REPOSITORY when verifying, and give the verifier read access to it.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Admission control in enforce mode.</p>
@@ -927,16 +1569,31 @@ cosign verify --certificate-identity &lt;workflow-ref&gt; --certificate-oidc-iss
     <p class="tag">cosign, Kyverno</p>
     <h4>The error</h4>
     <pre><code>Error: no matching signatures: none of the expected identities matched what was in the certificate, got subjects [https://github.com/app/api/.github/workflows/release.yml@refs/tags/v1.4.0] with issuer https://token.actions.githubusercontent.com</code></pre>
-    <h4>Why it happens</h4>
-    <p>The image is signed, but not by the identity you asked for. Keyless signatures record the workflow file and the ref that ran it, so a tag build differs from a main build, and another workflow or repository differs too.</p>
-    <h4>Confirm it</h4>
-    <pre><code>Read the got subjects part of the error: it is the identity that signed.
-cosign tree &lt;image&gt;</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>If that signer is the one you trust, name it exactly: --certificate-identity https://github.com/&lt;owner&gt;/&lt;repo&gt;/.github/workflows/release.yml@refs/tags/&lt;tag&gt;, or a regular expression anchored to that workflow for all tags, with --certificate-oidc-issuer https://token.actions.githubusercontent.com.</li>
-      <li>If it is not, do not deploy the image: rebuild and sign it in the release workflow.</li>
-      <li>Never widen the identity to .* to make verification pass.</li>
+    <h4>What it means</h4>
+    <p>The image is signed, and cosign read the signing certificate, but its identity is not the one you asked for. got subjects [...] is the identity that actually signed: for GitHub keyless signing, the workflow file and the ref that ran it.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">The trusted workflow signed it, but from another ref: a tag build signs as @refs/tags/v1.4.0, a main build as @refs/heads/main, and you asked for the other.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>Read got subjects   # the same workflow, a different ref</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Name it exactly: --certificate-identity https://github.com/&lt;owner&gt;/&lt;repo&gt;/.github/workflows/release.yml@refs/tags/&lt;tag&gt;, or --certificate-identity-regexp anchored to that workflow for all tags, with --certificate-oidc-issuer https://token.actions.githubusercontent.com.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">Another workflow or repository signed it, for example a test workflow or a fork.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>Read got subjects   # another workflow file or repository</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Do not deploy it: rebuild and sign it in the release workflow. Never widen the identity to .* to make verification pass.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">A reusable workflow did the signing, so the certificate names that workflow, not the one that called it.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>Read got subjects   # a workflow path in another repository, or a shared workflow</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Trust the reusable workflow's identity, pinned to its ref.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>One release workflow signs; the admission policy names that workflow and its ref.</p>
@@ -947,14 +1604,25 @@ cosign tree &lt;image&gt;</code></pre>
     <p class="tag">Kyverno</p>
     <h4>The error</h4>
     <pre><code>admission webhook &quot;mutate.kyverno.svc-fail&quot; denied the request: ... failed to verify image ...: no signatures found</code></pre>
-    <h4>Why it happens</h4>
-    <p>The policy enforces signatures and the image has none from the trusted identity.</p>
-    <h4>Confirm it</h4>
-    <pre><code>kubectl get clusterpolicy
-cosign verify ... &lt;image&gt;</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Deploy an image built and signed by CI; do not switch the policy to Audit.</li>
+    <h4>What it means</h4>
+    <p>Kyverno's admission webhook checked the image's signature against the cluster policy before admitting the Pod, and refused it. The text after failed to verify image says why: here, no signatures found.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">The image has no signature from the identity the policy trusts: built outside CI, or a tag that moved to an unsigned rebuild.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>kubectl get clusterpolicy   # the verifyImages policy
+cosign verify --certificate-identity &lt;identity from the policy&gt; --certificate-oidc-issuer https://token.actions.githubusercontent.com &lt;image&gt;   # fails here too: not signed by it</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Deploy an image built and signed by CI; do not switch the policy to Audit.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">Kyverno could not read the registry (a private registry without credentials for Kyverno). The message then says UNAUTHORIZED or failed to fetch, and the image may be signed.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>cosign verify ... &lt;image&gt;   # passes from your machine but not in the cluster: Kyverno's registry access</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Give Kyverno pull credentials for that registry (imageRegistryCredentials in the policy); not a weaker policy.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Deploy only from the pipeline.</p>
@@ -965,14 +1633,25 @@ cosign verify ... &lt;image&gt;</code></pre>
     <p class="tag">policy gate</p>
     <h4>The error</h4>
     <pre><code>policy: sbom: required, but the image has no CycloneDX attestation</code></pre>
-    <h4>Why it happens</h4>
-    <p>No SBOM generated, or not attached to the image.</p>
-    <h4>Confirm it</h4>
-    <pre><code>cosign tree &lt;image&gt;
-cosign verify-attestation --type cyclonedx ... &lt;image&gt;</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>syft &lt;image&gt; -o cyclonedx-json=sbom.cdx.json, then cosign attest --type cyclonedx --predicate sbom.cdx.json &lt;image&gt;.</li>
+    <h4>What it means</h4>
+    <p>This repository's release gate requires a CycloneDX SBOM attached to the image as a signed attestation, and found none for the image's digest.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">No SBOM is generated in the pipeline.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>grep -rn 'syft\|sbom' .github/workflows   # no SBOM step</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>syft &lt;image&gt; -o cyclonedx-json=sbom.cdx.json in the release job, then attest it (below).</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The SBOM was generated but not attached, or attached with another predicate type (SPDX) or to another digest.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>cosign tree &lt;image&gt;   # no attestations on this digest
+cosign verify-attestation --type cyclonedx --certificate-identity &lt;workflow-ref&gt; --certificate-oidc-issuer https://token.actions.githubusercontent.com &lt;image&gt;   # none of the attestations matched the predicate type: another type</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>cosign attest --type cyclonedx --predicate sbom.cdx.json &lt;image@digest&gt;, in the job that pushes the image.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>SBOM and attestation as required CI steps.</p>
@@ -983,15 +1662,25 @@ cosign verify-attestation --type cyclonedx ... &lt;image&gt;</code></pre>
     <p class="tag">GitHub, Scorecard</p>
     <h4>The error</h4>
     <pre><code>| 0 / 10  | Branch-Protection      | branch protection not enabled on development/release branches |</code></pre>
-    <h4>Why it happens</h4>
-    <p>Branch protection was relaxed: no required reviews, admins exempt (enforce_admins false) or force pushes allowed.</p>
-    <h4>Confirm it</h4>
-    <pre><code>gh api repos/&lt;owner&gt;/&lt;repo&gt;/branches/main/protection
-git log --oneline origin/main</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Revert unreviewed changes with git revert, keeping the record.</li>
-      <li>Restore the policy: gh api -X PUT repos/&lt;owner&gt;/&lt;repo&gt;/branches/main/protection --input branch-protection.json, with enforce_admins true.</li>
+    <h4>What it means</h4>
+    <p>Scorecard could not find branch protection on the default or release branches, so commits can reach main without review or checks.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">Branch protection was turned off or relaxed: no required reviews, admins exempt (enforce_admins false), or force pushes allowed.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>gh api repos/&lt;owner&gt;/&lt;repo&gt;/branches/main/protection   # Branch not protected, or the weak settings
+git log --oneline origin/main   # commits that reached main without a pull request</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Revert unreviewed changes with git revert, keeping the record. Restore the policy: gh api -X PUT repos/&lt;owner&gt;/&lt;repo&gt;/branches/main/protection --input branch-protection.json, with enforce_admins true.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">main is protected by a ruleset, not classic protection. The classic API then says Branch not protected, and Scorecard may score 0 when its token cannot read the rules.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>gh api repos/&lt;owner&gt;/&lt;repo&gt;/rules/branches/main   # the ruleset rules that apply to main</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>If the rules require reviews and block force pushes, nothing needs restoring; run Scorecard with a token that can read them.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Keep the policy in code and alert on changes to it (audit log, rulesets).</p>
@@ -1005,15 +1694,25 @@ git log --oneline origin/main</code></pre>
   - imageReferences: [&quot;ghcr.io/fernleaf/*&quot;]
     mutateDigest: false
     verifyDigest: false</code></pre>
-    <h4>Why it happens</h4>
-    <p>Tags are mutable pointers. Without digest pinning, a restart pulls whatever the tag points to now.</p>
-    <h4>Confirm it</h4>
-    <pre><code>kubectl get pods -o jsonpath='{.items[*].status.containerStatuses[*].imageID}'
-cosign triangulate &lt;image&gt;</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Deploy by digest or by an immutable per-commit tag.</li>
-      <li>Keep Kyverno's verifyDigest and mutateDigest on (both default to true).</li>
+    <h4>What it means</h4>
+    <p>This Kyverno verifyImages rule checks the signature but neither pins the Pod to the verified digest (mutateDigest: false) nor requires a digest (verifyDigest: false). The tag is checked once, and a later restart can pull whatever the tag points to by then.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">A tag was re-pushed (a rebuild, or someone pushing over it), and Pods deployed by tag pulled the new image when they restarted.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>kubectl get pods -o jsonpath='{.items[*].status.containerStatuses[*].imageID}'   # different digests for the same tag
+cosign triangulate &lt;image&gt;   # where its signature lives; compare digests with the one CI signed</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Deploy by digest or by an immutable per-commit tag. Keep Kyverno's verifyDigest and mutateDigest on (both default to true).</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The registry allows tags to be overwritten.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>aws ecr describe-repositories --repository-names &lt;repo&gt; --query 'repositories[].imageTagMutability'   # MUTABLE</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Turn on tag immutability where the registry supports it (ECR IMMUTABLE).</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Immutable tags where the registry supports them (ECR IMMUTABLE).</p>
@@ -1026,13 +1725,25 @@ cosign triangulate &lt;image&gt;</code></pre>
     <h4>The error</h4>
     <pre><code>Aborting: Refusing to destructively overwrite repo history since
 this does not look like a fresh clone.</code></pre>
-    <h4>Why it happens</h4>
-    <p>filter-repo protects work in non-fresh clones.</p>
-    <h4>Confirm it</h4>
-    <pre><code>git status</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Work in a fresh clone (git clone --mirror), or add --force once you are sure.</li>
+    <h4>What it means</h4>
+    <p>git filter-repo rewrites every commit and cannot be undone in place, so by default it only runs in a repository that looks freshly cloned. This one has local work or history of its own, so it stopped before changing anything.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">You are in your working clone, with local branches, changes or reflog history.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>git status   # changes or untracked files
+git reflog | head   # more than the single clone entry</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Work in a fresh mirror clone: git clone --mirror &lt;url&gt;, run filter-repo there, and keep the old clone as a backup.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">It was a fresh clone, but something touched it afterwards (a fetch, a checkout of another branch).</p>
+        <p class="cause-k">Check</p>
+        <pre><code>git reflog | head   # entries after the clone</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Clone again, or add --force once you have a backup and are sure.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Keep a backup clone before rewriting.</p>
@@ -1043,13 +1754,24 @@ this does not look like a fresh clone.</code></pre>
     <p class="tag">git push</p>
     <h4>The error</h4>
     <pre><code>fatal: 'origin' does not appear to be a git repository</code></pre>
-    <h4>Why it happens</h4>
-    <p>git filter-repo removes origin on purpose, so you do not push rewritten history by accident.</p>
-    <h4>Confirm it</h4>
-    <pre><code>git remote -v</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>git remote add origin &lt;url&gt;, then git push --force --all (and --tags). Tell collaborators to re-clone.</li>
+    <h4>What it means</h4>
+    <p>git push was told to push to origin, and there is no remote with that name. git filter-repo removes origin on purpose after a rewrite, so you do not push rewritten history by accident.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">filter-repo ran in this clone and removed origin.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>git remote -v   # no origin listed</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Check the rewrite, then git remote add origin &lt;url&gt; and git push --force --all (and --tags). Tell collaborators to re-clone. If you removed a secret, rotate it first: forks, pull request refs and old clones still hold the commits.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The remote has another name, or this repository never had one.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>git remote -v   # a remote under another name, or none, without a filter-repo run</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Push to that name, or add the remote.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Coordinate rewrites; protect branches against force-push except for this.</p>
@@ -1061,13 +1783,31 @@ this does not look like a fresh clone.</code></pre>
     <p class="tag">ZAP baseline</p>
     <h4>The error</h4>
     <pre><code>FAIL-NEW: Content Security Policy (CSP) Header Not Set [10038] x 4</code></pre>
-    <h4>Why it happens</h4>
-    <p>The app or proxy does not send the security headers.</p>
-    <h4>Confirm it</h4>
-    <pre><code>curl -sI https://&lt;staging&gt;/</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Set the headers in the app (after_request) or at the ingress.</li>
+    <h4>What it means</h4>
+    <p>ZAP's baseline scan saw responses without a security header. FAIL-NEW means a rule set to FAIL in the rules file found new instances; [10038] is ZAP's rule ID (CSP header not set) and x 4 is the number of URLs.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">The app or proxy does not send the header at all.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>curl -sI https://&lt;staging&gt;/   # no Content-Security-Policy line</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Set the headers in the app (after_request) or at the ingress, once, for every response.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The headers are set, but only on some responses: not on redirects, error pages or static files served by another layer.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>curl -sI https://&lt;staging&gt;/&lt;a URL from the ZAP report&gt;   # the header is missing on that URL only</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Set them at the layer every response passes through, such as the ingress or proxy.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">HSTS is only checked on HTTPS, and ZAP scanned plain HTTP or another host than you tested.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>Read the -t target in the ZAP command   # http://, or another host</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Scan the HTTPS URL users reach.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Keep the ZAP rules file at FAIL for these IDs.</p>
@@ -1078,14 +1818,25 @@ this does not look like a fresh clone.</code></pre>
     <p class="tag">grype, osv-scanner</p>
     <h4>The error</h4>
     <pre><code>quickcache  3.4.0  3.4.1  python  PRACTICE-2026-0058  Critical</code></pre>
-    <h4>Why it happens</h4>
-    <p>Advisories are published after release; build-time scans cannot know them.</p>
-    <h4>Confirm it</h4>
-    <pre><code>grype sbom:./sbom.cdx.json
-cosign verify-attestation --type cyclonedx ... &lt;running image&gt;</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Upgrade, release through the pipeline, confirm the running image.</li>
+    <h4>What it means</h4>
+    <p>Grype scanned the SBOM of something already in production and found an advisory published after the release. Columns: package, installed version, fixed-in version, type, advisory ID, severity.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">Advisories are published after release; a build-time scan could not have known.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>grype sbom:./sbom.cdx.json   # the package and its fixed-in version
+cosign verify-attestation --type cyclonedx ... &lt;running image&gt;   # the SBOM belongs to the image that is actually running</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Upgrade, release through the pipeline, and confirm the running image's digest changed.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The SBOM is from an older image than the one running, so the finding may already be fixed.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>kubectl get pods -o jsonpath='{.items[*].status.containerStatuses[*].imageID}'   # compare with the SBOM's image digest</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Scan the SBOM attached to the running digest.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Rescan SBOMs of running images daily.</p>
@@ -1096,16 +1847,25 @@ cosign verify-attestation --type cyclonedx ... &lt;running image&gt;</code></pre
     <p class="tag">aws, CloudTrail</p>
     <h4>The error</h4>
     <pre><code>&quot;EventName&quot;: &quot;CreateUser&quot;, ... &quot;SourceIPAddress&quot;: &quot;203.0.113.77&quot;</code></pre>
-    <h4>Why it happens</h4>
-    <p>The key was found and used; attackers create persistence early.</p>
-    <h4>Confirm it</h4>
-    <pre><code>aws cloudtrail lookup-events --lookup-attributes AttributeKey=AccessKeyId,AttributeValue=&lt;key&gt;
-aws cloudtrail lookup-events --region &lt;other-region&gt; ...</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>Deactivate the key.</li>
-      <li>Remove what it created: users, keys, policies, instances, in every region.</li>
-      <li>Delete the backdoor user: delete its keys, detach its policies, then delete-user.</li>
+    <h4>What it means</h4>
+    <p>CloudTrail shows the leaked access key making calls you did not make. CreateUser from an address you do not recognise is persistence: the attacker makes another way in before you rotate.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">The key was found and used, and the attacker created persistence: users, keys, roles, policies, instances, often in regions you do not watch.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>aws cloudtrail lookup-events --lookup-attributes AttributeKey=AccessKeyId,AttributeValue=&lt;key&gt;   # what it did: management events, last 90 days, this region
+aws cloudtrail lookup-events --region &lt;other-region&gt; --lookup-attributes AttributeKey=AccessKeyId,AttributeValue=&lt;key&gt;   # repeat for every region</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Deactivate the key. Remove what it created, in every region. Delete the backdoor user: delete its keys, detach its policies, then delete-user.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The key was used to get temporary credentials (GetSessionToken, AssumeRole). Those stay valid until they expire, even after the key is deactivated.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>aws cloudtrail lookup-events --lookup-attributes AttributeKey=AccessKeyId,AttributeValue=&lt;key&gt; | grep -E 'GetSessionToken|AssumeRole|GetFederationToken'   # sessions issued with the key</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>On that user, deny actions to sessions issued before now (an aws:TokenIssueTime condition), and revoke active sessions on any role it assumed.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>No long-lived keys; GuardDuty; multi-region CloudTrail.</p>
@@ -1116,14 +1876,34 @@ aws cloudtrail lookup-events --region &lt;other-region&gt; ...</code></pre>
     <p class="tag">aws iam</p>
     <h4>The error</h4>
     <pre><code>An error occurred (DeleteConflict) when calling the DeleteUser operation: Cannot delete entity, must detach all policies first.</code></pre>
-    <h4>Why it happens</h4>
-    <p>IAM users must have no keys, policies or group memberships before deletion.</p>
-    <h4>Confirm it</h4>
-    <pre><code>aws iam list-attached-user-policies --user-name &lt;user&gt;
-aws iam list-access-keys --user-name &lt;user&gt;</code></pre>
-    <h4>Fix it</h4>
-    <ol>
-      <li>delete-access-key, detach-user-policy, then delete-user.</li>
+    <h4>What it means</h4>
+    <p>The DeleteUser API refuses to delete an IAM user that still has anything attached, and names the first thing it found (here, policies). The console removes these for you; the API does not.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">Managed or inline policies are still on the user.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>aws iam list-attached-user-policies --user-name &lt;user&gt;   # managed policies
+aws iam list-user-policies --user-name &lt;user&gt;   # inline policies</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>detach-user-policy for each managed policy, delete-user-policy for each inline one.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">Access keys or group memberships remain (the message then says must delete access keys first, or must remove users from group first).</p>
+        <p class="cause-k">Check</p>
+        <pre><code>aws iam list-access-keys --user-name &lt;user&gt;
+aws iam list-groups-for-user --user-name &lt;user&gt;</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>delete-access-key, remove-user-from-group.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">Other credentials remain: a console password, MFA devices, signing certificates, SSH keys, service-specific credentials.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>aws iam get-login-profile --user-name &lt;user&gt;   # NoSuchEntity: no console password
+aws iam list-mfa-devices --user-name &lt;user&gt;</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>delete-login-profile, deactivate-mfa-device (and delete a virtual one), and so on, then delete-user.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
     <p>Prefer roles to users.</p>

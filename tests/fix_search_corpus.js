@@ -88,12 +88,12 @@ ERROR: ResolutionImpossible: for help visit https://pip.pypa.io/en/latest/topics
   { expect: "license", text: `2026-10-30T11:20:03Z	INFO	Number of language-specific files	num=1
 requirements.txt (license)
 ==========================
-Total: 1 (UNKNOWN: 0, LOW: 0, MEDIUM: 0, HIGH: 1, CRITICAL: 0)
+Total: 1 (UNKNOWN: 0, LOW: 0, MEDIUM: 0, HIGH: 0, CRITICAL: 1)
 
 ┌───────────┬───────────────┬────────────────┬──────────┐
 │  Package  │    License    │ Classification │ Severity │
 ├───────────┼───────────────┼────────────────┼──────────┤
-│ reportpdf │ AGPL-3.0-only │ Forbidden      │ HIGH     │
+│ reportpdf │ AGPL-3.0-only │ Forbidden      │ CRITICAL │
 └───────────┴───────────────┴────────────────┴──────────┘` },
   { expect: "license", text: `Run actions/dependency-review-action@v4
 Dependency review: comparing main...feature/charts
