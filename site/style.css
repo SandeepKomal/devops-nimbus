@@ -93,9 +93,16 @@ h2 { margin: 0; font-size: clamp(32px, 5vw, 48px); letter-spacing: -0.02em; line
 .how p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
 .note { margin: 40px 0 0; padding: 18px 22px; border-radius: 14px; border: 1px solid var(--line); color: var(--muted); font-size: 15px; }
 
-.foot { border-top: 1px solid var(--line); padding: 32px 0 48px; font-size: 13px; color: var(--muted); }
-.foot p { margin: 0 0 10px; }
-.foot .tm { max-width: 860px; }
+.foot { border-top: 1px solid var(--line); padding: 28px 0 44px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+.foot .wrap > p { margin: 0 0 12px; max-width: 880px; }
+.foot-top { display: flex; align-items: center; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+.foot-brand { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 15px; font-weight: 600; color: var(--text); }
+.foot-brand span { font-weight: 400; color: var(--muted); padding-left: 10px; border-left: 1px solid var(--line); }
+.foot-links { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.foot-links a { text-decoration: none; }
+.foot-links a:hover { color: var(--text); text-decoration: underline; }
+.foot .tm { font-size: 12px; }
+.foot .copy { margin-bottom: 0; }
 
 a:focus-visible { outline: 2px solid var(--kubernetes); outline-offset: 3px; border-radius: 6px; }
 
