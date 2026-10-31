@@ -90,7 +90,7 @@ Contributions are welcome: open an [issue](https://github.com/SandeepKomal/devop
 
 ## Security
 
-To report a vulnerability, do not post exploit details in a public issue; contact the repository owner privately through GitHub. CI checks that the page keeps a strict Content Security Policy, has no inline code or styles and loads nothing from other sites.
+To report a vulnerability, do not post exploit details in a public issue; contact the repository owner privately through GitHub. CI checks that the page keeps a strict Content Security Policy, has no inline code or styles and loads nothing from other sites. See [SECURITY.md](SECURITY.md).
 
 ## Privacy and cost
 
