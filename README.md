@@ -39,7 +39,7 @@
 - **Playground**: a simulated AWS account in your browser with 60 incidents to fix using real `aws` CLI commands and real error messages: AccessDenied, explicit denies, trust policies, NAT, routing and peering, ALB 502/503/504, CloudFront certificates and caching, ECS image pulls, EKS access, secret rotation, DynamoDB and SQS, CORS, public buckets, KMS key policies, IMDSv1, leaked keys, throttling and runaway costs. It never touches a real account.
 - **Path**: 22 levels from your first `aws sts get-caller-identity` to CI/CD with GitHub OIDC, each linked to the notes in this repository.
 - **Policy X-ray**: paste an IAM, trust, bucket or key policy and read every statement in plain words, with risky patterns flagged.
-- **Troubleshoot**: paste an AWS error to find what it means, how to confirm the cause, the fix and how to prevent it. It names an answer only when the error's own line or code matches, and says plainly when it has none. Every entry is also on one plain page, [problems.html](https://sandeepkomal.github.io/AWS/problems.html).
+- **Troubleshoot**: paste an AWS error to find what it means, its likely causes (most likely first, each with a read-only check that proves it and the fix for that cause) and how to prevent it. It names an answer only when the error's own line or code matches, and says plainly when it has none. Every entry is also on one plain page, [problems.html](https://sandeepkomal.github.io/AWS/problems.html).
 - **Quiz**, **cheat sheet** and an interactive **architecture** page.
 - **Scoreboard**: a score with ranks, a skill radar, learning uptime and on-call shifts against the clock, with Download and Load progress to move it between browsers.
 
@@ -205,7 +205,7 @@ tools/       build-problems.js: generates site/problems.html and site/sitemap.xm
 
 ## Troubleshooting
 
-- Paste an AWS error into [Troubleshoot](https://sandeepkomal.github.io/AWS/#doctor) on the learning site for what it means, how to confirm the cause and the fix.
+- Paste an AWS error into [Troubleshoot](https://sandeepkomal.github.io/AWS/#doctor) on the learning site for what it means, each likely cause with a check and its fix.
 - Every error is also on one plain page: [problems.html](https://sandeepkomal.github.io/AWS/problems.html).
 
 ### Practical AWS troubleshooting flow

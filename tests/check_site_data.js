@@ -59,10 +59,20 @@ assert.strictEqual(new Set(ids).size, ids.length, "troubleshooting ids are uniqu
 for (const d of Q.doctor) {
   assert.match(d.id, /^[a-z0-9-]+$/, `doctor ${d.id}: id usable in a link`);
   for (const k of ["title", "meaning"]) assert.ok(d[k], `doctor ${d.id}: ${k}`);
-  for (const k of ["errors", "causes", "confirm", "fix", "prevent"]) assert.ok(Array.isArray(d[k]) && d[k].length, `doctor ${d.id}: ${k}`);
+  for (const k of ["errors", "causes", "prevent"]) assert.ok(Array.isArray(d[k]) && d[k].length, `doctor ${d.id}: ${k}`);
+  for (const k of ["confirm", "fix"]) assert.ok(!(k in d), `doctor ${d.id}: ${k} belongs inside each cause now`);
+  d.causes.forEach((c, i) => {
+    const where = `doctor ${d.id}: cause ${i + 1}`;
+    assert.ok(c && typeof c.why === "string" && c.why.trim(), `${where}: why`);
+    assert.ok(Array.isArray(c.check) && c.check.length && c.check.every((x) => typeof x === "string" && x.trim()), `${where}: check`);
+    assert.ok(typeof c.fix === "string" && c.fix.trim(), `${where}: fix`);
+    assert.deepStrictEqual(Object.keys(c).sort(), ["check", "fix", "why"], `${where}: only why, check and fix`);
+    // Checks must not print secrets.
+    for (const x of c.check) assert.ok(!/env \| grep (-i )?AWS|echo \$\w*(PASSWORD|SECRET)|cat [^|]*\.pem|--query Environment\b/.test(x), `${where}: check prints a secret: ${x}`);
+  });
   assert.ok(Q.levels.some((l) => l.id === d.level), `doctor ${d.id}: level ${d.level} exists`);
   for (const s of d.scenarios) assert.ok(scenarioIds.has(s), `doctor ${d.id}: scenario ${s} exists`);
-  [...d.causes, ...d.fix, ...d.prevent, d.meaning].forEach((t) => ticks(t, `doctor ${d.id}`));
+  [...d.causes.flatMap((c) => [c.why, c.fix]), ...d.prevent, d.meaning].forEach((t) => ticks(t, `doctor ${d.id}`));
 }
 assert.deepStrictEqual(Q.doctorGroups.flatMap(([, g]) => g).sort(), [...ids].sort(), "every troubleshooting entry belongs to exactly one group");
 // The errors the scenarios print are findable in the reference.

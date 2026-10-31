@@ -365,10 +365,13 @@
     $("#doctor-out").replaceChildren(h("article.card.problem", { id: "problem-" + id },
       h("div.problem-head", null, h("h3", null, d.title), copy),
       h("h4", null, "Error text"), h("pre.error-text", null, h("code", null, d.errors.join("\n"))),
-      h("h4", null, "Why it happens"), h("p", null, ...rich(d.meaning)),
-      h("h4", null, "Likely causes"), list(d.causes),
-      h("h4", null, "Confirm"), h("pre", null, h("code", null, d.confirm.join("\n"))),
-      h("h4", null, "Fix"), list(d.fix),
+      h("h4", null, "What it means"), h("p", null, ...rich(d.meaning)),
+      // Each cause carries its own check and its own fix, most likely first.
+      h("h4", null, "Causes, most likely first"),
+      h("ol.causes", null, d.causes.map((c) => h("li.cause", null,
+        h("p.cause-why", null, ...rich(c.why)),
+        h("p.cause-label", null, "Check"), h("pre", null, h("code", null, c.check.join("\n"))),
+        h("p.cause-label", null, "Fix"), h("p.cause-fix", null, ...rich(c.fix))))),
       h("h4", null, "Prevent it"), list(d.prevent),
       // Fixing is the way in; the point is to learn it, so every answer ends in practice.
       h("div.learn-it", null,

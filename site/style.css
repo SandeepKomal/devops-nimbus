@@ -835,3 +835,13 @@ a.chip:hover { text-decoration: none; }
 :is(.door, .tile, .stage-card):nth-child(4) { --i: 3; } :is(.door, .tile, .stage-card):nth-child(5) { --i: 4; }
 :is(.door, .tile, .stage-card):nth-child(6) { --i: 5; } :is(.door, .tile, .stage-card):nth-child(7) { --i: 6; }
 @media (prefers-reduced-motion: reduce) { .door::before, .tile::before, .stage-card::before { display: none; } }
+
+/* Troubleshooting answers: one numbered block per cause, with its own check and fix. */
+.causes { list-style: none; counter-reset: cause; margin: 0; padding: 0; display: grid; gap: 12px; }
+.cause { counter-increment: cause; position: relative; min-width: 0; padding: 14px 16px 16px 50px; background: var(--surface); border: 1px solid var(--hair); border-radius: var(--radius-sm); }
+.cause::before { content: counter(cause); position: absolute; left: 16px; top: 14px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 99px; background: var(--code-bg); color: var(--muted); font-size: .76rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cause-why { margin: 0; line-height: 1.55; }
+.cause-label { margin: 12px 0 6px; font-size: .76rem; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+.cause-fix { margin: 0; line-height: 1.55; overflow-wrap: anywhere; }
+.cause pre { font-size: .8rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .cause { padding: 12px 12px 14px 42px; } .cause::before { left: 12px; top: 12px; } }

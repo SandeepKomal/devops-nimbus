@@ -44,7 +44,7 @@ window.TRACK_QUIZ = {
   "02": [
     { q: "User ci-bot may call `sts:AssumeRole` on deploy-role, yet AssumeRole fails with AccessDenied. What else must allow it?",
       options: ["An SCP", "The role's trust policy must name ci-bot (or its account)", "The bucket policy", "A permissions boundary on ci-bot"], answer: 1,
-      why: "Assuming a role needs the caller's permission and the role's trust policy. Both must say yes." },
+      why: "The role's trust policy must always allow the caller. ci-bot already has its own allow, so the trust policy is what is missing. Across accounts both must say yes; in the same account a trust policy naming ci-bot's ARN is enough on its own." },
     { q: "A role's trust policy shows `\"AWS\": \"AIDA...\"` instead of an ARN. What does that mean?",
       options: ["The role is corrupted", "The trusted user was deleted; IAM shows its unique ID", "The trust is to all users", "The user is in another partition"], answer: 1,
       why: "IAM stores principals by unique ID. When the user is deleted the ARN can no longer be shown, and a new user with the same name will not match." },

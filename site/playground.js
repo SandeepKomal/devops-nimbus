@@ -3845,7 +3845,7 @@
       },
       hints: [
         "aws sts get-caller-identity, then aws configure list. Which Type does the access_key come from?",
-        "Environment variables win over your profile. env | grep AWS shows yesterday's leftovers.",
+        "Environment variables win over your profile. printenv AWS_ACCESS_KEY_ID shows yesterday's leftover key ID (an ID, not the secret).",
         "unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN, then aws sso login (your SSO session expired too)."
       ],
       lesson: "The CLI takes credentials from --profile first, then the AWS_* environment variables, then the profile. Stale session variables hide a good profile, so logging in again changes nothing until you unset them.",

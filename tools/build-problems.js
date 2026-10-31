@@ -14,6 +14,9 @@ function load() {
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const rich = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
 const list = (items) => `<ul>${items.map((t) => `<li>${rich(t)}</li>`).join("")}</ul>`;
+const causes = (items) => `<ol class="causes">${items.map((c) => `<li class="cause"><p class="cause-why">${rich(c.why)}</p>
+<p class="cause-label">Check</p><pre><code>${c.check.map(esc).join("\n")}</code></pre>
+<p class="cause-label">Fix</p><p class="cause-fix">${rich(c.fix)}</p></li>`).join("\n")}</ol>`;
 
 function build(Q, titles) {
   const byId = Object.fromEntries(Q.doctor.map((d) => [d.id, d]));
@@ -26,14 +29,10 @@ function build(Q, titles) {
 <h3>${esc(d.title)}</h3>
 <h4>Error text</h4>
 <pre class="error-text"><code>${d.errors.map(esc).join("\n")}</code></pre>
-<h4>Why it happens</h4>
+<h4>What it means</h4>
 <p>${rich(d.meaning)}</p>
-<h4>Likely causes</h4>
-${list(d.causes)}
-<h4>Confirm</h4>
-<pre><code>${d.confirm.map(esc).join("\n")}</code></pre>
-<h4>Fix</h4>
-${list(d.fix)}
+<h4>Causes, most likely first</h4>
+${causes(d.causes)}
 <h4>Prevent it</h4>
 ${list(d.prevent)}
 <p class="note"><strong>Now learn it:</strong> ${practise ? `break and fix it yourself in ${practise}, then take` : "take"} <a href="index.html#level-${lv.id}">Level ${lv.id} · ${esc(lv.title)}</a>. <a href="index.html#fix/${id}">Open in the site</a></p>
@@ -49,7 +48,7 @@ ${list(d.prevent)}
   <meta name="description" content="What common AWS errors mean and how to fix them: AccessDenied, ExpiredToken, UnauthorizedOperation, iam:PassRole, connection timeouts, ALB 502/503/504, NoSuchBucket, KMS AccessDeniedException, Lambda timeouts and more.">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Common AWS errors and how to fix them">
-  <meta property="og:description" content="Each AWS error with its exact text, cause, how to confirm, the fix and how to prevent it.">
+  <meta property="og:description" content="Each AWS error with its exact text, what it means, each likely cause with a check and its fix, and how to prevent it.">
   <meta property="og:url" content="${Q.site}problems.html">
   <link rel="canonical" href="${Q.site}problems.html">
   <link rel="stylesheet" href="style.css">
@@ -59,7 +58,7 @@ ${list(d.prevent)}
 <main class="wrap problems">
 <p class="eyebrow"><a href="index.html">DevOps Nimbus · AWS</a></p>
 <h1>Common AWS errors and how to fix them</h1>
-<p class="lede">${Q.doctor.length} problems, each with the exact error text, why it happens, the likely causes, how to confirm, the fix and how to prevent it. Then learn it for good: break and fix each one yourself in the <a href="index.html#pg-title">browser playground</a>. To search by pasting an error, use the <a href="index.html#doctor">interactive version</a>.</p>
+<p class="lede">${Q.doctor.length} problems, each with the exact error text, what it means, the likely causes (most likely first, each with a check that proves it and the fix for it) and how to prevent it. Then learn it for good: break and fix each one yourself in the <a href="index.html#pg-title">browser playground</a>. To search by pasting an error, use the <a href="index.html#doctor">interactive version</a>.</p>
 <nav class="card problems-index" aria-label="Problems">
 ${index}
 </nav>
