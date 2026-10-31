@@ -38,9 +38,11 @@ example `python3 -m http.server -d site 8000`.
 `site/problems.html` is generated from the Troubleshoot entries in
 `site/data.js`. After changing them, run `node tools/build-problems.js`;
 `tests/check_reference.js` fails while the committed page is out of date.
-Each entry needs an `id` (its `#fix/<id>` link: never rename one), a
-symptom, the exact error text, the causes, commands to confirm, a fix, how
-to prevent it, and at least one playground scenario to practise it (or
+Each entry needs an `id` (its `#fix/<id>` link: never rename one), the
+exact error text, a `meaning` that explains it in plain words, `causes`
+most likely first, each `{ why, check: [...], fix }` (why it gives this
+error, read-only commands with a comment saying what you see if it is the
+cause, and the fix for that cause only), how to prevent it, and at least one playground scenario to practise it (or
 `xray: true` for a manifest kubectl rejects, which YAML X-ray helps with).
 
 The search opens an entry only when the pasted error contains one of its

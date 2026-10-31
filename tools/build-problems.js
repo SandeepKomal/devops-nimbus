@@ -33,17 +33,20 @@ function render() {
     return `
       <article class="card problem" id="${d.id}" aria-labelledby="${d.id}-title">
         <h3 id="${d.id}-title">${esc(d.status)}</h3>
-        <h4>Symptom</h4>
-        <p>${rich(d.symptom)}</p>
         <h4>Error or output</h4>
         <pre class="fix-error"><code>${esc(d.error)}</code></pre>
-        <h4>Why it happens</h4>
-        <p>${esc(d.meaning)}</p>
-        ${list("ul", d.causes, esc)}
-        <h4>Confirm with</h4>
-        <pre><code>${esc(d.commands.join("\n"))}</code></pre>
-        <h4>Fix</h4>
-        ${list("ol", d.fix, rich)}
+        <h4>What it means</h4>
+        <p>${rich(d.meaning)}</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+${d.causes.map((c) => `          <li class="cause">
+            <p class="cause-why">${rich(c.why)}</p>
+            <div class="cause-label">Check</div>
+            <pre class="cause-check"><code>${esc(c.check.join("\n"))}</code></pre>
+            <div class="cause-label">Fix</div>
+            <p class="cause-fix">${rich(c.fix)}</p>
+          </li>`).join("\n")}
+        </ol>
         <h4>Prevent it</h4>
         ${list("ul", d.prevent, rich)}
         <p class="note"><strong>Now learn it:</strong> ${d.scenarios.length

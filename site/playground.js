@@ -1498,7 +1498,7 @@
         "kubectl get secret db-credentials -o yaml, then decode it: echo <value> | base64 -d. It prints more base64, not practice-pass: someone encoded it before putting it under data:, which encodes it again.",
         "Recreate it from the plain value and let kubectl encode it: kubectl delete secret db-credentials, then kubectl create secret generic db-credentials --from-literal=DB_PASSWORD=practice-pass"
       ],
-      lesson: "Values under a Secret's data: are base64-encoded once, by you; under stringData:, or with kubectl create secret --from-literal, Kubernetes encodes them. Encoding by hand and then using stringData or --from-literal gives the app a base64 string as its password.",
+      lesson: "Values under a Secret's data: are base64-encoded once, by you; under stringData:, or with kubectl create secret --from-literal, Kubernetes encodes them. Encoding by hand and then using stringData or --from-literal gives the app a base64 string as its password. On a real cluster, compare lengths instead of printing the value: kubectl get secret <name> -o jsonpath='{.data.<KEY>}' | base64 -d | wc -c.",
       tries: ["kubectl get pods", "kubectl get secret db-credentials -o yaml"]
     },
     {

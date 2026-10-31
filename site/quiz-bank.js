@@ -520,7 +520,7 @@ window.TRACK_QUIZ_BANK = {
         "The Pod's ServiceAccount has no RBAC permission to read Secrets",
         "Secrets cannot be used as environment variables"
       ], answer: 0,
-      why: "`secretKeyRef` needs that exact key; list the keys with `kubectl get secret checkout-secrets -o jsonpath='{.data}'`. The kubelet fetches Secrets for the Pod itself, so the Pod's ServiceAccount needs no RBAC to use them." },
+      why: "`secretKeyRef` needs that exact key; list the keys, without the values, with `kubectl describe secret checkout-secrets`. The kubelet fetches Secrets for the Pod itself, so the Pod's ServiceAccount needs no RBAC to use them." },
     { q: "You turn on encryption at rest by giving the API server an `EncryptionConfiguration`. Are the Secrets that already existed now encrypted in etcd?",
       options: [
         "Yes, the API server rewrites every Secret at startup",

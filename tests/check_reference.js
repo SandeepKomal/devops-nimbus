@@ -44,13 +44,13 @@ const text = (v) => typeof v === "string" && v.trim().length > 0;
 const texts = (v) => Array.isArray(v) && v.length > 0 && v.every(text);
 for (const d of Q.doctor) {
   const where = `Troubleshoot "${d.status}"`;
-  for (const key of ["status", "symptom", "error", "meaning"]) assert.ok(text(d[key]), `${where}: ${key}`);
-  for (const key of ["causes", "commands", "fix", "prevent"]) assert.ok(texts(d[key]), `${where}: ${key}`);
+  for (const key of ["status", "error", "meaning"]) assert.ok(text(d[key]), `${where}: ${key}`);
+  assert.ok(texts(d.prevent), `${where}: prevent`);
   // Practise it: playground scenarios, or, for a manifest kubectl rejects, YAML X-ray.
   assert.ok(Array.isArray(d.scenarios) && d.scenarios.every(text) && (d.scenarios.length > 0 || d.xray === true), `${where}: scenarios, or xray: true`);
   assert.ok(texts(d.match), `${where}: match phrases`);
   for (const id of d.scenarios) assert.ok(scenarioIds.includes(id), `${where}: Practise it links to unknown scenario ${id}`);
-  for (const t of [d.symptom, ...d.fix, ...d.prevent]) assert.strictEqual((t.match(/`/g) || []).length % 2, 0, `${where}: unbalanced backticks in "${t}"`);
+  for (const t of [d.meaning, ...d.causes.flatMap((c) => [c.why, c.fix]), ...d.prevent]) assert.strictEqual((t.match(/`/g) || []).length % 2, 0, `${where}: unbalanced backticks in "${t}"`);
 }
 
 // Search: an entry's own error, pasted with a real Pod name, opens it. A few

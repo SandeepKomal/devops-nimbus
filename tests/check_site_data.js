@@ -39,6 +39,17 @@ for (const lv of Q.levels) {
 
 for (const step of Q.flow) assert.ok(step.name && step.text && step.try, "flow steps need name, text and try");
 for (const d of Q.doctor) assert.ok(Q.levels.some((l) => l.id === d.level), `doctor entry ${d.status} links to a missing level`);
+// Every answer explains the error and gives each cause its own check and fix.
+const filled = (v) => typeof v === "string" && v.trim().length > 0;
+for (const d of Q.doctor) {
+  assert.ok(filled(d.meaning), `doctor entry ${d.id}: meaning`);
+  assert.ok(Array.isArray(d.causes) && d.causes.length > 0, `doctor entry ${d.id}: at least one cause`);
+  for (const c of d.causes) {
+    assert.ok(filled(c.why) && filled(c.fix), `doctor entry ${d.id}: every cause needs why and fix`);
+    assert.ok(Array.isArray(c.check) && c.check.length > 0 && c.check.every(filled), `doctor entry ${d.id}: every cause needs a check`);
+  }
+  for (const key of ["symptom", "commands", "fix"]) assert.ok(!(key in d), `doctor entry ${d.id}: old field ${key}`);
+}
 const grouped = Q.doctorGroups.flatMap(([, statuses]) => statuses);
 assert.deepStrictEqual([...grouped].sort(), Q.doctor.map((d) => d.status).sort(), "every troubleshooting entry belongs to exactly one group");
 

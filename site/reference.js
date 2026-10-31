@@ -89,7 +89,7 @@
   const cache = new WeakMap();
   function index(doctor) {
     if (cache.has(doctor)) return cache.get(doctor);
-    const docs = doctor.map((d) => new Set(distinct(normalise([d.status, d.symptom, d.error, d.meaning, ...d.causes].join("\n")).bare)));
+    const docs = doctor.map((d) => new Set(distinct(normalise([d.status, d.error, d.meaning, ...d.causes.map((c) => c.why)].join("\n")).bare)));
     const df = new Map();
     for (const doc of docs) for (const w of doc) df.set(w, (df.get(w) || 0) + 1);
     const ix = {
