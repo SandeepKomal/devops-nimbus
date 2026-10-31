@@ -385,11 +385,14 @@
     const lv = Q.levels.find((l) => l.id === d.level);
     $("#doctor-out").replaceChildren(h("article.card.answer", { id: "fix-" + d.id },
       h("div.answer-head", null, h("h3", null, d.title), copyLink("fix/" + d.id)),
-      h("p", null, d.symptom),
       h("h4", null, "Error"), h("pre", null, h("code", null, d.error)),
-      h("h4", null, "Why it happens"), h("ul", null, d.causes.map((c) => h("li", null, ...rich(c)))),
-      h("h4", null, "Confirm the cause"), h("pre", null, h("code", null, d.confirm.join("\n"))),
-      h("h4", null, "Fix"), h("ol", null, d.fix.map((c) => h("li", null, ...rich(c)))),
+      h("h4", null, "What it means"), h("p.meaning", null, ...rich(d.meaning)),
+      // Each cause carries its own check and fix, so the reader never has to match up lists.
+      h("h4", null, d.causes.length > 1 ? "Causes, most likely first" : "Cause"),
+      h("ol.causes", null, d.causes.map((c) => h("li.cause", null,
+        h("p.cause-why", null, ...rich(c.why)),
+        h("div.cause-part", null, h("span.cause-label", null, "Check"), h("pre", null, h("code", null, c.check.join("\n")))),
+        h("div.cause-part", null, h("span.cause-label", null, "Fix"), h("p", null, ...rich(c.fix)))))),
       h("h4", null, "Prevent it"), h("ul", null, d.prevent.map((c) => h("li", null, ...rich(c)))),
       // Fixing is the way in; the point is to learn it, so every answer ends in practice.
       h("div.learn-it", null,

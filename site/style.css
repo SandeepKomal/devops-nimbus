@@ -332,6 +332,15 @@ select:focus, input[type="search"]:focus, #doctor-q:focus { border-color: var(--
 .answer ul, .answer ol { margin: 0; padding-left: 20px; }
 .answer li { margin: 4px 0; }
 .answer pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.answer .meaning { margin: 0; }
+.answer ol.causes { list-style: none; counter-reset: cause; padding: 0; margin: 0; display: grid; gap: 12px; }
+.answer li.cause { counter-increment: cause; position: relative; margin: 0; padding: 14px 16px 14px 50px; border: 1px solid var(--hair); border-radius: 12px; background: var(--surface-2); }
+.cause::before { content: counter(cause); position: absolute; left: 16px; top: 14px; width: 22px; height: 22px; border: 1px solid var(--line); border-radius: 50%; display: grid; place-items: center; font-size: .76rem; font-weight: 600; line-height: 1; color: var(--muted); background: var(--surface); }
+.cause-why { margin: 0; }
+.cause-part { margin-top: 10px; }
+.cause-part pre, .cause-part p { margin: 0; }
+.cause-label { display: block; margin-bottom: 4px; font-size: .78rem; font-weight: 600; color: var(--muted); }
+@media (max-width: 480px) { .answer li.cause { padding: 12px 12px 12px 42px; } .cause::before { left: 11px; top: 12px; } }
 .answer-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
 .practise { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
 .learn-it { margin-top: 24px; padding: 18px 20px; border-radius: 14px; background: var(--accent-soft); border: 1px solid var(--hair); }

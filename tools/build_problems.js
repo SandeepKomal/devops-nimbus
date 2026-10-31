@@ -25,15 +25,18 @@ function render({ Q, SCN }) {
     const lv = Q.levels.find((l) => l.id === d.level);
     return `    <article class="card answer" id="${d.id}">
       <h2>${esc(d.title)}</h2>
-      <p>${rich(d.symptom)}</p>
       <h4>Error</h4>
       <pre><code>${esc(d.error)}</code></pre>
-      <h4>Why it happens</h4>
-      <ul>${d.causes.map((c) => `<li>${rich(c)}</li>`).join("")}</ul>
-      <h4>Confirm the cause</h4>
-      <pre><code>${esc(d.confirm.join("\n"))}</code></pre>
-      <h4>Fix</h4>
-      <ol>${d.fix.map((c) => `<li>${rich(c)}</li>`).join("")}</ol>
+      <h4>What it means</h4>
+      <p class="meaning">${rich(d.meaning)}</p>
+      <h4>${d.causes.length > 1 ? "Causes, most likely first" : "Cause"}</h4>
+      <ol class="causes">
+${d.causes.map((c) => `        <li class="cause">
+          <p class="cause-why">${rich(c.why)}</p>
+          <div class="cause-part"><span class="cause-label">Check</span><pre><code>${esc(c.check.join("\n"))}</code></pre></div>
+          <div class="cause-part"><span class="cause-label">Fix</span><p>${rich(c.fix)}</p></div>
+        </li>`).join("\n")}
+      </ol>
       <h4>Prevent it</h4>
       <ul>${d.prevent.map((c) => `<li>${rich(c)}</li>`).join("")}</ul>
       <p class="practise"><strong>Now learn it:</strong> break and fix it yourself in ${d.scenarios.map((s) => `<a href="index.html#play/${s}">${esc(title[s])}</a>`).join(" · ")}, then take <a href="index.html#path">Level ${lv.id} · ${esc(lv.title)}</a>. <a href="index.html#fix/${d.id}">Interactive version</a></p>
@@ -45,10 +48,10 @@ function render({ Q, SCN }) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="Every common Ansible error with the exact message, its cause, how to confirm it, the fix and how to prevent it: UNREACHABLE, Missing sudo password, undefined variables, YAML errors, Vault, handlers and more.">
+  <meta name="description" content="Every common Ansible error with the exact message, what it means, each cause with a check and a fix, and how to prevent it: UNREACHABLE, Missing sudo password, undefined variables, YAML errors, Vault, handlers and more.">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Ansible errors and how to fix them">
-  <meta property="og:description" content="${Q.doctor.length} Ansible errors explained: exact message, cause, confirm, fix, prevent.">
+  <meta property="og:description" content="${Q.doctor.length} Ansible errors explained: exact message, meaning, each cause with a check and a fix, prevent.">
   <meta property="og:url" content="${Q.site}problems.html">
   <link rel="canonical" href="${Q.site}problems.html">
   <title>Ansible errors and fixes</title>
@@ -83,7 +86,7 @@ function render({ Q, SCN }) {
   </header>
   <main class="wrap">
     <h1>Ansible errors and how to fix them</h1>
-    <p class="lede">${Q.doctor.length} errors and symptoms Ansible users meet, each with the exact message, why it happens, how to confirm the cause, the fix and how to prevent it. Then learn it for good: break and fix each one yourself in the <a href="index.html#pg-title">browser playground</a>. Generated from the same data as the <a href="index.html#doctor">interactive reference</a>.</p>
+    <p class="lede">${Q.doctor.length} errors and symptoms Ansible users meet, each with the exact message, what it means, every cause that produces it with a check that proves it and the fix for that cause, and how to prevent it. Then learn it for good: break and fix each one yourself in the <a href="index.html#pg-title">browser playground</a>. Generated from the same data as the <a href="index.html#doctor">interactive reference</a>.</p>
     <nav aria-label="Contents">
 ${toc}
     </nav>

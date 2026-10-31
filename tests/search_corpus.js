@@ -166,6 +166,23 @@ ERROR! the field 'hosts' is required but was not set` },
   { id: "world-writable-cfg", q: String.raw`[WARNING]: Ansible is being run in a world writable directory (/vagrant), ignoring it as an ansible.cfg source. For more information see https://docs.ansible.com/ansible/devel/reference_appendices/config.html#cfg-in-world-writable-dir` },
   { id: "file-mode-decimal", q: "I set mode: 644 in the copy task and now ls -l shows --w----r-T on the file, the permissions are wrong" },
 
+  // ansible-core 2.19 and later word many errors differently (checked against ansible-core 2.21).
+  { id: "yaml-tab", q: String.raw`[ERROR]: YAML parsing failed: Tabs are usually invalid in YAML.
+Origin: /srv/deploy/site.yml:4:1` },
+  { id: "yaml-unhashable-key", q: String.raw`[ERROR]: YAML parsing failed: This may be an issue with missing quotes around a template block.
+Origin: /srv/deploy/site.yml:5:14` },
+  { id: "yaml-expected-key", q: String.raw`[ERROR]: YAML parsing failed: While parsing a block collection did not find expected '-' indicator.` },
+  { id: "include-removed", q: String.raw`ERROR! this task 'include' has extra params, which is only allowed in the following modules: raw, add_host, win_shell, script, command, import_tasks, include_tasks, include_vars, win_command, import_role, shell, group_by, meta, set_fact, include_role` },
+  { id: "include-removed", q: String.raw`[ERROR]: The 'ansible.builtin.include' action plugin has been removed. Use include_tasks or import_tasks instead. This feature was removed from ansible-core in a release after 2023-05-16.` },
+  { id: "dict-no-attribute", q: String.raw`fatal: [app-2]: FAILED! => {"msg": "Task failed: Finalization of task args for 'ansible.builtin.debug' failed: Error while resolving value for 'msg': object of type 'dict' has no attribute 'stdout'"}` },
+  { id: "invalid-loop-data", q: String.raw`[ERROR]: The ` + "`loop`" + String.raw` value must resolve to a 'list', not 'dict'.
+Provide a list of items/templates, or a template resolving to a list.` },
+  { id: "lookup-file-not-found", q: String.raw`fatal: [localhost]: FAILED! => {"msg": "The 'file' lookup had an issue accessing the file 'files/id_ed25519.pub'. file not found, use -vvvvv to see paths searched"}` },
+  { id: "lookup-file-not-found", q: String.raw`Error while resolving value for 'msg': The lookup plugin 'file' failed: Unable to access the file 'files/k.pub': File not found. Use -vvvvv to see paths searched.` },
+  { id: "when-always-true", q: String.raw`[ERROR]: Task failed: A 'when' expression failed: Conditional result (True) was derived from value of type 'str' at '/srv/deploy/site.yml:3:13'. Conditionals must have a boolean result.` },
+  { id: "errno-2", q: String.raw`[ERROR]: Task failed: Module failed: Error executing command: [Errno 2] No such file or directory: b'/opt/tools/bin/drain'` },
+  { id: "template-error", q: String.raw`fatal: [web-3]: FAILED! => {"msg": "template error while templating string: Could not load \"to_nice_yml\": 'to_nice_yml'. String: {{ cfg | to_nice_yml }}. Could not load \"to_nice_yml\": 'to_nice_yml'"}` },
+
   // Ansible output that no entry explains: say so instead of guessing.
   { id: null, q: String.raw`ERROR! Unexpected Exception, this is probably a bug: 'NoneType' object is not iterable` },
   { id: null, q: String.raw`[DEPRECATION WARNING]: community.general.yaml has been deprecated. The plugin has been superseded by the the option result_format=yaml in callback plugin ansible.builtin.default from ansible-core 2.13 onwards.` }

@@ -49,8 +49,15 @@ const ids = Q.doctor.map((d) => d.id);
 assert.strictEqual(new Set(ids).size, ids.length, "troubleshooting ids are unique");
 for (const d of Q.doctor) {
   assert.match(d.id, /^[a-z0-9-]+$/, `${d.id}: id is a stable slug`);
-  for (const k of ["title", "error", "symptom"]) assert.ok(d[k], `${d.id}: ${k}`);
-  for (const k of ["causes", "confirm", "fix", "prevent", "scenarios"]) assert.ok(d[k].length, `${d.id}: ${k}`);
+  for (const k of ["title", "error", "symptom", "meaning"]) assert.ok(d[k], `${d.id}: ${k}`);
+  for (const k of ["causes", "prevent", "scenarios"]) assert.ok(d[k].length, `${d.id}: ${k}`);
+  // Each cause explains itself and carries its own check and fix.
+  for (const [n, c] of d.causes.entries()) {
+    assert.ok(c && typeof c.why === "string" && c.why.trim(), `${d.id}: cause ${n + 1} has a why`);
+    assert.ok(Array.isArray(c.check) && c.check.length && c.check.every((x) => typeof x === "string" && x.trim()), `${d.id}: cause ${n + 1} has a check`);
+    assert.ok(typeof c.fix === "string" && c.fix.trim(), `${d.id}: cause ${n + 1} has a fix`);
+  }
+  for (const k of ["confirm", "fix"]) assert.ok(!(k in d), `${d.id}: the old ${k} list is gone`);
   assert.ok(Q.levels.some((l) => l.id === d.level), `${d.id}: level`);
   for (const s of d.scenarios) assert.ok(scenarioIds.has(s), `${d.id}: scenario ${s}`);
 }
