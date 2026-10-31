@@ -45,6 +45,9 @@ for (const d of Q.problems) {
   for (const k of ["title", "error", "meaning"]) assert.ok(d[k], `${d.id}: ${k}`);
   for (const k of ["causes", "confirm", "fix", "prevent", "practise"]) assert.ok(Array.isArray(d[k]) && d[k].length, `${d.id}: ${k}`);
   assert.ok(Q.levels.some((l) => l.id === d.level), `${d.id}: level`);
+  // What the Fix search treats as a sure match: lowercase phrases and exact error codes.
+  for (const m of d.match || []) assert.ok(typeof m === "string" && m === m.toLowerCase() && m.trim().length >= 8, `${d.id}: match phrase "${m}"`);
+  for (const c of d.codes || []) assert.ok(/^[A-Za-z][A-Za-z0-9.]+$/.test(c), `${d.id}: error code "${c}"`);
 }
 const grouped = Q.problemGroups.flatMap(([, ids]) => ids);
 assert.deepStrictEqual([...grouped].sort(), [...pids].sort(), "every problem belongs to exactly one group");

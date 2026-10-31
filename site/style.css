@@ -938,3 +938,7 @@ main:has(.pg-scenarios:empty) .pg-out:empty { background-image: repeating-linear
 :is(.door, .tile, .stage-card):nth-child(4) { --i: 3; } :is(.door, .tile, .stage-card):nth-child(5) { --i: 4; }
 :is(.door, .tile, .stage-card):nth-child(6) { --i: 5; } :is(.door, .tile, .stage-card):nth-child(7) { --i: 6; }
 @media (prefers-reduced-motion: reduce) { .door::before, .tile::before, .stage-card::before { display: none; } }
+.doctor-none { max-width: 760px; padding: 16px 20px; background: var(--surface); border: 1px solid var(--hair); border-radius: var(--radius); }
+.doctor-none-head { margin: 0 0 4px; font-weight: 600; }
+.doctor-none > .muted { margin: 0; }
+.doctor-none .doctor-practise { margin-top: 12px; }

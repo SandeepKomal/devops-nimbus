@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="Every common Terraform error with its exact message, what it means, the likely causes, how to confirm, the fix and how to prevent it: 58 entries.">
+  <meta name="description" content="Every common Terraform error with its exact message, what it means, the likely causes, how to confirm, the fix and how to prevent it: 75 entries.">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Terraform errors and fixes · DevOps Nimbus">
   <meta property="og:description" content="Exact Terraform error messages with causes, fixes and prevention.">
@@ -17,7 +17,7 @@
   <main class="wrap problems-page">
     <p class="eyebrow"><code class="eyebrow-cmd" aria-hidden="true"><span>$</span> terraform plan</code><a href="./">DevOps Nimbus · Terraform</a></p>
     <h1>Terraform errors and fixes</h1>
-    <p class="lede">58 errors and surprises, each with the exact message, why it happens, how to confirm the cause, the fix and how to prevent it. Then learn it for good: break and fix each one yourself in the <a href="./#play/noinit">browser playground</a>. The <a href="./#doctor">interactive version</a> also searches pasted error text and opens each fix in a practice scenario.</p>
+    <p class="lede">75 errors and surprises, each with the exact message, why it happens, how to confirm the cause, the fix and how to prevent it. Then learn it for good: break and fix each one yourself in the <a href="./#play/noinit">browser playground</a>. The <a href="./#doctor">interactive version</a> also searches pasted error text and opens each fix in a practice scenario.</p>
     <nav aria-label="Problems">
       <h2>Init, providers and versions</h2>
       <ul>
@@ -31,6 +31,11 @@
         <li><a href="#module-version">Module version requirements have changed</a></li>
         <li><a href="#credentials">No valid credential sources found</a></li>
         <li><a href="#deprecated-argument">Warning: Argument is deprecated</a></li>
+        <li><a href="#cli-not-found">terraform: command not found</a></li>
+        <li><a href="#no-config">No configuration files</a></li>
+        <li><a href="#module-download">Failed to download module</a></li>
+        <li><a href="#expired-token">Security token expired or invalid</a></li>
+        <li><a href="#inconsistent-result">Provider produced inconsistent result</a></li>
       </ul>
       <h2>Configuration errors</h2>
       <ul>
@@ -47,6 +52,13 @@
         <li><a href="#invalid-count">Invalid count argument</a></li>
         <li><a href="#provider-not-present">Provider configuration not present</a></li>
         <li><a href="#test-assertion">Test assertion failed (terraform test)</a></li>
+        <li><a href="#duplicate-resource">Duplicate resource configuration</a></li>
+        <li><a href="#unknown-function">Call to unknown function</a></li>
+        <li><a href="#argument-required">Argument or block definition required</a></li>
+        <li><a href="#unclosed-block">Unclosed configuration block</a></li>
+        <li><a href="#invalid-expression">Invalid expression</a></li>
+        <li><a href="#incorrect-type">Incorrect attribute value type</a></li>
+        <li><a href="#invalid-index">Invalid index</a></li>
       </ul>
       <h2>Variables and outputs</h2>
       <ul>
@@ -55,6 +67,7 @@
         <li><a href="#sensitive-output">Output refers to sensitive values</a></li>
         <li><a href="#no-outputs">No outputs found</a></li>
         <li><a href="#fmt-check">terraform fmt -check exits with code 3</a></li>
+        <li><a href="#undeclared-var-value">Value for undeclared variable</a></li>
       </ul>
       <h2>State, backends and locking</h2>
       <ul>
@@ -68,6 +81,7 @@
         <li><a href="#workspace-missing">Workspace doesn't exist</a></li>
         <li><a href="#empty-state">Plan wants to create everything that already exists</a></li>
         <li><a href="#state-push-serial">cannot import state with serial … over newer state</a></li>
+        <li><a href="#state-digest">State data in S3 does not have the expected content</a></li>
       </ul>
       <h2>Plans that surprise you</h2>
       <ul>
@@ -94,6 +108,9 @@
         <li><a href="#throttling">RequestLimitExceeded or Rate exceeded during apply</a></li>
         <li><a href="#create-timeout">timeout while waiting for state to become 'available'</a></li>
         <li><a href="#duplicate-permission">InvalidPermission.Duplicate</a></li>
+        <li><a href="#access-denied">AccessDenied / UnauthorizedOperation (403)</a></li>
+        <li><a href="#ami-not-found">InvalidAMIID.NotFound</a></li>
+        <li><a href="#vcpu-limit">VcpuLimitExceeded</a></li>
       </ul>
     </nav>
     <section class="card problem" id="inconsistent-lock">
@@ -1112,6 +1129,320 @@ grep -rn 'security_group_id' *.tf</code></pre>
       <h3>Prevent it</h3>
       <ul><li>Do not mix inline and standalone rules</li></ul>
       <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/perpetualdiff">A plan that never settles</a>, then take <a href="./#path">Level 12 · Drift</a>. <a href="./#fix/duplicate-permission">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="cli-not-found">
+      <h2>terraform: command not found</h2>
+      <pre class="err"><code>$ terraform init
+bash: terraform: command not found</code></pre>
+      <h3>Why it happens</h3>
+      <p>The shell cannot find a <code>terraform</code> binary in any directory on its PATH, so nothing of Terraform ran yet.</p>
+      <h3>Likely causes</h3>
+      <ul><li>Terraform was never installed on this machine or CI runner</li><li>It was unzipped into a folder that is not on PATH</li><li>A version manager (tfenv) is installed but no version is selected</li><li>A new terminal or CI step did not load the shell profile that sets PATH</li></ul>
+      <h3>Confirm</h3>
+      <pre><code>command -v terraform
+echo &quot;$PATH&quot;
+ls ~/.tfenv/bin 2&gt;/dev/null</code></pre>
+      <h3>Fix</h3>
+      <ol><li>Install it from the HashiCorp package repository or the release zip, and put the binary in a PATH directory such as /usr/local/bin</li><li>With tfenv: tfenv install 1.9.8 &amp;&amp; tfenv use 1.9.8</li><li>In GitHub Actions add the hashicorp/setup-terraform step before any terraform command</li><li>Open a new terminal, then check with terraform version</li></ol>
+      <h3>Prevent it</h3>
+      <ul><li>Pin the version in .terraform-version and install it the same way on laptops and in CI</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/noinit">Forgot terraform init</a>, then take <a href="./#path">Level 00 · init, plan, apply</a>. <a href="./#fix/cli-not-found">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="no-config">
+      <h2>No configuration files</h2>
+      <pre class="err"><code>Error: No configuration files
+
+Plan requires configuration to be present. Planning without a configuration
+would mark everything for destruction, which is normally not what is desired.</code></pre>
+      <h3>Why it happens</h3>
+      <p>Terraform found no .tf files in the directory it ran in, so it has nothing to plan. With existing state this would mean destroying everything, so it stops.</p>
+      <h3>Likely causes</h3>
+      <ul><li>The command ran in the repository root instead of the module folder</li><li>A CI step is missing working-directory or -chdir</li><li>The files have a different extension (.tf.txt, .hcl)</li></ul>
+      <h3>Confirm</h3>
+      <pre><code>pwd
+ls *.tf
+git ls-files '*.tf'</code></pre>
+      <h3>Fix</h3>
+      <ol><li>cd into the folder with the .tf files, or run terraform -chdir=envs/prod plan</li><li>In CI set working-directory on the step (or defaults.run.working-directory)</li></ol>
+      <h3>Prevent it</h3>
+      <ul><li>Use -chdir in scripts and CI so the folder is explicit</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/noinit">Forgot terraform init</a>, then take <a href="./#path">Level 00 · init, plan, apply</a>. <a href="./#fix/no-config">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="module-download">
+      <h2>Failed to download module</h2>
+      <pre class="err"><code>Error: Failed to download module
+
+Could not download module &quot;network&quot; (main.tf:1) source code from
+&quot;git::https://github.com/example/terraform-aws-network.git?ref=v9.9.9&quot;: error downloading ...</code></pre>
+      <h3>Why it happens</h3>
+      <p>terraform init could not fetch the module source: the address, the ref, network access or the credentials for a private repository is wrong.</p>
+      <h3>Likely causes</h3>
+      <ul><li>The ref (tag or branch) in ?ref= does not exist</li><li>A private Git repository and no SSH key or token on this machine or runner</li><li>A typo in the source address</li><li>No network access to the Git host or registry from CI</li></ul>
+      <h3>Confirm</h3>
+      <pre><code>git ls-remote https://github.com/example/terraform-aws-network.git
+grep -rn 'source *=' *.tf
+terraform init   # read the full git error under the message</code></pre>
+      <h3>Fix</h3>
+      <ol><li>Point ?ref= at a tag that exists</li><li>Give the runner read access (deploy key, or a token through a git credential helper)</li><li>Fix the source address, then run terraform init again</li></ol>
+      <h3>Prevent it</h3>
+      <ul><li>Pin modules to release tags and check them with git ls-remote in review</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/modpin">Unpinned module upgraded itself</a>, then take <a href="./#path">Level 09 · Modules</a>. <a href="./#fix/module-download">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="expired-token">
+      <h2>Security token expired or invalid</h2>
+      <pre class="err"><code>Error: validating provider credentials: retrieving caller identity from STS: operation error STS:
+GetCallerIdentity, https response error StatusCode: 403, api error ExpiredToken: The security token
+included in the request is expired</code></pre>
+      <h3>Why it happens</h3>
+      <p>The provider found credentials, but AWS rejected them: temporary credentials or an SSO session ran out, or the access key no longer exists.</p>
+      <h3>Likely causes</h3>
+      <ul><li>The SSO session or assumed role expired during a long apply</li><li>Old AWS_ACCESS_KEY_ID / AWS_SESSION_TOKEN exported in the shell override the profile</li><li>The access key was deactivated or deleted (InvalidClientTokenId)</li><li>The wrong profile, or a region where STS is disabled</li></ul>
+      <h3>Confirm</h3>
+      <pre><code>aws sts get-caller-identity
+env | grep AWS_
+aws configure list</code></pre>
+      <h3>Fix</h3>
+      <ol><li>aws sso login --profile &lt;profile&gt;, then run again</li><li>unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN if stale keys are exported</li><li>In CI use an OIDC role and set role-duration-seconds longer than the apply takes</li></ol>
+      <h3>Prevent it</h3>
+      <ul><li>Use short-lived role credentials, not long-lived keys</li><li>Keep one way of passing credentials per environment</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/credentials">No valid credential sources found</a>, then take <a href="./#path">Level 15 · Secure by default</a>. <a href="./#fix/expired-token">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="access-denied">
+      <h2>AccessDenied / UnauthorizedOperation (403)</h2>
+      <pre class="err"><code>Error: creating EC2 Instance: operation error EC2: RunInstances, https response error StatusCode: 403,
+api error UnauthorizedOperation: You are not authorized to perform this operation. User:
+arn:aws:iam::111122223333:user/ci is not authorized to perform: ec2:RunInstances</code></pre>
+      <h3>Why it happens</h3>
+      <p>AWS accepted who you are but no policy allows this action on this resource. The message names the identity and the action that was refused.</p>
+      <h3>Likely causes</h3>
+      <ul><li>The role or user lacks the action (ec2:RunInstances, s3:CreateBucket, iam:PassRole ...)</li><li>An explicit Deny: SCP, permissions boundary, resource policy or a condition such as required tags or region</li><li>Terraform runs as a different identity than you expect (another profile, the CI role)</li><li>A KMS key policy does not allow the role to use the key</li></ul>
+      <h3>Confirm</h3>
+      <pre><code>aws sts get-caller-identity
+aws sts decode-authorization-message --encoded-message &lt;message&gt; --query DecodedMessage --output text
+aws iam simulate-principal-policy --policy-source-arn &lt;role-arn&gt; --action-names ec2:RunInstances</code></pre>
+      <h3>Fix</h3>
+      <ol><li>Grant the missing action to the role Terraform runs as, scoped to the resources it manages</li><li>If the decoded message shows an explicit Deny, change the SCP, boundary or condition, or meet it (tags, region)</li><li>Run with the intended profile or role</li></ol>
+      <h3>Prevent it</h3>
+      <ul><li>Give the CI role a reviewed policy in code, and test new resource types in a sandbox account first</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/credentials">No valid credential sources found</a>, then take <a href="./#path">Level 15 · Secure by default</a>. <a href="./#fix/access-denied">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="duplicate-resource">
+      <h2>Duplicate resource configuration</h2>
+      <pre class="err"><code>Error: Duplicate resource &quot;aws_s3_bucket&quot; configuration
+
+A aws_s3_bucket resource named &quot;logs&quot; was already declared at main.tf:30,1-34. Resource names
+must be unique per type in each module.</code></pre>
+      <h3>Why it happens</h3>
+      <p>Two resource blocks in the same module have the same type and name. Terraform reads every .tf file in the folder as one configuration, so they clash even in different files.</p>
+      <h3>Likely causes</h3>
+      <ul><li>A block copied into a new file without renaming it</li><li>A leftover backup copy such as main_old.tf in the folder</li><li>A merge that kept both versions</li></ul>
+      <h3>Confirm</h3>
+      <pre><code>grep -rn 'resource &quot;aws_s3_bucket&quot; &quot;logs&quot;' *.tf
+ls *.tf</code></pre>
+      <h3>Fix</h3>
+      <ol><li>Rename one block, and add a moved block if the renamed one is already in state</li><li>Delete the stray copy or backup file</li></ol>
+      <h3>Prevent it</h3>
+      <ul><li>Keep only live .tf files in a module folder</li><li>Run terraform validate in CI</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/unsupported">Unsupported argument</a>, then take <a href="./#path">Level 01 · Speaking HCL</a>. <a href="./#fix/duplicate-resource">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="unknown-function">
+      <h2>Call to unknown function</h2>
+      <pre class="err"><code>Error: Call to unknown function
+
+There is no function named &quot;lenght&quot;.</code></pre>
+      <h3>Why it happens</h3>
+      <p>The name is not a Terraform built-in function. Terraform has no user-defined functions, so a typo or a name from another language fails here.</p>
+      <h3>Likely causes</h3>
+      <ul><li>A typo (lenght, tostr, lookUp)</li><li>A function name from another language (len, str)</li><li>A function newer than this Terraform version</li></ul>
+      <h3>Confirm</h3>
+      <pre><code>terraform console   # try the expression
+terraform version</code></pre>
+      <h3>Fix</h3>
+      <ol><li>Use the right name, such as length(), tostring() or lookup()</li><li>Upgrade Terraform if the function was added in a later version</li></ol>
+      <h3>Prevent it</h3>
+      <ul><li>Run terraform validate before committing</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/unsupported">Unsupported argument</a>, then take <a href="./#path">Level 01 · Speaking HCL</a>. <a href="./#fix/unknown-function">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="argument-required">
+      <h2>Argument or block definition required</h2>
+      <pre class="err"><code>Error: Argument or block definition required
+
+An argument or block definition is required here.</code></pre>
+      <h3>Why it happens</h3>
+      <p>Each line in a block body must start an argument (name = value) or a nested block. The line shown starts with something else.</p>
+      <h3>Likely causes</h3>
+      <ul><li>A quoted argument name, such as &quot;Name&quot; = &quot;web&quot; written straight into a resource instead of inside tags = { }</li><li>A merge conflict marker (&lt;&lt;&lt;&lt;&lt;&lt;&lt;, =======) left in the file</li><li>A stray character at the start of a line, often from text pasted from JSON or YAML</li></ul>
+      <h3>Confirm</h3>
+      <pre><code>terraform validate
+terraform fmt -check -diff</code></pre>
+      <h3>Fix</h3>
+      <ol><li>Remove the stray characters on the line shown, or move quoted keys into a map argument (tags = { &quot;Name&quot; = &quot;web&quot; })</li><li>Resolve any conflict markers</li></ol>
+      <h3>Prevent it</h3>
+      <ul><li>Run terraform fmt on save and terraform validate in CI</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/unsupported">Unsupported argument</a>, then take <a href="./#path">Level 01 · Speaking HCL</a>. <a href="./#fix/argument-required">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="unclosed-block">
+      <h2>Unclosed configuration block</h2>
+      <pre class="err"><code>Error: Unclosed configuration block
+
+There is no closing brace for this block before the end of the file. This may be caused by
+incorrect brace nesting elsewhere in this file.</code></pre>
+      <h3>Why it happens</h3>
+      <p>A { has no matching }. The line shown is where the open block starts; the missing brace can be anywhere after it.</p>
+      <h3>Likely causes</h3>
+      <ul><li>A brace deleted while editing</li><li>A nested block (ingress, tags, dynamic) closed one level too early or too late</li><li>An unterminated string or heredoc that swallowed the closing brace</li></ul>
+      <h3>Confirm</h3>
+      <pre><code>terraform fmt -check -diff   # misplaced indentation shows where nesting broke
+terraform validate</code></pre>
+      <h3>Fix</h3>
+      <ol><li>Add the missing } at the end of the block named in the message, then run terraform fmt</li></ol>
+      <h3>Prevent it</h3>
+      <ul><li>Format on save so broken nesting shows up at once</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/unsupported">Unsupported argument</a>, then take <a href="./#path">Level 01 · Speaking HCL</a>. <a href="./#fix/unclosed-block">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="invalid-expression">
+      <h2>Invalid expression</h2>
+      <pre class="err"><code>Error: Invalid expression
+
+Expected the start of an expression, but found an invalid expression token.</code></pre>
+      <h3>Why it happens</h3>
+      <p>Terraform expected a value after = (or inside brackets) and found nothing it can read.</p>
+      <h3>Likely causes</h3>
+      <ul><li>An argument with nothing after =</li><li>A trailing operator, or a stray comma inside brackets</li><li>An unfinished edit or a bad paste on the line shown</li></ul>
+      <h3>Confirm</h3>
+      <pre><code>terraform validate
+sed -n '1,20p' variables.tf   # the line shown in the error</code></pre>
+      <h3>Fix</h3>
+      <ol><li>Give the argument a value, or remove the line</li><li>Finish or remove the half-written expression</li></ol>
+      <h3>Prevent it</h3>
+      <ul><li>Run terraform validate before committing</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/unsupported">Unsupported argument</a>, then take <a href="./#path">Level 01 · Speaking HCL</a>. <a href="./#fix/invalid-expression">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="incorrect-type">
+      <h2>Incorrect attribute value type</h2>
+      <pre class="err"><code>Error: Incorrect attribute value type
+
+Inappropriate value for attribute &quot;vpc_security_group_ids&quot;: set of string required.</code></pre>
+      <h3>Why it happens</h3>
+      <p>The value has the wrong type for the argument: a string where a list or set is needed, a list where a map is needed, and so on.</p>
+      <h3>Likely causes</h3>
+      <ul><li>A single ID passed to an argument that takes a list (vpc_security_group_ids = aws_security_group.app.id)</li><li>A variable declared with the wrong type</li><li>A module output that is a list used where one value is expected</li></ul>
+      <h3>Confirm</h3>
+      <pre><code>terraform console   # type(aws_security_group.app.id)
+terraform providers schema -json | jq '.provider_schemas[].resource_schemas.aws_instance.block.attributes.vpc_security_group_ids.type'</code></pre>
+      <h3>Fix</h3>
+      <ol><li>Wrap a single value in brackets: [aws_security_group.app.id]</li><li>Pick one element with [0] or one(), or convert with tolist(), toset() or tomap()</li></ol>
+      <h3>Prevent it</h3>
+      <ul><li>Declare a type on every variable and output you share between modules</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/unsupported">Unsupported argument</a>, then take <a href="./#path">Level 01 · Speaking HCL</a>. <a href="./#fix/incorrect-type">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="invalid-index">
+      <h2>Invalid index</h2>
+      <pre class="err"><code>Error: Invalid index
+
+The given key does not identify an element in this collection value: the given index is greater
+than or equal to the length of the collection.</code></pre>
+      <h3>Why it happens</h3>
+      <p>The code asks for an element that is not there: an index past the end of a list, or a map key that does not exist.</p>
+      <h3>Likely causes</h3>
+      <ul><li>A fixed index such as [2] on a list that has fewer elements in this environment</li><li>A map key that differs in case or spelling</li><li>count or for_each produced fewer instances than the code assumes</li></ul>
+      <h3>Confirm</h3>
+      <pre><code>terraform console   # length(aws_subnet.private), keys(var.amis)</code></pre>
+      <h3>Fix</h3>
+      <ol><li>Use element(list, index) to wrap around, or try(list[2], null) where it may be missing</li><li>Use lookup(map, key, default) for maps</li><li>Loop over the collection instead of indexing a fixed position</li></ol>
+      <h3>Prevent it</h3>
+      <ul><li>Do not hard-code positions; key resources with for_each and refer to them by key</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/instancekey">Missing resource instance key</a>, then take <a href="./#path">Level 07 · Many of a kind</a>. <a href="./#fix/invalid-index">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="undeclared-var-value">
+      <h2>Value for undeclared variable</h2>
+      <pre class="err"><code>Warning: Value for undeclared variable
+
+The root module does not declare a variable named &quot;regoin&quot; but a value was found in file
+&quot;terraform.tfvars&quot;.</code></pre>
+      <h3>Why it happens</h3>
+      <p>A value was given for a variable that no variable block declares. From a .tfvars file it is a warning and the value is ignored; from -var on the command line it is an error.</p>
+      <h3>Likely causes</h3>
+      <ul><li>A typo in the variable name in terraform.tfvars or -var</li><li>The variable was renamed or removed but the tfvars were not updated</li><li>Values meant for a module given to the root module</li></ul>
+      <h3>Confirm</h3>
+      <pre><code>grep -rn 'variable &quot;' *.tf
+cat terraform.tfvars</code></pre>
+      <h3>Fix</h3>
+      <ol><li>Correct the name in the tfvars file or -var flag, or add the missing variable block</li></ol>
+      <h3>Prevent it</h3>
+      <ul><li>Treat this warning as an error in review: the value you set is being ignored</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/tfvarsprec">tfvars precedence</a>, then take <a href="./#path">Level 02 · Inputs and outputs</a>. <a href="./#fix/undeclared-var-value">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="state-digest">
+      <h2>State data in S3 does not have the expected content</h2>
+      <pre class="err"><code>Error: Error refreshing state: state data in S3 does not have the expected content.
+
+This may be caused by unusually long delays in S3 processing a previous state update.</code></pre>
+      <h3>Why it happens</h3>
+      <p>The S3 backend keeps an MD5 digest of the state in the DynamoDB lock table. The state object in S3 no longer matches it, usually because the state was changed or restored outside Terraform.</p>
+      <h3>Likely causes</h3>
+      <ul><li>The state file was edited, uploaded or restored by hand in S3</li><li>A crashed or interrupted write</li><li>Two configurations share the same key</li></ul>
+      <h3>Confirm</h3>
+      <pre><code>aws s3api head-object --bucket &lt;bucket&gt; --key &lt;key&gt;
+aws dynamodb get-item --table-name &lt;table&gt; --key '{&quot;LockID&quot;:{&quot;S&quot;:&quot;&lt;bucket&gt;/&lt;key&gt;-md5&quot;}}'</code></pre>
+      <h3>Fix</h3>
+      <ol><li>Wait a minute and retry once</li><li>If the state in S3 is the right one, update the Digest item in DynamoDB to the value the error prints (or delete that -md5 item)</li><li>If not, restore the right object version first (S3 versioning), then fix the digest</li></ol>
+      <h3>Prevent it</h3>
+      <ul><li>Change state only with terraform state commands</li><li>Keep S3 versioning on for the state bucket</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/staterecover">Restore an overwritten state</a>, <a href="./#play/lockstuck">State lock stuck after a crashed CI job</a>, then take <a href="./#path">Level 13 · Shared state</a>. <a href="./#fix/state-digest">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="inconsistent-result">
+      <h2>Provider produced inconsistent result</h2>
+      <pre class="err"><code>Error: Provider produced inconsistent final plan
+
+When expanding the plan for aws_lb_listener.https to include new values learned so far during apply,
+provider &quot;registry.terraform.io/hashicorp/aws&quot; produced an invalid new value for .certificate_arn</code></pre>
+      <h3>Why it happens</h3>
+      <p>Terraform checks that the provider does what it planned. Here the provider returned something different, which Terraform reports as a provider bug.</p>
+      <h3>Likely causes</h3>
+      <ul><li>A provider bug, often fixed in a later release</li><li>An attribute changed by something else while the apply ran</li><li>A value known only after apply feeding an argument the provider normalises</li></ul>
+      <h3>Confirm</h3>
+      <pre><code>terraform version   # provider versions
+terraform plan   # often clean on the second run</code></pre>
+      <h3>Fix</h3>
+      <ol><li>Run terraform plan and apply again: a second run often settles it, but read that plan first</li><li>Upgrade the provider (terraform init -upgrade within your constraint) and check its changelog for the resource</li><li>If it repeats, search or report it in the provider's issue tracker with the debug log (TF_LOG=DEBUG)</li></ol>
+      <h3>Prevent it</h3>
+      <ul><li>Keep providers reasonably current and pinned through the lock file</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/awsv5upgrade">AWS provider major upgrade</a>, then take <a href="./#path">Level 10 · Providers and versions</a>. <a href="./#fix/inconsistent-result">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="ami-not-found">
+      <h2>InvalidAMIID.NotFound</h2>
+      <pre class="err"><code>Error: creating EC2 Instance: operation error EC2: RunInstances, api error InvalidAMIID.NotFound:
+The image id '[ami-0123456789abcdef0]' does not exist</code></pre>
+      <h3>Why it happens</h3>
+      <p>AMI IDs are per region. The ID does not exist in the region the provider uses, was deregistered, or is not shared with this account.</p>
+      <h3>Likely causes</h3>
+      <ul><li>A hard-coded AMI ID copied from another region</li><li>The image was deregistered</li><li>A private AMI not shared with this account</li></ul>
+      <h3>Confirm</h3>
+      <pre><code>aws ec2 describe-images --image-ids ami-0123456789abcdef0 --region eu-west-1
+grep -rn 'ami *=' *.tf</code></pre>
+      <h3>Fix</h3>
+      <ol><li>Look the image up with a data &quot;aws_ami&quot; block (owners and filters) or an SSM parameter instead of a fixed ID</li><li>Use the ID of the same image in this region, or share the AMI with this account</li></ol>
+      <h3>Prevent it</h3>
+      <ul><li>Never hard-code AMI IDs; resolve them per region</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/datanotfound">Data source not found</a>, then take <a href="./#path">Level 08 · Reading what exists</a>. <a href="./#fix/ami-not-found">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="vcpu-limit">
+      <h2>VcpuLimitExceeded</h2>
+      <pre class="err"><code>Error: creating EC2 Instance: operation error EC2: RunInstances, api error VcpuLimitExceeded: You have
+requested more vCPU capacity than your current vCPU limit of 32 allows</code></pre>
+      <h3>Why it happens</h3>
+      <p>The account's EC2 quota for this instance family and region is used up. Nothing is wrong with the configuration.</p>
+      <h3>Likely causes</h3>
+      <ul><li>A new account with low default quotas</li><li>Too many instances already running in the region</li><li>A larger instance type or count than before</li></ul>
+      <h3>Confirm</h3>
+      <pre><code>aws service-quotas get-service-quota --service-code ec2 --quota-code L-1216C47A
+aws ec2 describe-instances --filters Name=instance-state-name,Values=running --query 'length(Reservations[].Instances[])'</code></pre>
+      <h3>Fix</h3>
+      <ol><li>Request a quota increase in Service Quotas</li><li>Stop unused instances, or use a smaller type or count</li></ol>
+      <h3>Prevent it</h3>
+      <ul><li>Check quotas before scaling, and alarm on quota usage</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/throttling">API rate limit during apply</a>, then take <a href="./#path">Level 05 · Reading a plan</a>. <a href="./#fix/vcpu-limit">Open interactive</a></p>
     </section>
   </main>
   <footer class="foot">

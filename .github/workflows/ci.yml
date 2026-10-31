@@ -32,3 +32,6 @@ jobs:
 
       - name: problems.html matches the reference
         run: node tests/check_problems.js
+
+      - name: Error search answers right or says it has none
+        run: node tests/check_fix_search.js

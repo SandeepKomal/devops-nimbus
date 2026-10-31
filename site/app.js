@@ -40,8 +40,9 @@
     location.reload();
   }
 
-  // The first screen needs only data.js, scenarios.js (a small index of the
-  // playground's incidents), this file and engage.js. The rest loads in the
+  // The first screen needs only data.js, fixsearch.js (the error search),
+  // scenarios.js (a small index of the playground's incidents), this file and
+  // engage.js. The rest loads in the
   // background after the first paint, or at once when something needs it.
   const LAZY = { quiz: ["quiz-bank.js"], xray: ["hcl.js", "xray.js"], play: ["hcl.js", "playground.js"], arch: ["architecture.js"] };
   const loading = {};
@@ -406,24 +407,6 @@
 
   // --- troubleshooting reference ---------------------------------------------
 
-  const STOP = new Set(["error", "the", "and", "for", "this", "that", "with", "was", "are", "not", "has", "have", "from", "you", "your", "can", "will", "run", "terraform", "into", "been", "which", "when", "there", "here", "any"]);
-  const words = (text) => String(text).toLowerCase().split(/[^a-z0-9_.-]+/).filter((x) => x.length > 2 && !STOP.has(x));
-  const haystack = (d) => [d.title, d.error, d.meaning, ...d.causes, ...d.confirm, ...d.fix].join(" ").toLowerCase();
-
-  // Rank entries for pasted error text or a few search words.
-  function searchProblems(text) {
-    const q = String(text).trim();
-    if (!q) return [];
-    const first = q.split("\n").map((l) => l.replace(/^[│╷╵\s]+/, "").replace(/^Error:\s*/, "").trim()).find(Boolean) || "";
-    const ws = [...new Set(words(q))];
-    return Q.problems.map((d, i) => {
-      const hay = haystack(d);
-      let score = ws.filter((w) => hay.includes(w)).length / Math.max(1, ws.length);
-      if (first.length > 6 && (d.error.toLowerCase().includes(first.toLowerCase().slice(0, 60)) || d.title.toLowerCase().includes(first.toLowerCase()))) score += 2;
-      return { i, score };
-    }).filter((x) => x.score >= (ws.length > 3 ? 0.5 : 0.99)).sort((a, b) => b.score - a.score).slice(0, 6);
-  }
-
   function buildDoctorList() {
     const index = new Map(Q.problems.map((d, i) => [d.id, i]));
     $("#doctor-list").replaceChildren(...Q.problemGroups.map(([name, ids]) => h("div.doctor-group", null,
@@ -432,14 +415,33 @@
         type: "button", "data-index": index.get(id), "aria-pressed": "false", onclick: () => { location.hash = "fix/" + id; }
       }, Q.problems[index.get(id)].title))))));
   }
+  // The search only opens an answer it can stand behind (see fixsearch.js);
+  // otherwise it says so and offers related entries as "may not apply".
   function renderDoctorSearch() {
-    const hits = searchProblems($("#doctor-q").value);
+    const q = $("#doctor-q").value;
     const box = $("#doctor-hits");
-    if (!$("#doctor-q").value.trim()) { box.replaceChildren(); return; }
-    box.replaceChildren(hits.length
-      ? h("div.doctor-practise", null, h("span.muted.small", null, "Best matches:"), hits.map(({ i }) => h("button.chip", { type: "button", onclick: () => { location.hash = "fix/" + Q.problems[i].id; } }, Q.problems[i].title)))
-      : h("p.muted", null, "No match. Paste the first line of the error (Error: ...), or try a word such as lock, replacement or credentials."));
-    if (hits.length && hits[0].score >= 2) renderProblem(hits[0].i, true);
+    if (!q.trim()) { box.replaceChildren(); return; }
+    const res = window.TQFix.search(q, Q.problems);
+    const chips = (label, hits) => h("div.doctor-practise", null, h("span.muted.small", null, label),
+      hits.map(({ i }) => h("button.chip", { type: "button", onclick: () => { location.hash = "fix/" + Q.problems[i].id; } }, Q.problems[i].title)));
+    if (res.strong.length) {
+      box.replaceChildren(chips(res.strong.length > 1 ? "Best match, then others in the text:" : "Best match:", res.strong));
+      renderProblem(res.strong[0].i, true);
+      return;
+    }
+    // Nothing strong: never leave an earlier answer on screen as if it fitted.
+    $("#doctor-out").replaceChildren();
+    document.querySelectorAll("#doctor-list button").forEach((b) => b.setAttribute("aria-pressed", "false"));
+    if (res.mode === "words") {
+      box.replaceChildren(res.related.length
+        ? chips("Entries with these words:", res.related)
+        : h("p.muted", null, "No entry has these words. Paste the key line of the error, or browse the list below."));
+      return;
+    }
+    box.replaceChildren(h("div.doctor-none", null,
+      h("p.doctor-none-head", null, "No exact answer for this error yet"),
+      h("p.muted", null, "Search with the key line of the error, usually the one that starts with Error:, or browse the list below."),
+      res.related.length ? chips("Related, may not apply:", res.related) : null));
   }
 
   function renderProblem(index, quiet) {
@@ -648,7 +650,21 @@
   buildDoctorList();
   $("#doctor-q").addEventListener("input", renderDoctorSearch);
   // The home page's "Something broken?" box hands the pasted error to Troubleshoot.
-  const doorGo = () => { $("#doctor-q").value = $("#door-q").value; goTab("doctor", () => { renderDoctorSearch(); $("#doctor-q").focus(); }); };
+  // It is a one-line box, which drops line breaks; keep the pasted text whole.
+  let doorPasted = null;
+  const flat = (t) => t.replace(/\s*[\r\n]+\s*/g, " ").trim();
+  $("#door-q").addEventListener("paste", (e) => {
+    const text = e.clipboardData && e.clipboardData.getData("text");
+    if (!text || !/\n/.test(text.trim())) return;
+    e.preventDefault();
+    doorPasted = text;
+    $("#door-q").value = flat(text);
+  });
+  const doorGo = () => {
+    const v = $("#door-q").value;
+    $("#doctor-q").value = doorPasted && flat(doorPasted) === v.trim() ? doorPasted : v;
+    goTab("doctor", () => { renderDoctorSearch(); $("#doctor-q").focus(); });
+  };
   $("#door-go").addEventListener("click", doorGo);
   $("#door-q").addEventListener("keydown", (e) => { if (e.key === "Enter") doorGo(); });
   $("#forget").addEventListener("click", forgetEverything);

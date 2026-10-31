@@ -144,7 +144,7 @@ terraform -chdir=tf-vpc init -backend=false && terraform -chdir=tf-vpc validate 
 trivy config --severity HIGH,CRITICAL --ignorefile .trivyignore.yaml .
 for f in site/*.js tools/*.js tests/*.js; do node --check "$f"; done
 node tests/check_site_data.js && node tests/check_playground.js && node tests/fuzz_playground.js
-node tests/check_xray.js && node tests/check_problems.js
+node tests/check_xray.js && node tests/check_problems.js && node tests/check_fix_search.js
 ```
 
 ## Security
