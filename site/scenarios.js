@@ -234,10 +234,10 @@ window.TRACK_SCENARIOS = [
  },
  {
   "id": "newerstate",
-  "title": "State written by a newer Terraform",
+  "title": "State written by a newer provider",
   "group": "Providers and versions",
   "level": "10",
-  "story": "CI moved to Terraform 1.10.5 last week and applied. Your laptop still has 1.9.8, and now nothing reads the shared state."
+  "story": "CI upgraded the AWS provider to 5.80.0 last week and applied; the new version stores the bucket in a newer schema. Your checkout's lock file still selects 5.31.0, and now plan refuses the shared state."
  },
  {
   "id": "platformlock",

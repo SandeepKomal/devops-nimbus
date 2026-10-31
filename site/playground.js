@@ -1808,9 +1808,13 @@
     if (reqs.some((r) => r.name === "aws") && !w.env.AWS_PROFILE && !w.env.AWS_ACCESS_KEY_ID && !(prov && prov.block.attrs.access_key)) {
       return { diags: [diag("No valid credential sources found", "Please see https://registry.terraform.io/providers/hashicorp/aws\nfor more information about providing credentials.\n\nError: failed to refresh cached credentials, no EC2 IMDS role found, operation error ec2imds: GetMetadata, request canceled, context deadline exceeded", prov ? { file: prov.file, line: prov.block.line, ctx: 'provider "aws"', with: `provider["${REG("aws")}"]` } : null)] };
     }
+    // Terraform 1.x CLIs read each other's state (format 4). What an older
+    // checkout cannot read is a resource stored in a newer provider's schema:
+    // `by` records the provider version that wrote it, where a scenario sets it.
     const st = w.states()[w.ws];
-    if (st && vcmp(st.tfv, w.cli) > 0) {
-      return { diags: [diag(`Error loading state: state snapshot was created by Terraform v${st.tfv}, which is newer than current v${w.cli}; upgrade to Terraform v${st.tfv} or greater to work with this state`, null)] };
+    const newer = st && Object.values(st.resources).find((r) => r.by && w.dot && w.dot.providers[providerOf(r.type)] && vcmp(r.by, w.dot.providers[providerOf(r.type)]) > 0);
+    if (newer) {
+      return { diags: [diag("Resource instance managed by newer provider version", `The current state of ${newer.addr} was created by a newer provider version than is currently selected. Upgrade the ${providerOf(newer.type)} provider to work with this state.`, null)] };
     }
     return { cfg, graph: sc.graph, diags: sc.diags };
   }
@@ -1819,7 +1823,9 @@
   function lockError(w) {
     const l = w.locks[w.storeKey()];
     if (!l) return null;
-    return diag("Error acquiring the state lock", `Error message: ConditionalCheckFailedException: The conditional request failed\nLock Info:\n  ID:        ${l.id}\n  Path:      ${l.path}\n  Operation: ${l.op}\n  Who:       ${l.who}\n  Version:   ${l.version}\n  Created:   ${l.created}\n  Info:      \n\n\nTerraform acquires a state lock to protect the state from being written by multiple users at the same time. Please resolve the issue above and try again. For most commands, you can disable locking with the "-lock=false" flag, but this is not recommended.`);
+    const be = w.dot && w.dot.backend;
+    const s3only = be && be.cfg && be.cfg.use_lockfile && !be.cfg.dynamodb_table;
+    return diag("Error acquiring the state lock", `Error message: ${s3only ? "operation error S3: PutObject, https response error StatusCode: 412, api error PreconditionFailed: At least one of the pre-conditions you specified did not hold" : "ConditionalCheckFailedException: The conditional request failed"}\nLock Info:\n  ID:        ${l.id}\n  Path:      ${l.path}\n  Operation: ${l.op}\n  Who:       ${l.who}\n  Version:   ${l.version}\n  Created:   ${l.created}\n  Info:      \n\n\nTerraform acquires a state lock to protect the state from being written by multiple users at the same time. Please resolve the issue above and try again. For most commands, you can disable locking with the "-lock=false" flag, but this is not recommended.`);
   }
   function holdsLock(w) { return locking(w.dot && w.dot.backend); }
 
@@ -2153,7 +2159,7 @@
     for (const r of Object.values(st.resources)) {
       const k = `${r.mode}.${r.addr.replace(/\[[^\]]*\]$/, "")}`;
       (groups[k] = groups[k] || { ...(r.mp ? { module: r.mp } : {}), mode: r.mode, type: r.type, name: r.name, provider: `provider["${REG(providerOf(r.type))}"]`, instances: [] })
-        .instances.push({ ...(r.key !== undefined ? { index_key: r.key } : {}), ...(r.tainted ? { status: "tainted" } : {}), schema_version: 0, attributes: r.attrs, sensitive_attributes: [] });
+        .instances.push({ ...(r.key !== undefined ? { index_key: r.key } : {}), ...(r.tainted ? { status: "tainted" } : {}), schema_version: r.by ? 1 : 0, attributes: r.attrs, sensitive_attributes: [] });
     }
     return JSON.stringify({ version: 4, terraform_version: st.tfv, serial: st.serial, lineage: st.lineage,
       outputs: Object.fromEntries(Object.entries(st.outputs).map(([k, o]) => [k, { value: o.value, type: typeof o.value === "number" ? "number" : "string", ...(o.sensitive ? { sensitive: true } : {}) }])),
@@ -3981,7 +3987,7 @@ ${steps.map((x) => `          - run: ${x}`).join("\n")}
       won: (w) => Boolean(w.lastPlan && w.lastPlan.changes.some((c) => c.addr === "aws_s3_bucket.logs")) && /\["dev", "staging", "prod"\]/.test(w.fs["variables.tf"] || "") && w.lastPlan.vars.environment === "prod",
       check: (w) => { const v = w.lastPlan && w.lastPlan.vars.environment; return { label: "environment", ok: v === "prod", text: v || "no successful plan" }; },
       hints: [
-        "terraform plan, then env | grep TF_VAR. Where does the value come from?",
+        "terraform plan, then env | grep -o '^TF_VAR_[A-Za-z0-9_]*' (names only). Where does the value come from?",
         "The rule is there to stop typos like production becoming a fourth environment. Widening the rule only hides the problem.",
         "export TF_VAR_environment=prod (or terraform plan -var environment=prod), then terraform plan."
       ],
@@ -4090,9 +4096,9 @@ ${steps.map((x) => `          - run: ${x}`).join("\n")}
     },
     {
       id: "newerstate",
-      title: "State written by a newer Terraform",
+      title: "State written by a newer provider",
       level: "10",
-      story: "CI moved to Terraform 1.10.5 last week and applied. Your laptop still has 1.9.8, and now nothing reads the shared state.",
+      story: "CI upgraded the AWS provider to 5.80.0 last week and applied; the new version stores the bucket in a newer schema. Your checkout's lock file still selects 5.31.0, and now plan refuses the shared state.",
       goal: "Run a plan against the shared state.",
       done: "Planned against the shared state.",
       files: {
@@ -4101,17 +4107,25 @@ ${steps.map((x) => `          - run: ${x}`).join("\n")}
         ".gitignore": GITIGNORE
       },
       cloud: STATE_BUCKET,
-      cli: "1.9.8",
-      setup: (w) => { w.cli = "1.10.5"; quietly(w, "terraform init", "terraform apply -auto-approve"); w.cli = "1.9.8"; w.installed = new Set(["1.9.8"]); },
-      won: (w) => Boolean(w.lastPlan) && vcmp(w.cli, "1.10.5") >= 0,
-      check: (w) => ({ label: "Your Terraform", ok: vcmp(w.cli, "1.10.5") >= 0, text: `v${w.cli} (state: v1.10.5)` }),
+      setup: (w) => {
+        const want = w.fs["versions.tf"];
+        w.fs["versions.tf"] = want.replace("~> 5.0", "5.80.0");
+        quietly(w, "terraform init", "terraform apply -auto-approve");
+        for (const r of Object.values(w.states()[w.ws].resources)) r.by = "5.80.0";
+        w.fs["versions.tf"] = want.replace("~> 5.0", "5.31.0");
+        quietly(w, "terraform init -upgrade");
+        w.fs["versions.tf"] = want;
+        w.lastPlan = null;
+      },
+      won: (w) => Boolean(w.lastPlan) && Boolean(w.dot && w.dot.providers.aws) && vcmp(w.dot.providers.aws, "5.80.0") >= 0,
+      check: (w) => { const v = w.dot && w.dot.providers.aws; return { label: "Your aws provider", ok: Boolean(v) && vcmp(v, "5.80.0") >= 0, text: `${v || "none"} (state: 5.80.0)` }; },
       hints: [
-        "terraform plan. The error names both versions.",
-        "State written by a newer CLI may use features an older one cannot read, so Terraform refuses rather than risk damage. Provider upgrades do not help; this is the CLI itself.",
-        "tfenv install 1.10.5, tfenv use 1.10.5, then terraform plan."
+        "terraform plan, then terraform version. Which provider version does this checkout use?",
+        "The CLI is not the problem: Terraform 1.x versions read each other's state. The provider that wrote the bucket is newer than the one your lock file selects, and an older provider cannot read a newer schema.",
+        "terraform init -upgrade (5.80.0 is allowed by ~> 5.0), review the .terraform.lock.hcl change, then terraform plan."
       ],
-      lesson: "Keep one Terraform version per repository for people and CI (a .terraform-version file for tfenv, terraform_version in setup-terraform), and upgrade both together.",
-      tries: ["terraform plan", "tfenv list"]
+      lesson: "Upgrade providers in one reviewed pull request that commits .terraform.lock.hcl, and have everyone init after pulling it. Going back to an older provider means restoring the state written before the upgrade.",
+      tries: ["terraform plan", "terraform version", "cat .terraform.lock.hcl"]
     },
     {
       id: "platformlock",
@@ -4560,7 +4574,7 @@ ${steps.map((x) => `          - run: ${x}`).join("\n")}
       won: (w) => Boolean(w.lastPlan) && Boolean(w.env.AWS_PROFILE) && !/access_key|secret_key/.test(filesText(w)),
       check: (w) => ({ label: "Credentials", ok: Boolean(w.env.AWS_PROFILE), text: w.env.AWS_PROFILE ? `profile ${w.env.AWS_PROFILE}` : /access_key/.test(filesText(w)) ? "keys in code" : "none" }),
       hints: [
-        "terraform plan, then env | grep AWS. Where does the provider look for credentials?",
+        "terraform plan, then env | grep -o '^AWS_[A-Z_]*' (names only, never values). Where does the provider look for credentials?",
         "The provider reads the same chain as the AWS CLI: environment variables, AWS_PROFILE, SSO, instance roles. Keys in a provider block end up in Git.",
         "export AWS_PROFILE=nimbus (check with aws sts get-caller-identity), then terraform plan."
       ],

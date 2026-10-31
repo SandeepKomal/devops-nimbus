@@ -444,6 +444,13 @@
       res.related.length ? chips("Related, may not apply:", res.related) : null));
   }
 
+  // A cause's check: the commands with their "# what you will see" notes, and a
+  // Copy button that copies only the commands.
+  function causeCheck(lines) {
+    const cmds = lines.filter((l) => !l.startsWith("#")).map((l) => l.replace(/\s+#\s.*$/, "")).join("\n");
+    return h("div.cause-check", null, h("pre", null, h("code", null, lines.join("\n"))), cmds ? copyButton(cmds) : null);
+  }
+
   function renderProblem(index, quiet) {
     const d = Q.problems[index];
     document.querySelectorAll("#doctor-list button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.index) === index)));
@@ -455,10 +462,14 @@
     $("#doctor-out").replaceChildren(h("article.card.problem", { id: "problem-" + d.id },
       h("div.problem-head", null, h("h3", null, d.title), copy),
       h("pre.err", null, h("code", null, d.error)),
-      h("h4", null, "Why it happens"), h("p", null, ...rich(d.meaning)),
-      h("h4", null, "Likely causes"), list("ul", d.causes),
-      h("h4", null, "Confirm"), h("pre", null, h("code", null, d.confirm.join("\n"))),
-      h("h4", null, "Fix"), list("ol", d.fix),
+      h("h4", null, "What it means"), h("p", null, ...rich(d.meaning)),
+      h("h4", null, "Causes, most likely first"),
+      h("ol.causes", null, d.causes.map((c) => h("li.cause", null,
+        h("p.cause-why", null, ...rich(c.why)),
+        h("p.cause-label", null, "Check"),
+        causeCheck(c.check),
+        h("p.cause-label", null, "Fix"),
+        h("p.cause-fix", null, ...rich(c.fix))))),
       h("h4", null, "Prevent it"), list("ul", d.prevent),
       // Fixing is the way in; the point is to learn it, so every answer ends in practice.
       h("div.learn-it", null,

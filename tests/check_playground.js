@@ -212,8 +212,8 @@ w = fresh("lockedversion"); quiet(last(run(w,"terraform plan"),10)); quiet(last(
 run(w,"terraform init -upgrade"); run(w,"terraform plan"); assert(won(w),"lockedversion");
 w = fresh("requiredversion"); quiet(last(run(w,"terraform plan"),12)); run(w,"tfenv use 1.5.7"); run(w,"terraform plan"); assert(!won(w));
 w = fresh("requiredversion"); sub(w,"versions.tf",'"~> 1.5.0"','"~> 1.10"'); run(w,"terraform plan"); assert(won(w),"reqver");
-w = fresh("newerstate"); quiet(last(run(w,"terraform plan"),4)); run(w,"terraform init -upgrade"); run(w,"terraform plan"); assert(!won(w));
-quiet(run(w,"tfenv install 1.10.5")); run(w,"tfenv use 1.10.5"); run(w,"terraform plan"); assert(won(w),"newer");
+w = fresh("newerstate"); assert(/managed by newer provider version/.test(run(w,"terraform plan")), "newer provider message"); quiet(run(w,"tfenv install 1.10.5")); run(w,"tfenv use 1.10.5"); run(w,"terraform plan"); assert(!won(w), "a newer CLI does not help");
+run(w,"terraform init -upgrade"); run(w,"terraform plan"); assert(won(w),"newer");
 w = fresh("platformlock"); quiet(last(run(w,"ci run"),14)); run(w,"terraform init -upgrade"); run(w,"ci run"); assert(!won(w));
 run(w,"rm .terraform.lock.hcl"); quiet(last(run(w,"ci run"),2)); assert(!won(w));
 w = fresh("platformlock"); quiet(run(w,"terraform providers lock -platform=darwin_arm64 -platform=linux_amd64")); quiet(last(run(w,"ci run"),2)); assert(won(w),"platformlock");

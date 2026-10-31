@@ -24,7 +24,7 @@ function render() {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="Every common Terraform error with its exact message, what it means, the likely causes, how to confirm, the fix and how to prevent it: ${Q.problems.length} entries.">
+  <meta name="description" content="Every common Terraform error with its exact message, what it means, each likely cause with a check that proves it and its fix, and how to prevent it: ${Q.problems.length} entries.">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Terraform errors and fixes · DevOps Nimbus">
   <meta property="og:description" content="Exact Terraform error messages with causes, fixes and prevention.">
@@ -37,7 +37,7 @@ function render() {
   <main class="wrap problems-page">
     <p class="eyebrow"><code class="eyebrow-cmd" aria-hidden="true"><span>$</span> terraform plan</code><a href="./">DevOps Nimbus · Terraform</a></p>
     <h1>Terraform errors and fixes</h1>
-    <p class="lede">${Q.problems.length} errors and surprises, each with the exact message, why it happens, how to confirm the cause, the fix and how to prevent it. Then learn it for good: break and fix each one yourself in the <a href="./#play/noinit">browser playground</a>. The <a href="./#doctor">interactive version</a> also searches pasted error text and opens each fix in a practice scenario.</p>
+    <p class="lede">${Q.problems.length} errors and surprises, each with the exact message, what it means, each likely cause with a check that proves it and its fix, and how to prevent it. Then learn it for good: break and fix each one yourself in the <a href="./#play/noinit">browser playground</a>. The <a href="./#doctor">interactive version</a> also searches pasted error text and opens each fix in a practice scenario.</p>
     <nav aria-label="Problems">`);
   for (const [group, ids] of Q.problemGroups) {
     out.push(`      <h2>${esc(group)}</h2>\n      <ul>`);
@@ -50,14 +50,18 @@ function render() {
     out.push(`    <section class="card problem" id="${d.id}">
       <h2>${esc(d.title)}</h2>
       <pre class="err"><code>${esc(d.error)}</code></pre>
-      <h3>Why it happens</h3>
+      <h3>What it means</h3>
       <p>${code(d.meaning)}</p>
-      <h3>Likely causes</h3>
-      <ul>${d.causes.map((c) => `<li>${code(c)}</li>`).join("")}</ul>
-      <h3>Confirm</h3>
-      <pre><code>${esc(d.confirm.join("\n"))}</code></pre>
-      <h3>Fix</h3>
-      <ol>${d.fix.map((c) => `<li>${code(c)}</li>`).join("")}</ol>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">${d.causes.map((c) => `
+        <li class="cause">
+          <p class="cause-why">${code(c.why)}</p>
+          <p class="cause-label">Check</p>
+          <pre><code>${esc(c.check.join("\n"))}</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">${code(c.fix)}</p>
+        </li>`).join("")}
+      </ol>
       <h3>Prevent it</h3>
       <ul>${d.prevent.map((c) => `<li>${code(c)}</li>`).join("")}</ul>
       <p><strong>Now learn it:</strong> break and fix it yourself in ${d.practise.map((id) => `<a href="./#play/${id}">${esc(titles[id])}</a>`).join(", ")}, then take <a href="./#path">Level ${lv.id} · ${esc(lv.title)}</a>. <a href="./#fix/${d.id}">Open interactive</a></p>

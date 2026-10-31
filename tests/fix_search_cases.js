@@ -55,7 +55,12 @@ const onTopic = [
 │
 │ This configuration does not support Terraform version 1.9.8. To proceed, either choose another supported Terraform version or update this version constraint.
 ╵` },
-  { expect: "newer-state", text: `Error: Error loading state: state snapshot was created by Terraform v1.9.5, which is newer than current v1.6.6; upgrade to Terraform v1.9.5 or greater to work with this state` },
+  { expect: "newer-state", text: `Error: Error loading state: state snapshot was created by Terraform v0.13.5, which is newer than current v0.12.31; upgrade to Terraform v0.13.5 or greater to work with this state` },
+  { expect: "newer-state", text: `╷
+│ Error: Resource instance managed by newer provider version
+│
+│ The current state of aws_s3_bucket.assets was created by a newer provider version than is currently selected. Upgrade the aws provider to work with this state.
+╵` },
   { expect: "module-not-installed", text: `╷
 │ Error: Module not installed
 │

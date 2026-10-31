@@ -70,7 +70,7 @@
     if (index && index.problems === problems) return index;
     const entries = problems.map((d) => {
       const hay = new Set(words([d.title, d.error, ...(d.match || [])].join(" ")));
-      const full = new Set([...hay, ...words([d.meaning, ...d.causes, ...d.fix].join(" "))]);
+      const full = new Set([...hay, ...words([d.meaning, ...d.causes.flatMap((c) => [c.why, c.fix])].join(" "))]);
       return { d, hay, full };
     });
     const df = new Map();

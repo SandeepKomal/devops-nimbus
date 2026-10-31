@@ -43,7 +43,14 @@ for (const d of Q.problems) {
   assert.ok(/^[a-z0-9-]+$/.test(d.id) && !pids.has(d.id), `problem id ${d.id}`);
   pids.add(d.id);
   for (const k of ["title", "error", "meaning"]) assert.ok(d[k], `${d.id}: ${k}`);
-  for (const k of ["causes", "confirm", "fix", "prevent", "practise"]) assert.ok(Array.isArray(d[k]) && d[k].length, `${d.id}: ${k}`);
+  for (const k of ["causes", "prevent", "practise"]) assert.ok(Array.isArray(d[k]) && d[k].length, `${d.id}: ${k}`);
+  for (const k of ["confirm", "fix"]) assert.ok(!(k in d), `${d.id}: ${k} is replaced by causes[].check and causes[].fix`);
+  for (const c of d.causes) {
+    assert.ok(c && typeof c.why === "string" && c.why.trim(), `${d.id}: every cause has a why`);
+    assert.ok(Array.isArray(c.check) && c.check.length && c.check.every((x) => typeof x === "string" && x.trim()), `${d.id}: every cause has a check`);
+    assert.ok(c.check.every((x) => x.includes("#")), `${d.id}: every check says what to look for`);
+    assert.ok(typeof c.fix === "string" && c.fix.trim(), `${d.id}: every cause has a fix`);
+  }
   assert.ok(Q.levels.some((l) => l.id === d.level), `${d.id}: level`);
   // What the Fix search treats as a sure match: lowercase phrases and exact error codes.
   for (const m of d.match || []) assert.ok(typeof m === "string" && m === m.toLowerCase() && m.trim().length >= 8, `${d.id}: match phrase "${m}"`);
