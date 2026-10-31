@@ -1,5 +1,5 @@
 :root {
-  --bg: #fbfbfd; --surface: #fff; --alt: #f5f5f7; --text: #1d1d1f; --muted: #6e6e73;
+  --bg: #ffffff; --surface: #fff; --alt: #f5f5f7; --text: #1d1d1f; --muted: #6e6e73;
   --line: #d2d2d7; --btn: #1d1d1f; --btn-text: #fff; --stage: #0b0b0f;
   --linux: #8a5a00; --shell: #2f7d0f; --python: #4b47d6; --docker: #00708a; --kubernetes: #0066cc;
   --ansible: #c4263f; --terraform: #6c3fd8; --aws: #b35900; --actions: #b0287a; --devsecops: #007a55;
@@ -93,7 +93,7 @@ h2 { margin: 0; font-size: clamp(32px, 5vw, 48px); letter-spacing: -0.02em; line
 .how p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
 .note { margin: 40px 0 0; padding: 18px 22px; border-radius: 14px; border: 1px solid var(--line); color: var(--muted); font-size: 15px; }
 
-.foot { border-top: 1px solid var(--line); padding: 28px 0 44px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+.foot { background: var(--alt); border-top: 1px solid var(--line); padding: 28px 0 44px; font-size: 13px; line-height: 1.6; color: var(--muted); }
 .foot .wrap > p { margin: 0 0 12px; max-width: 880px; }
 .foot-top { display: flex; align-items: center; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
 .foot-brand { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 15px; font-weight: 600; color: var(--text); }
