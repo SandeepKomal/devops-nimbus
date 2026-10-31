@@ -36,7 +36,8 @@ for (const d of Q.doctor) {
 for (const must of ["ModuleNotFoundError", "ImportError", "IndentationError", "NoneType", "KeyError", "UnicodeDecodeError", "PermissionError", "ConnectionRefusedError",
   "CERTIFICATE_VERIFY_FAILED", "ReadTimeout", "JSONDecodeError", "RecursionError", "externally-managed-environment", "source: not found",
   "NoCredentialsError", "NoRegionError", "ExpiredToken", "InvalidClientTokenId", "SignatureDoesNotMatch", "AccessDenied", "UnauthorizedOperation", "Throttling",
-  "EndpointConnectionError", "ParamValidationError", "DryRunOperation", "Only the first page", "WaiterError", "Personal data in logs"]) {
+  "EndpointConnectionError", "ParamValidationError", "DryRunOperation", "Only the first page", "WaiterError", "Personal data in logs",
+  "1045", "2003", "1049", "1040", "password authentication failed", "Connection refused", "does not exist", "no pg_hba.conf entry", "database is locked", "QueuePool limit", "MySQLdb"]) {
   assert.ok(Q.doctor.some((d) => d.title.includes(must) || d.error.includes(must)), `troubleshoot covers ${must}`);
 }
 

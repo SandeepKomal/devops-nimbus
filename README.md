@@ -43,7 +43,7 @@
 ```bash
 python3 -m http.server 8000 --directory site    # then open http://localhost:8000
 node tools/build-problems.js                    # after changing the troubleshooting data, scenarios or quiz
-for t in check_site_data check_playground check_xray check_problems fuzz; do node site-tests/$t.js; done
+for t in check_site_data check_playground check_xray check_fix_search check_problems fuzz; do node site-tests/$t.js; done
 ```
 
 ## What's in this repository
@@ -150,7 +150,7 @@ The tests use botocore's Stubber, so they need no network and no AWS account.
 
 ## Troubleshooting
 
-The site's [Troubleshoot](https://sandeepkomal.github.io/python_scripts/#fix) tab gives the cause, the commands to confirm it, the fix and how to prevent it for common Python, boto3 and personal-data errors; [`problems.html`](https://sandeepkomal.github.io/python_scripts/problems.html) has every entry on one page.
+The site's [Troubleshoot](https://sandeepkomal.github.io/python_scripts/#fix) tab gives the cause, the commands to confirm it, the fix and how to prevent it for common Python, database (MySQL, PostgreSQL, SQLite, SQLAlchemy), boto3 and personal-data errors; [`problems.html`](https://sandeepkomal.github.io/python_scripts/problems.html) has every entry on one page. Paste a whole traceback: it opens an answer only when the error's own line, code or wording matches an entry, and otherwise says it has no exact answer yet rather than guessing. [`site-tests/fix_corpus.json`](site-tests/fix_corpus.json) holds the real errors it is tested against; add yours there with a new entry.
 
 ## Contributing
 

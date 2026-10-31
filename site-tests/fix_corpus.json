@@ -1,0 +1,577 @@
+{
+ "_about": "Errors as people paste them into Troubleshoot. on: the entry that must be the answer (null when none fits). off: errors from other tools that must not get an answer. Checked by site-tests/check_fix_search.js.",
+ "on": [
+  {
+   "expect": "modulenotfound",
+   "text": "2026-10-30 02:00:01 cron[4121]: (deploy) CMD (/usr/bin/python3 /opt/jobs/sync.py)\nTraceback (most recent call last):\n  File \"/opt/jobs/sync.py\", line 3, in <module>\n    import yaml\nModuleNotFoundError: No module named 'yaml'"
+  },
+  {
+   "expect": "modulenotfound",
+   "text": "$ sudo python3 report.py\nTraceback (most recent call last):\n  File \"/home/app/report.py\", line 1, in <module>\n    import boto3\nModuleNotFoundError: No module named 'boto3'"
+  },
+  {
+   "expect": "importerror",
+   "text": "Traceback (most recent call last):\n  File \"/srv/tools/client.py\", line 4, in <module>\n    from urllib3.contrib.pyopenssl import inject_into_urllib3\nImportError: cannot import name 'inject_into_urllib3' from 'urllib3.contrib.pyopenssl' (/srv/tools/.venv/lib/python3.12/site-packages/urllib3/contrib/pyopenssl.py)"
+  },
+  {
+   "expect": "pep668",
+   "text": "$ pip3 install --user requests\nerror: externally-managed-environment\n\n× This environment is externally managed\n╰─> To install Python packages system-wide, try apt install\n    python3-xyz, where xyz is the package you are trying to\n    install.\n\nnote: If you believe this is a mistake, please contact your Python installation or OS distribution provider. You can override this, at the risk of breaking your Python installation or OS, by passing --break-system-packages.\nhint: See PEP 668 for the detailed specification."
+  },
+  {
+   "expect": "nomatch",
+   "text": "Step 4/9 : RUN pip install -r requirements.txt\n ---> Running in 3f2a1b\nERROR: Could not find a version that satisfies the requirement cv2 (from versions: none)\nERROR: No matching distribution found for cv2\nThe command '/bin/sh -c pip install -r requirements.txt' returned a non-zero code: 1"
+  },
+  {
+   "expect": "venvactivate",
+   "text": "Oct 30 03:15:01 web-01 CRON[22817]: (app) CMD (cd /opt/app && source .venv/bin/activate && python run.py)\n/bin/sh: 1: source: not found"
+  },
+  {
+   "expect": "psscripts",
+   "text": "PS C:\\work\\infra> .\\.venv\\Scripts\\Activate.ps1\n.\\.venv\\Scripts\\Activate.ps1 : File C:\\work\\infra\\.venv\\Scripts\\Activate.ps1 cannot be loaded because running scripts is disabled on this system. For more information, see about_Execution_Policies at https:/go.microsoft.com/fwlink/?LinkID=135170.\n    + CategoryInfo          : SecurityError: (:) [], PSSecurityException\n    + FullyQualifiedErrorId : UnauthorizedAccess"
+  },
+  {
+   "expect": "commandnotfound",
+   "text": "ubuntu@ip-10-0-1-12:~$ python deploy.py --env staging\nCommand 'python' not found, did you mean:\n  command 'python3' from deb python3\n  command 'python' from deb python-is-python3"
+  },
+  {
+   "expect": "commandnotfound",
+   "text": "+ python manage.py migrate\n/home/runner/work/_temp/abc.sh: line 1: python: command not found\nError: Process completed with exit code 127."
+  },
+  {
+   "expect": "commandnotfound",
+   "text": "$ ./backup.py\n/usr/bin/env: 'python': No such file or directory"
+  },
+  {
+   "expect": "urllib3ssl",
+   "text": "Traceback (most recent call last):\n  File \"/opt/monitor/check.py\", line 12, in session\n    retry = Retry(total=3, backoff_factor=1, method_whitelist=['GET'])\nTypeError: Retry.__init__() got an unexpected keyword argument 'method_whitelist'"
+  },
+  {
+   "expect": "indentexpected",
+   "text": "  File \"/opt/jobs/rotate.py\", line 22\n    print(\"rotating\", path)\n    ^\nIndentationError: expected an indented block after 'for' statement on line 21"
+  },
+  {
+   "expect": "unexpectedindent",
+   "text": "  File \"/home/app/clean.py\", line 8\n    os.remove(p)\nIndentationError: unexpected indent"
+  },
+  {
+   "expect": "unexpectedindent",
+   "text": "  File \"deploy.py\", line 40\n    return result\n                 ^\nIndentationError: unindent does not match any outer indentation level"
+  },
+  {
+   "expect": "taberror",
+   "text": "  File \"/srv/scripts/backup.py\", line 15\n\tsubprocess.run(cmd, check=True)\nTabError: inconsistent use of tabs and spaces in indentation"
+  },
+  {
+   "expect": "neverclosed",
+   "text": "  File \"/opt/jobs/notify.py\", line 31\n    requests.post(url, json={\"text\": msg, timeout=10\n                 ^\nSyntaxError: '(' was never closed"
+  },
+  {
+   "expect": "neverclosed",
+   "text": "  File \"report.py\", line 9\n    print(\"Disk usage on\", host)\n                              ^\nSyntaxError: unterminated string literal (detected at line 9)"
+  },
+  {
+   "expect": "nonesub",
+   "text": "ERROR:inventory:failed host db-07\nTraceback (most recent call last):\n  File \"/opt/inventory/collect.py\", line 57, in collect\n    ip = record['addresses'][0]\nTypeError: 'NoneType' object is not subscriptable"
+  },
+  {
+   "expect": "noneattr",
+   "text": "Traceback (most recent call last):\n  File \"/srv/tools/parse.py\", line 18, in <module>\n    version = re.match(r'v(\\d+)', tag).group(1)\nAttributeError: 'NoneType' object has no attribute 'group'"
+  },
+  {
+   "expect": "keyerror",
+   "text": "[2026-10-30 04:00:02,113] ERROR in app: worker crashed\nTraceback (most recent call last):\n  File \"/opt/app/settings.py\", line 6, in <module>\n    TOKEN = os.environ['SLACK_TOKEN']\n  File \"<frozen os>\", line 714, in __getitem__\nKeyError: 'SLACK_TOKEN'"
+  },
+  {
+   "expect": "indexerror",
+   "text": "$ python3 tail_hosts.py\nTraceback (most recent call last):\n  File \"tail_hosts.py\", line 4, in <module>\n    target = sys.argv[1]\nIndexError: list index out of range"
+  },
+  {
+   "expect": "valueint",
+   "text": "Traceback (most recent call last):\n  File \"/opt/jobs/disk.py\", line 9, in <module>\n    limit = int(os.environ.get('LIMIT', '90%'))\nValueError: invalid literal for int() with base 10: '90%'"
+  },
+  {
+   "expect": "naiveaware",
+   "text": "Traceback (most recent call last):\n  File \"/opt/certs/expiry.py\", line 30, in days_left\n    return (not_after - datetime.utcnow()).days\nTypeError: can't subtract offset-naive and offset-aware datetimes"
+  },
+  {
+   "expect": "bytesstr",
+   "text": "Traceback (most recent call last):\n  File \"/opt/ops/health.py\", line 14, in <module>\n    if 'active' in out.stdout:\nTypeError: a bytes-like object is required, not 'str'"
+  },
+  {
+   "expect": "notserializable",
+   "text": "INFO:reporter:writing report.json\nTraceback (most recent call last):\n  File \"/srv/reporter/run.py\", line 88, in save\n    json.dump(report, f, indent=2)\nTypeError: Object of type set is not JSON serializable"
+  },
+  {
+   "expect": "recursion",
+   "text": "Traceback (most recent call last):\n  File \"/opt/tools/walk.py\", line 12, in walk\n    total += walk(child)\n  [Previous line repeated 996 more times]\nRecursionError: maximum recursion depth exceeded while calling a Python object"
+  },
+  {
+   "expect": "unicodedecode",
+   "text": "Traceback (most recent call last):\n  File \"/home/ops/import_users.py\", line 21, in <module>\n    for row in csv.reader(f):\n  File \"<frozen codecs>\", line 322, in decode\nUnicodeDecodeError: 'utf-8' codec can't decode byte 0x96 in position 4410: invalid start byte"
+  },
+  {
+   "expect": "filenotfound",
+   "text": "Oct 30 01:00:03 app-02 python3[9917]: Traceback (most recent call last):\n  File \"/opt/report/run.py\", line 5, in <module>\n    with open('settings.yaml') as f:\nFileNotFoundError: [Errno 2] No such file or directory: 'settings.yaml'"
+  },
+  {
+   "expect": "permission",
+   "text": "Traceback (most recent call last):\n  File \"/opt/rotate/rotate.py\", line 40, in main\n    shutil.move(src, dst)\nPermissionError: [Errno 13] Permission denied: '/var/log/app/archive/app.log.1'"
+  },
+  {
+   "expect": "toomanyfiles",
+   "text": "2026-10-30T11:42:19Z ERROR poller: Traceback (most recent call last):\n  File \"/srv/poller/poll.py\", line 33, in fetch\n    fh = open(path)\nOSError: [Errno 24] Too many open files: '/srv/poller/state/host-8812.json'"
+  },
+  {
+   "expect": "killed",
+   "text": "$ python3 load_all.py access.log.2026-10-29\nKilled\n$ echo $?\n137"
+  },
+  {
+   "expect": "killed",
+   "text": "[Wed Oct 30 02:14:07 2026] Out of memory: Killed process 31337 (python3) total-vm:9123456kB, anon-rss:7900000kB, file-rss:0kB, shmem-rss:0kB, UID:1001 pgtables:15560kB oom_score_adj:0"
+  },
+  {
+   "expect": "connrefused",
+   "text": "2026-10-30 09:12:44,301 ERROR healthcheck: Traceback (most recent call last):\n  File \"/opt/hc/check.py\", line 17, in probe\n    r = requests.get(url, timeout=5)\nrequests.exceptions.ConnectionError: HTTPConnectionPool(host='10.0.4.17', port=9000): Max retries exceeded with url: /healthz (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x7f3a1c2b9d50>: Failed to establish a new connection: [Errno 111] Connection refused'))"
+  },
+  {
+   "expect": "connrefused",
+   "text": "Traceback (most recent call last):\n  File \"/opt/tools/port.py\", line 8, in <module>\n    s.connect(('127.0.0.1', 6000))\nConnectionRefusedError: [Errno 111] Connection refused"
+  },
+  {
+   "expect": "sslverify",
+   "text": "WARNING:root:retrying\nrequests.exceptions.SSLError: HTTPSConnectionPool(host='vault.example.internal', port=8200): Max retries exceeded with url: /v1/sys/health (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1006)')))"
+  },
+  {
+   "expect": "readtimeout",
+   "text": "2026-10-30 07:01:10 [worker-3] ERROR requests.exceptions.ReadTimeout: HTTPSConnectionPool(host='api.example.internal', port=443): Read timed out. (read timeout=30)"
+  },
+  {
+   "expect": "readtimeout",
+   "text": "Traceback (most recent call last):\n  File \"/opt/probe/tcp.py\", line 11, in <module>\n    data = sock.recv(1024)\nTimeoutError: timed out"
+  },
+  {
+   "expect": "jsondecode",
+   "text": "Traceback (most recent call last):\n  File \"/opt/sync/pull.py\", line 25, in fetch\n    items = resp.json()\n  File \"/opt/sync/.venv/lib/python3.11/site-packages/requests/models.py\", line 975, in json\n    raise RequestsJSONDecodeError(e.msg, e.doc, e.pos)\nrequests.exceptions.JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+  },
+  {
+   "expect": "gaierror",
+   "text": "urllib3.exceptions.NameResolutionError: <urllib3.connection.HTTPSConnection object at 0x7f00a1b2c3d0>: Failed to resolve 'artifacts.example.internal' ([Errno -3] Temporary failure in name resolution)"
+  },
+  {
+   "expect": "gaierror",
+   "text": "Traceback (most recent call last):\n  File \"/opt/tools/dns.py\", line 3, in <module>\n    socket.create_connection(('metrics.example.internal', 2003))\nsocket.gaierror: [Errno -2] Name or service not known"
+  },
+  {
+   "expect": "http429",
+   "text": "requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: https://api.github.com/repos/example/app/pulls?page=7"
+  },
+  {
+   "expect": "calledprocess",
+   "text": "pg_dump: error: query failed: ERROR:  permission denied for table orders\nTraceback (most recent call last):\n  File \"/opt/backup/run.py\", line 14, in <module>\n    subprocess.run(cmd, check=True)\nsubprocess.CalledProcessError: Command '['tar', '-czf', '/backups/etc-2026-10-30.tgz', '/etc']' returned non-zero exit status 2."
+  },
+  {
+   "expect": "subprocessnotfound",
+   "text": "Traceback (most recent call last):\n  File \"/opt/k8s/rollout.py\", line 20, in <module>\n    subprocess.run(['helm', 'upgrade', 'web', './chart'], check=True)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1955, in _execute_child\n    raise child_exception_type(errno_num, err_msg, err_filename)\nFileNotFoundError: [Errno 2] No such file or directory: 'helm'"
+  },
+  {
+   "expect": "timeoutexpired",
+   "text": "subprocess.TimeoutExpired: Command '['rsync', '-a', 'backup-03:/data/', '/mnt/data/']' timed out after 600 seconds"
+  },
+  {
+   "expect": "neverawaited",
+   "text": "/opt/async/poll.py:41: RuntimeWarning: coroutine 'fetch_status' was never awaited\n  fetch_status(host)\nRuntimeWarning: Enable tracemalloc to get the object allocation traceback"
+  },
+  {
+   "expect": "distutilsgone",
+   "text": "Traceback (most recent call last):\n  File \"/opt/legacy/check_version.py\", line 2, in <module>\n    from distutils.version import LooseVersion\nModuleNotFoundError: No module named 'distutils'"
+  },
+  {
+   "expect": "distutilsgone",
+   "text": "Traceback (most recent call last):\n  File \"/opt/legacy/quote.py\", line 1, in <module>\n    import pipes\nModuleNotFoundError: No module named 'pipes'"
+  },
+  {
+   "expect": "awsnocreds",
+   "text": "2026-10-30 05:00:01,002 INFO starting snapshot cleanup\nbotocore.exceptions.NoCredentialsError: Unable to locate credentials"
+  },
+  {
+   "expect": "awsnoregion",
+   "text": "Traceback (most recent call last):\n  File \"/opt/aws/list.py\", line 6, in <module>\n    ec2 = boto3.client('ec2')\nbotocore.exceptions.NoRegionError: You must specify a region."
+  },
+  {
+   "expect": "awsexpired",
+   "text": "An error occurred (ExpiredToken) when calling the ListBuckets operation: The provided token has expired."
+  },
+  {
+   "expect": "awsexpired",
+   "text": "Error when retrieving token from sso: Token has expired and refresh failed"
+  },
+  {
+   "expect": "awsbadkey",
+   "text": "botocore.exceptions.ClientError: An error occurred (SignatureDoesNotMatch) when calling the GetCallerIdentity operation: The request signature we calculated does not match the signature you provided. Check your AWS Secret Access Key and signing method. Consult the service documentation for details."
+  },
+  {
+   "expect": "awsdenied",
+   "text": "botocore.exceptions.ClientError: An error occurred (AccessDenied) when calling the PutObject operation: User: arn:aws:iam::111122223333:user/ci-deployer is not authorized to perform: s3:PutObject on resource: \"arn:aws:s3:::releases-example/app-1.4.2.tgz\" because no identity-based policy allows the s3:PutObject action"
+  },
+  {
+   "expect": "awsthrottle",
+   "text": "botocore.exceptions.ClientError: An error occurred (RequestLimitExceeded) when calling the DescribeInstances operation (reached max retries: 4): Request limit exceeded."
+  },
+  {
+   "expect": "awsendpoint",
+   "text": "botocore.exceptions.EndpointConnectionError: Could not connect to the endpoint URL: \"https://sts.ap-south-1.amazonaws.com/\""
+  },
+  {
+   "expect": "awsparam",
+   "text": "botocore.exceptions.ParamValidationError: Parameter validation failed:\nUnknown parameter in input: \"instance_ids\", must be one of: InstanceIds, DryRun, Force, Hibernate"
+  },
+  {
+   "expect": "dryrunop",
+   "text": "An error occurred (DryRunOperation) when calling the TerminateInstances operation: Request would have succeeded, but DryRun flag is set."
+  },
+  {
+   "expect": "awspaging",
+   "text": "s3 audit: checked 1,000 objects in s3://logs-example, but the console shows far more. Are we only reading the first page?"
+  },
+  {
+   "expect": "awswaiter",
+   "text": "Traceback (most recent call last):\n  File \"/opt/aws/stop.py\", line 30, in <module>\n    waiter.wait(InstanceIds=ids)\nbotocore.exceptions.WaiterError: Waiter InstanceRunning failed: Waiter encountered a terminal failure state: For expression \"Reservations[].Instances[].State.Name\" we matched expected path: \"terminated\" at least once"
+  },
+  {
+   "expect": "piiinlogs",
+   "text": "$ python3 scripts/pii_scanner.py /var/log/shop/\n/var/log/shop/api.log:3: Aadhaar number (…12)\n/var/log/shop/api.log:9: Indian mobile number (…43)\n2 item(s) of personal data in 1 file(s)."
+  },
+  {
+   "expect": "unencryptedbackup",
+   "text": "FIX  arn:aws:rds:ap-south-1:111122223333:db:orders (ap-south-1)\n       - storage not encrypted"
+  },
+  {
+   "expect": "noretention",
+   "text": "delete   exports/customers-2025-02.csv  (610 days old; Aadhaar number 3, PAN 2)\n\n1 file(s) past the 180-day retention period. Nothing was deleted; run again with --apply."
+  },
+  {
+   "expect": "prodtestdata",
+   "text": "audit: staging database restored from a production backup, 2 million rows with real customer phone numbers readable by all developers"
+  },
+  {
+   "expect": "mysqldenied",
+   "text": "INFO:__main__:Connecting to production database...\npymysql.err.OperationalError: (1045, \"Access denied for user 'admin'@'localhost'\")\nERROR:__main__:CRITICAL: Database operation failed"
+  },
+  {
+   "expect": "mysqldenied",
+   "text": "$ mysql -h db.example.internal -u app -p shop\nEnter password:\nERROR 1045 (28000): Access denied for user 'app'@'10.0.3.15' (using password: YES)"
+  },
+  {
+   "expect": "mysqldenied",
+   "text": "mysql.connector.errors.ProgrammingError: 1045 (28000): Access denied for user 'report'@'172.18.0.4' (using password: NO)"
+  },
+  {
+   "expect": "mysqldenied",
+   "text": "sqlalchemy.exc.OperationalError: (MySQLdb.OperationalError) (1698, \"Access denied for user 'root'@'localhost'\")\n(Background on this error at: https://sqlalche.me/e/20/e3q8)"
+  },
+  {
+   "expect": "mysqlconnect",
+   "text": "2026-10-30 08:00:00,515 ERROR worker: pymysql.err.OperationalError: (2003, \"Can't connect to MySQL server on 'db.example.internal' ([Errno 111] Connection refused)\")"
+  },
+  {
+   "expect": "mysqlconnect",
+   "text": "MySQLdb.OperationalError: (2002, \"Can't connect to local MySQL server through socket '/var/run/mysqld/mysqld.sock' (2)\")"
+  },
+  {
+   "expect": "mysqlconnect",
+   "text": "pymysql.err.OperationalError: (2003, \"Can't connect to MySQL server on '10.0.3.20' (timed out)\")"
+  },
+  {
+   "expect": "mysqlnodb",
+   "text": "pymysql.err.OperationalError: (1049, \"Unknown database 'shop_prod'\")"
+  },
+  {
+   "expect": "mysqlnodb",
+   "text": "ERROR 1049 (42000): Unknown database 'inventory'"
+  },
+  {
+   "expect": "mysqltoomany",
+   "text": "Oct 30 10:22:31 web-03 gunicorn[2011]: pymysql.err.OperationalError: (1040, 'Too many connections')"
+  },
+  {
+   "expect": "mysqltoomany",
+   "text": "mysql.connector.errors.DatabaseError: 1040 (08004): Too many connections"
+  },
+  {
+   "expect": "mysqlgone",
+   "text": "pymysql.err.OperationalError: (2013, 'Lost connection to MySQL server during query')"
+  },
+  {
+   "expect": "mysqlgone",
+   "text": "sqlalchemy.exc.OperationalError: (MySQLdb.OperationalError) (2006, 'MySQL server has gone away')"
+  },
+  {
+   "expect": "pgauth",
+   "text": "psycopg2.OperationalError: connection to server at \"db.example.internal\" (10.0.3.20), port 5432 failed: FATAL:  password authentication failed for user \"app\""
+  },
+  {
+   "expect": "pgauth",
+   "text": "pg_dump: error: connection to server on socket \"/var/run/postgresql/.s.PGSQL.5432\" failed: FATAL:  password authentication failed for user \"backup\""
+  },
+  {
+   "expect": "pgauth",
+   "text": "psycopg2.OperationalError: fe_sendauth: no password supplied"
+  },
+  {
+   "expect": "pgconnect",
+   "text": "psycopg2.OperationalError: connection to server at \"localhost\" (127.0.0.1), port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"
+  },
+  {
+   "expect": "pgconnect",
+   "text": "psycopg2.OperationalError: could not connect to server: Connection refused\n\tIs the server running on host \"db.example.internal\" (10.0.3.20) and accepting\n\tTCP/IP connections on port 5432?"
+  },
+  {
+   "expect": "pgconnect",
+   "text": "psycopg.OperationalError: connection failed: connection to server on socket \"/run/postgresql/.s.PGSQL.5432\" failed: No such file or directory\n\tIs the server running locally and accepting connections on that socket?"
+  },
+  {
+   "expect": "pgconnect",
+   "text": "psycopg2.OperationalError: connection to server at \"db.example.internal\" (10.0.3.20), port 5432 failed: timeout expired"
+  },
+  {
+   "expect": "pgnodb",
+   "text": "psycopg2.OperationalError: connection to server at \"db.example.internal\" (10.0.3.20), port 5432 failed: FATAL:  database \"shop_prod\" does not exist"
+  },
+  {
+   "expect": "pgnodb",
+   "text": "sqlalchemy.exc.OperationalError: (psycopg.OperationalError) connection failed: FATAL:  database \"app\" does not exist"
+  },
+  {
+   "expect": "pgssl",
+   "text": "psycopg2.OperationalError: connection to server at \"db.example.internal\" (10.0.3.20), port 5432 failed: FATAL:  no pg_hba.conf entry for host \"10.0.3.15\", user \"app\", database \"shop\", no encryption"
+  },
+  {
+   "expect": "pgssl",
+   "text": "psycopg2.OperationalError: FATAL:  SSL connection is required. Please specify SSL options and retry."
+  },
+  {
+   "expect": "pgtoomany",
+   "text": "psycopg.OperationalError: connection failed: connection to server at \"10.0.3.20\", port 5432 failed: FATAL:  sorry, too many clients already"
+  },
+  {
+   "expect": "pgtoomany",
+   "text": "psycopg2.OperationalError: FATAL:  remaining connection slots are reserved for non-replication superuser connections"
+  },
+  {
+   "expect": "sqlitelocked",
+   "text": "Traceback (most recent call last):\n  File \"/opt/jobs/queue.py\", line 44, in push\n    conn.execute('INSERT INTO jobs (name) VALUES (?)', (name,))\nsqlite3.OperationalError: database is locked"
+  },
+  {
+   "expect": "sqlapool",
+   "text": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 5 overflow 10 reached, connection timed out, timeout 30.00 (Background on this error at: https://sqlalche.me/e/20/3o7r)"
+  },
+  {
+   "expect": "dbdriver",
+   "text": "Traceback (most recent call last):\n  File \"/srv/app/db.py\", line 5, in <module>\n    engine = create_engine('mysql://app@db.example.internal/shop')\nModuleNotFoundError: No module named 'MySQLdb'"
+  },
+  {
+   "expect": "dbdriver",
+   "text": "ModuleNotFoundError: No module named 'psycopg2'"
+  },
+  {
+   "expect": "dbdriver",
+   "text": "      Error: pg_config executable not found.\n      pg_config is required to build psycopg2 from source.  Please add the directory\n      containing pg_config to the $PATH or specify the full executable path with the\n      option:"
+  },
+  {
+   "expect": "dbdriver",
+   "text": "sqlalchemy.exc.NoSuchModuleError: Can't load plugin: sqlalchemy.dialects:postgres"
+  },
+  {
+   "expect": "nameerror",
+   "text": "Traceback (most recent call last):\n  File \"/opt/jobs/notify.py\", line 19, in send\n    payload = json.dumps(body)\nNameError: name 'json' is not defined. Did you forget to import 'json'?"
+  },
+  {
+   "expect": "unboundlocal",
+   "text": "Traceback (most recent call last):\n  File \"/opt/jobs/count.py\", line 12, in count_errors\n    total += 1\nUnboundLocalError: cannot access local variable 'total' where it is not associated with a value"
+  },
+  {
+   "expect": "unboundlocal",
+   "text": "UnboundLocalError: local variable 'conn' referenced before assignment"
+  },
+  {
+   "expect": "funcargs",
+   "text": "Traceback (most recent call last):\n  File \"/opt/alerts/run.py\", line 30, in <module>\n    send_alert('disk full')\nTypeError: send_alert() missing 1 required positional argument: 'channel'"
+  },
+  {
+   "expect": "funcargs",
+   "text": "TypeError: Checker.run() takes 1 positional argument but 2 were given"
+  },
+  {
+   "expect": "funcargs",
+   "text": "TypeError: upload() got an unexpected keyword argument 'retries'"
+  },
+  {
+   "expect": "moduleattr",
+   "text": "Traceback (most recent call last):\n  File \"/home/ops/requests.py\", line 3, in <module>\n    r = requests.get(url)\nAttributeError: partially initialized module 'requests' has no attribute 'get' (most likely due to a circular import)"
+  },
+  {
+   "expect": "moduleattr",
+   "text": "AttributeError: module 'datetime' has no attribute 'now'"
+  },
+  {
+   "expect": "unpack",
+   "text": "Traceback (most recent call last):\n  File \"/opt/inv/load.py\", line 7, in <module>\n    host, port = line.split(':')\nValueError: too many values to unpack (expected 2)"
+  },
+  {
+   "expect": "unpack",
+   "text": "ValueError: not enough values to unpack (expected 3, got 1)"
+  },
+  {
+   "expect": "strintcompare",
+   "text": "Traceback (most recent call last):\n  File \"/opt/jobs/disk_alert.py\", line 11, in <module>\n    if used > limit:\nTypeError: '>' not supported between instances of 'int' and 'str'"
+  },
+  {
+   "expect": "strintcompare",
+   "text": "TypeError: can only concatenate str (not \"int\") to str"
+  },
+  {
+   "expect": "brokenpipe",
+   "text": "$ python3 list_hosts.py | head -3\nweb-01\nweb-02\nweb-03\nTraceback (most recent call last):\n  File \"/opt/tools/list_hosts.py\", line 9, in <module>\n    print(h)\nBrokenPipeError: [Errno 32] Broken pipe"
+  },
+  {
+   "expect": "nospace",
+   "text": "Traceback (most recent call last):\n  File \"/opt/backup/dump.py\", line 52, in write_chunk\n    out.write(chunk)\nOSError: [Errno 28] No space left on device"
+  },
+  {
+   "expect": "addrinuse",
+   "text": "Traceback (most recent call last):\n  File \"/opt/metrics/serve.py\", line 40, in <module>\n    server = HTTPServer(('0.0.0.0', 9100), Handler)\nOSError: [Errno 98] Address already in use"
+  },
+  {
+   "expect": "connecttimeout",
+   "text": "2026-10-30 06:00:12,004 WARNING sync: requests.exceptions.ConnectTimeout: HTTPSConnectionPool(host='10.20.0.9', port=443): Max retries exceeded with url: /api/v2/hosts (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7fe1d2c3b4a0>, 'Connection to 10.20.0.9 timed out. (connect timeout=10)'))"
+  },
+  {
+   "expect": "connecttimeout",
+   "text": "Traceback (most recent call last):\n  File \"/opt/tools/probe.py\", line 9, in <module>\n    s = socket.create_connection((host, 22), timeout=None)\nTimeoutError: [Errno 110] Connection timed out"
+  },
+  {
+   "expect": "yamlerror",
+   "text": "Traceback (most recent call last):\n  File \"/opt/deploy/render.py\", line 12, in load\n    cfg = yaml.safe_load(f)\nyaml.scanner.ScannerError: while scanning for the next token\nfound character '\\t' that cannot start any token\n  in \"values.yaml\", line 14, column 1"
+  },
+  {
+   "expect": "yamlerror",
+   "text": "yaml.parser.ParserError: while parsing a block mapping\n  in \"config.yml\", line 1, column 1\nexpected <block end>, but found '<block mapping start>'\n  in \"config.yml\", line 9, column 3"
+  },
+  {
+   "expect": null,
+   "text": "Traceback (most recent call last):\n  File \"/opt/report/daily.py\", line 30, in <module>\n    cur.execute('SELECT id FROM orders')\npsycopg2.errors.UndefinedTable: relation \"orders\" does not exist\nLINE 1: SELECT id FROM orders\n                      ^"
+  },
+  {
+   "expect": null,
+   "text": "Traceback (most recent call last):\n  File \"/opt/tools/ratio.py\", line 8, in <module>\n    pct = used / total * 100\nZeroDivisionError: division by zero"
+  },
+  {
+   "expect": null,
+   "text": "zipfile.BadZipFile: File is not a zip file"
+  },
+  {
+   "expect": "keyerror",
+   "text": "KeyError: 'region'"
+  },
+  {
+   "expect": "pep668",
+   "text": "externally managed environment pip"
+  },
+  {
+   "expect": "sqlitelocked",
+   "text": "database is locked sqlite"
+  }
+ ],
+ "off": [
+  {
+   "text": "kubectl get pods\nError from server (Forbidden): pods is forbidden: User \"system:serviceaccount:ci:deployer\" cannot list resource \"pods\" in API group \"\" in the namespace \"prod\""
+  },
+  {
+   "text": "Oct 30 10:01:22 web-01 systemd[1]: Failed to start nginx.service: Access denied\nSee \"systemctl status nginx.service\" and \"journalctl -xeu nginx.service\" for details."
+  },
+  {
+   "text": "git@github.com: Permission denied (publickey).\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists."
+  },
+  {
+   "text": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.24/containers/json\": dial unix /var/run/docker.sock: connect: permission denied"
+  },
+  {
+   "text": "curl: (7) Failed to connect to localhost port 8080 after 0 ms: Connection refused"
+  },
+  {
+   "text": "ssh: connect to host bastion.example.internal port 22: Connection timed out"
+  },
+  {
+   "text": "Warning  Failed     12s (x3 over 50s)  kubelet  Failed to pull image \"registry.example.internal/app:1.4\": rpc error: code = NotFound desc = failed to pull and unpack image: not found\nWarning  Failed     12s  kubelet  Error: ImagePullBackOff"
+  },
+  {
+   "text": "Error: Inconsistent dependency lock file\n\nThe following dependency selections recorded in the lock file are inconsistent with the current configuration:\n  - provider registry.terraform.io/hashicorp/aws: required by this configuration but no version is selected"
+  },
+  {
+   "text": "npm ERR! code E404\nnpm ERR! 404 Not Found - GET https://registry.npmjs.org/@example%2fui-kit - Not found"
+  },
+  {
+   "text": "npm ERR! code EACCES\nnpm ERR! syscall mkdir\nnpm ERR! path /usr/local/lib/node_modules\nnpm ERR! Error: EACCES: permission denied, mkdir '/usr/local/lib/node_modules'"
+  },
+  {
+   "text": "ldap_bind: Invalid credentials (49)\n\tadditional info: 80090308: LdapErr: DSID-0C090447, comment: AcceptSecurityContext error, data 52e, v3839"
+  },
+  {
+   "text": "Exception in thread \"main\" java.net.ConnectException: Connection refused\n\tat java.base/sun.nio.ch.Net.connect0(Native Method)"
+  },
+  {
+   "text": "Error: connect ECONNREFUSED 127.0.0.1:6379\n    at TCPConnectWrapper.afterConnect [as oncomplete] (node:net:1555:16)"
+  },
+  {
+   "text": "fatal: unable to access 'https://git.example.internal/app.git/': Could not resolve host: git.example.internal"
+  },
+  {
+   "text": "Error response from daemon: driver failed programming external connectivity on endpoint web: Bind for 0.0.0.0:80 failed: port is already allocated"
+  },
+  {
+   "text": "E: Could not get lock /var/lib/dpkg/lock-frontend. It is held by process 2231 (apt)\nE: Unable to acquire the dpkg frontend lock (/var/lib/dpkg/lock-frontend), is another process using it?"
+  },
+  {
+   "text": "nginx: [emerg] bind() to 0.0.0.0:443 failed (13: Permission denied)"
+  },
+  {
+   "text": "Job for postgresql.service failed because the control process exited with error code.\nSee \"systemctl status postgresql.service\" and \"journalctl -xeu postgresql.service\" for details."
+  },
+  {
+   "text": "Error: INSTALLATION FAILED: Kubernetes cluster unreachable: Get \"https://10.0.0.1:6443/version\": dial tcp 10.0.0.1:6443: i/o timeout"
+  },
+  {
+   "text": "remote: Repository not found.\nfatal: repository 'https://github.com/example/app.git/' not found"
+  },
+  {
+   "text": "Error: error configuring S3 Backend: no valid credential sources for S3 Backend found."
+  },
+  {
+   "text": "ansible: fatal: [web-01]: UNREACHABLE! => {\"changed\": false, \"msg\": \"Failed to connect to the host via ssh: Connection timed out during banner exchange\", \"unreachable\": true}"
+  },
+  {
+   "text": "Error: ORA-01017: invalid username/password; logon denied"
+  },
+  {
+   "text": "redis.exceptions.ResponseError: WRONGPASS invalid username-password pair or user is disabled."
+  },
+  {
+   "text": "ERROR: (gcloud.compute.instances.list) User [ci@example-project.iam.gserviceaccount.com] does not have permission to access projects instance [example-project] (or it may not exist): Required 'compute.instances.list' permission for 'projects/example-project'"
+  },
+  {
+   "text": "Error: getaddrinfo ENOTFOUND api.example.internal\n    at GetAddrInfoReqWrap.onlookup [as oncomplete] (node:dns:107:26)"
+  },
+  {
+   "text": "fatal: Authentication failed for 'https://git.example.internal/team/app.git/'"
+  },
+  {
+   "text": "Error: INSTALLATION FAILED: cannot re-use a name that is still in use"
+  },
+  {
+   "text": "ERROR:  relation \"orders\" does not exist at character 15\nSTATEMENT:  SELECT id FROM orders WHERE created_at > now() - interval '1 day'"
+  },
+  {
+   "text": "panic: runtime error: invalid memory address or nil pointer dereference\n[signal SIGSEGV: segmentation violation code=0x1 addr=0x0 pc=0x4a2b1c]"
+  }
+ ]
+}

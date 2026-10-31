@@ -7,7 +7,7 @@
   <meta name="description" content="Common Python errors in automation scripts, each with the exact error text, its cause, how to confirm it, the fix and how to prevent it: ModuleNotFoundError, ImportError, error, ERROR, source, Activate.ps1 cannot be loaded because running scripts is disabled and more.">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Python errors and fixes for DevOps">
-  <meta property="og:description" content="52 common Python errors in automation, with cause, fix and prevention.">
+  <meta property="og:description" content="76 common Python errors in automation, with cause, fix and prevention.">
   <meta property="og:url" content="https://sandeepkomal.github.io/python_scripts/problems.html">
   <link rel="canonical" href="https://sandeepkomal.github.io/python_scripts/problems.html">
   <title>Python errors and fixes for DevOps</title>
@@ -18,12 +18,13 @@
   <main class="wrap problems">
     <p><a href="index.html">DevOps Nimbus · Python for DevOps</a></p>
     <h1>Python errors and fixes for DevOps</h1>
-    <p class="lede">52 errors that automation scripts meet, each with the exact message, why it happens, how to confirm it, the fix and how to prevent it. Then learn it for good: break and fix each one yourself in the <a href="index.html#pg">browser playground</a>. Generated from the site's troubleshooting reference.</p>
+    <p class="lede">76 errors that automation scripts meet, each with the exact message, why it happens, how to confirm it, the fix and how to prevent it. Then learn it for good: break and fix each one yourself in the <a href="index.html#pg">browser playground</a>. Generated from the site's troubleshooting reference.</p>
     <nav class="card" aria-label="Problems">
       <h2>Install and import</h2>
       <ul>
         <li><a href="#modulenotfound">ModuleNotFoundError: No module named 'requests'</a></li>
         <li><a href="#importerror">ImportError: cannot import name 'x' from 'y'</a></li>
+        <li><a href="#moduleattr">AttributeError: module 'x' has no attribute 'y'</a></li>
         <li><a href="#pep668">error: externally-managed-environment</a></li>
         <li><a href="#nomatch">ERROR: No matching distribution found</a></li>
         <li><a href="#venvactivate">source: not found (activating a venv in cron or sh)</a></li>
@@ -40,14 +41,20 @@
       </ul>
       <h2>Types and values</h2>
       <ul>
+        <li><a href="#nameerror">NameError: name 'x' is not defined</a></li>
+        <li><a href="#unboundlocal">UnboundLocalError: cannot access local variable</a></li>
+        <li><a href="#funcargs">TypeError: f() missing 1 required positional argument</a></li>
         <li><a href="#nonesub">TypeError: 'NoneType' object is not subscriptable</a></li>
         <li><a href="#noneattr">AttributeError: 'NoneType' object has no attribute</a></li>
         <li><a href="#keyerror">KeyError</a></li>
         <li><a href="#indexerror">IndexError: list index out of range</a></li>
         <li><a href="#valueint">ValueError: invalid literal for int() / could not convert string to float</a></li>
+        <li><a href="#strintcompare">TypeError: '&gt;' not supported between instances of 'str' and 'int'</a></li>
+        <li><a href="#unpack">ValueError: too many values to unpack</a></li>
         <li><a href="#naiveaware">TypeError: can't compare offset-naive and offset-aware datetimes</a></li>
         <li><a href="#bytesstr">TypeError: a bytes-like object is required, not 'str'</a></li>
         <li><a href="#notserializable">TypeError: Object of type datetime is not JSON serializable</a></li>
+        <li><a href="#yamlerror">yaml.scanner.ScannerError: mapping values are not allowed here</a></li>
         <li><a href="#recursion">RecursionError: maximum recursion depth exceeded</a></li>
       </ul>
       <h2>Files and encodings</h2>
@@ -56,16 +63,36 @@
         <li><a href="#filenotfound">FileNotFoundError: [Errno 2] No such file or directory</a></li>
         <li><a href="#permission">PermissionError: [Errno 13] Permission denied</a></li>
         <li><a href="#toomanyfiles">OSError: [Errno 24] Too many open files</a></li>
+        <li><a href="#nospace">OSError: [Errno 28] No space left on device</a></li>
+        <li><a href="#brokenpipe">BrokenPipeError: [Errno 32] Broken pipe</a></li>
         <li><a href="#killed">Killed (exit status 137)</a></li>
       </ul>
       <h2>Network and APIs</h2>
       <ul>
         <li><a href="#connrefused">ConnectionRefusedError: [Errno 111] Connection refused</a></li>
+        <li><a href="#connecttimeout">ConnectTimeout: connection timed out</a></li>
         <li><a href="#sslverify">SSLError: CERTIFICATE_VERIFY_FAILED</a></li>
         <li><a href="#readtimeout">ReadTimeout / TimeoutError: timed out</a></li>
         <li><a href="#jsondecode">JSONDecodeError: Expecting value: line 1 column 1 (char 0)</a></li>
         <li><a href="#gaierror">socket.gaierror: [Errno -2] Name or service not known</a></li>
         <li><a href="#http429">429 Too Many Requests</a></li>
+        <li><a href="#addrinuse">OSError: [Errno 98] Address already in use</a></li>
+      </ul>
+      <h2>Databases</h2>
+      <ul>
+        <li><a href="#mysqldenied">MySQL 1045: Access denied for user</a></li>
+        <li><a href="#mysqlconnect">MySQL 2003: Can't connect to MySQL server</a></li>
+        <li><a href="#mysqlnodb">MySQL 1049: Unknown database</a></li>
+        <li><a href="#mysqltoomany">MySQL 1040: Too many connections</a></li>
+        <li><a href="#mysqlgone">MySQL 2006 / 2013: server has gone away, lost connection during query</a></li>
+        <li><a href="#pgauth">PostgreSQL: password authentication failed for user</a></li>
+        <li><a href="#pgconnect">PostgreSQL: could not connect to server: Connection refused</a></li>
+        <li><a href="#pgnodb">PostgreSQL: FATAL: database does not exist</a></li>
+        <li><a href="#pgssl">PostgreSQL: no pg_hba.conf entry for host ... no encryption (SSL required)</a></li>
+        <li><a href="#pgtoomany">PostgreSQL: sorry, too many clients already</a></li>
+        <li><a href="#sqlitelocked">sqlite3.OperationalError: database is locked</a></li>
+        <li><a href="#sqlapool">SQLAlchemy: QueuePool limit of size 5 overflow 10 reached, connection timed out</a></li>
+        <li><a href="#dbdriver">No module named 'MySQLdb' or 'psycopg2': database driver not installed</a></li>
       </ul>
       <h2>Processes and runtime</h2>
       <ul>
@@ -138,6 +165,27 @@ pip index versions y</code></pre>
       <h3>Prevent</h3>
       <p>Pin dependencies, read changelogs before major upgrades, and never name your files after modules.</p>
       <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/pinning">An unpinned dependency breaks the deploy</a>, then take <a href="index.html#path/10">Level 10 · Packaging and environments</a>. Interactive version: <a href="index.html#fix/importerror">#fix/importerror</a>.</p>
+    </section>
+    <section class="card fix" id="moduleattr">
+      <h2>AttributeError: module 'x' has no attribute 'y'</h2>
+      <pre class="err-text"><code>AttributeError: partially initialized module 'requests' has no attribute 'get' (most likely due to a circular import)</code></pre>
+      <h3>Symptom</h3>
+      <p>A module you import is missing a function it certainly has, such as requests.get or datetime.now.</p>
+      <h3>Why it happens</h3>
+      <ul>
+        <li>A file of yours has the library's name (requests.py, json.py, email.py), so <code>import requests</code> imports your file instead</li>
+        <li>The module and a class in it share a name: after <code>import datetime</code>, now() is <code>datetime.datetime.now()</code></li>
+        <li>Two of your modules import each other, so one is used before it has finished loading (&quot;partially initialized&quot;)</li>
+      </ul>
+      <h3>Confirm</h3>
+      <pre><code>python3 -c 'import requests; print(requests.__file__)'   # your folder, not site-packages?
+ls *.py
+python3 -c 'import datetime; print(dir(datetime))'</code></pre>
+      <h3>Fix</h3>
+      <p>Rename the file that shadows the library (and delete its __pycache__); call the name where it lives (<code>from datetime import datetime</code>); move shared code into a third module to break an import cycle.</p>
+      <h3>Prevent</h3>
+      <p>Never name your files after modules you use, and keep imports one-directional.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/02">Level 02 · Functions, modules and scripts</a>. Interactive version: <a href="index.html#fix/moduleattr">#fix/moduleattr</a>.</p>
     </section>
     <section class="card fix" id="pep668">
       <h2>error: externally-managed-environment</h2>
@@ -325,6 +373,64 @@ cat -A script.py | sed -n '9,14p'   # shows tabs as ^I</code></pre>
       <p>Keep calls short, one argument per line for long ones, and an editor that matches brackets.</p>
       <p><strong>Now learn it:</strong> take <a href="index.html#path/01">Level 01 · Values, collections and control flow</a>. Interactive version: <a href="index.html#fix/neverclosed">#fix/neverclosed</a>.</p>
     </section>
+    <section class="card fix" id="nameerror">
+      <h2>NameError: name 'x' is not defined</h2>
+      <pre class="err-text"><code>NameError: name 'json' is not defined. Did you forget to import 'json'?</code></pre>
+      <h3>Symptom</h3>
+      <p>A script fails on a line that uses a name, often only on one path through the code.</p>
+      <h3>Why it happens</h3>
+      <ul>
+        <li>A missing import</li>
+        <li>A typo in the name, or a different case (<code>Path</code> and <code>path</code>)</li>
+        <li>The name is set only inside an if branch, a loop that did not run, or another function</li>
+      </ul>
+      <h3>Confirm</h3>
+      <pre><code>grep -n 'json' script.py   # where is it defined or imported?
+python3 -m py_compile script.py   # passes: a NameError only appears when the line runs</code></pre>
+      <h3>Fix</h3>
+      <p>Import or define the name before it is used, at the top of the module; set variables before the branches that may skip them.</p>
+      <h3>Prevent</h3>
+      <p>A linter in CI (pyflakes or ruff) reports undefined names before the script runs.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/02">Level 02 · Functions, modules and scripts</a>. Interactive version: <a href="index.html#fix/nameerror">#fix/nameerror</a>.</p>
+    </section>
+    <section class="card fix" id="unboundlocal">
+      <h2>UnboundLocalError: cannot access local variable</h2>
+      <pre class="err-text"><code>UnboundLocalError: cannot access local variable 'total' where it is not associated with a value</code></pre>
+      <h3>Symptom</h3>
+      <p>A function reads a variable that exists, yet Python says it has no value. Before Python 3.11 the message was <code>local variable 'total' referenced before assignment</code>.</p>
+      <h3>Why it happens</h3>
+      <ul>
+        <li>Assigning to a name anywhere in a function makes it local in the whole function, so <code>total += 1</code> cannot read the module-level total</li>
+        <li>The variable is assigned only in a branch or in a try block that failed, and read afterwards (often <code>conn</code> in a finally block)</li>
+      </ul>
+      <h3>Confirm</h3>
+      <pre><code>Find every assignment to the name inside the function: each one makes it local</code></pre>
+      <h3>Fix</h3>
+      <p>Pass the value in and return the new one; initialise the variable before the branch or the try (<code>conn = None</code>, then <code>if conn is not None: conn.close()</code> in finally). Use <code>global</code> or <code>nonlocal</code> only when you really mean to share it.</p>
+      <h3>Prevent</h3>
+      <p>Keep state in function arguments and return values rather than module globals.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/02">Level 02 · Functions, modules and scripts</a>. Interactive version: <a href="index.html#fix/unboundlocal">#fix/unboundlocal</a>.</p>
+    </section>
+    <section class="card fix" id="funcargs">
+      <h2>TypeError: f() missing 1 required positional argument</h2>
+      <pre class="err-text"><code>TypeError: send_alert() missing 1 required positional argument: 'channel'</code></pre>
+      <h3>Symptom</h3>
+      <p>A call does not match the function's parameters: <code>missing 1 required positional argument</code>, <code>got an unexpected keyword argument</code> or <code>takes 1 positional argument but 2 were given</code>.</p>
+      <h3>Why it happens</h3>
+      <ul>
+        <li>A parameter was added, renamed or removed and not every caller was updated</li>
+        <li>A library changed its signature in a new version</li>
+        <li>A method defined without <code>self</code>, or called on the class instead of an instance</li>
+      </ul>
+      <h3>Confirm</h3>
+      <pre><code>python3 -c 'import inspect, alerts; print(inspect.signature(alerts.send_alert))'
+pip show &lt;library&gt;   # which version, if the function is not yours</code></pre>
+      <h3>Fix</h3>
+      <p>Call it with the parameters it has now; for library functions, read the signature of the installed version; give a new parameter a default so old callers keep working.</p>
+      <h3>Prevent</h3>
+      <p>Keyword arguments for anything beyond the obvious first one, pinned dependencies, and tests that call each function.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/02">Level 02 · Functions, modules and scripts</a>. Interactive version: <a href="index.html#fix/funcargs">#fix/funcargs</a>.</p>
+    </section>
     <section class="card fix" id="nonesub">
       <h2>TypeError: 'NoneType' object is not subscriptable</h2>
       <pre class="err-text"><code>TypeError: 'NoneType' object is not subscriptable</code></pre>
@@ -421,6 +527,44 @@ env | sort</code></pre>
       <p>Parse structured formats with their modules (csv, json), and log what was skipped.</p>
       <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/badline">One bad line stops the report</a>, <a href="index.html#play/csvsplit">too many values to unpack</a>, then take <a href="index.html#path/08">Level 08 · Errors and logging</a>. Interactive version: <a href="index.html#fix/valueint">#fix/valueint</a>.</p>
     </section>
+    <section class="card fix" id="strintcompare">
+      <h2>TypeError: '&gt;' not supported between instances of 'str' and 'int'</h2>
+      <pre class="err-text"><code>TypeError: '&gt;' not supported between instances of 'int' and 'str'</code></pre>
+      <h3>Symptom</h3>
+      <p>A comparison or a sum fails when a value comes from the environment, a file or the command line; <code>can only concatenate str (not &quot;int&quot;) to str</code> is the same mix-up.</p>
+      <h3>Why it happens</h3>
+      <ul>
+        <li>os.environ values, input(), sys.argv and CSV fields are always strings</li>
+        <li>argparse options without <code>type=int</code></li>
+      </ul>
+      <h3>Confirm</h3>
+      <pre><code>print(repr(limit), type(limit))</code></pre>
+      <h3>Fix</h3>
+      <p>Convert once where the value is read: <code>limit = int(os.environ.get(&quot;DISK_ALERT_PERCENT&quot;, &quot;90&quot;))</code>, or <code>type=int</code> in argparse; for text, <code>f&quot;{count} hosts&quot;</code> instead of <code>+</code>.</p>
+      <h3>Prevent</h3>
+      <p>Validate settings at start-up and fail with a clear message if they are not numbers.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/envtype">'&gt;' not supported for str</a>, then take <a href="index.html#path/05">Level 05 · Command-line tools</a>. Interactive version: <a href="index.html#fix/strintcompare">#fix/strintcompare</a>.</p>
+    </section>
+    <section class="card fix" id="unpack">
+      <h2>ValueError: too many values to unpack</h2>
+      <pre class="err-text"><code>ValueError: too many values to unpack (expected 2)</code></pre>
+      <h3>Symptom</h3>
+      <p>Splitting a line into names fails for some lines: <code>too many values to unpack (expected 2)</code> or <code>not enough values to unpack (expected 3, got 1)</code>.</p>
+      <h3>Why it happens</h3>
+      <ul>
+        <li>A field contains the separator: a comma inside a quoted CSV value, a colon in an IPv6 address</li>
+        <li>A blank, short or comment line</li>
+        <li>A dict iterated without .items()</li>
+      </ul>
+      <h3>Confirm</h3>
+      <pre><code>print(repr(line), line.split(','))
+grep -n -v -E '^[^,]+,[^,]+$' hosts.csv | head</code></pre>
+      <h3>Fix</h3>
+      <p>Use the csv module for CSV; split with a limit (<code>line.rsplit(':', 1)</code>); skip and count lines with the wrong number of fields; <code>for k, v in d.items()</code>.</p>
+      <h3>Prevent</h3>
+      <p>Parse structured formats with their modules and test with awkward lines.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/csvsplit">too many values to unpack</a>, then take <a href="index.html#path/06">Level 06 · Data formats and time</a>. Interactive version: <a href="index.html#fix/unpack">#fix/unpack</a>.</p>
+    </section>
     <section class="card fix" id="naiveaware">
       <h2>TypeError: can't compare offset-naive and offset-aware datetimes</h2>
       <pre class="err-text"><code>TypeError: can't subtract offset-naive and offset-aware datetimes</code></pre>
@@ -472,6 +616,27 @@ env | sort</code></pre>
       <h3>Prevent</h3>
       <p>Build report dicts from JSON-ready values; test the dump in CI.</p>
       <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/jsondump">Not JSON serializable</a>, then take <a href="index.html#path/06">Level 06 · Data formats and time</a>. Interactive version: <a href="index.html#fix/notserializable">#fix/notserializable</a>.</p>
+    </section>
+    <section class="card fix" id="yamlerror">
+      <h2>yaml.scanner.ScannerError: mapping values are not allowed here</h2>
+      <pre class="err-text"><code>yaml.scanner.ScannerError: mapping values are not allowed here
+  in &quot;deploy.yaml&quot;, line 7, column 17</code></pre>
+      <h3>Symptom</h3>
+      <p>Loading a YAML configuration fails with a line and column, often after a hand edit.</p>
+      <h3>Why it happens</h3>
+      <ul>
+        <li>An unquoted value that contains <code>: </code> (a URL with a port is fine, <code>note: run at: 02:00</code> is not)</li>
+        <li>Indentation that does not line up, or a tab: <code>found character '\t' that cannot start any token</code></li>
+        <li>A value that starts with a character YAML reserves (<code>*</code>, <code>&amp;</code>, <code>@</code>, a backtick, <code>%</code>) and is not quoted</li>
+      </ul>
+      <h3>Confirm</h3>
+      <pre><code>python3 -c &quot;import sys, yaml; yaml.safe_load(open(sys.argv[1]))&quot; deploy.yaml
+sed -n '5,8p' deploy.yaml | cat -A   # tabs show as ^I</code></pre>
+      <h3>Fix</h3>
+      <p>Quote the value (<code>note: &quot;run at: 02:00&quot;</code>), indent with spaces only, and fix the line and column the error names (the mistake is often on the line before).</p>
+      <h3>Prevent</h3>
+      <p>Load configuration with yaml.safe_load in a CI check, and an editor that shows YAML indentation.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/yamlunsafe">yaml.load runs code</a>, then take <a href="index.html#path/06">Level 06 · Data formats and time</a>. Interactive version: <a href="index.html#fix/yamlerror">#fix/yamlerror</a>.</p>
     </section>
     <section class="card fix" id="recursion">
       <h2>RecursionError: maximum recursion depth exceeded</h2>
@@ -568,6 +733,47 @@ ulimit -n</code></pre>
       <p>with for every resource; watch the open-file count in monitoring.</p>
       <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/flush">The empty report</a>, then take <a href="index.html#path/03">Level 03 · Files and paths</a>. Interactive version: <a href="index.html#fix/toomanyfiles">#fix/toomanyfiles</a>.</p>
     </section>
+    <section class="card fix" id="nospace">
+      <h2>OSError: [Errno 28] No space left on device</h2>
+      <pre class="err-text"><code>OSError: [Errno 28] No space left on device</code></pre>
+      <h3>Symptom</h3>
+      <p>Writes fail part-way through a backup, a log or a download; the file left behind is truncated.</p>
+      <h3>Why it happens</h3>
+      <ul>
+        <li>The file system is full</li>
+        <li>It has free space but no free inodes (millions of small files)</li>
+        <li>Deleted files are still held open by a running process, so their space is not freed</li>
+        <li>/tmp is a small tmpfs</li>
+      </ul>
+      <h3>Confirm</h3>
+      <pre><code>df -h /backups
+df -i /backups
+lsof +L1   # deleted files still open
+du -xh --max-depth=1 /backups | sort -h | tail</code></pre>
+      <h3>Fix</h3>
+      <p>Free space or write elsewhere; restart the process that holds deleted files; write to a temporary name and rename only when the write succeeded, so no truncated file is left as if complete.</p>
+      <h3>Prevent</h3>
+      <p>Check free space before large writes (<code>shutil.disk_usage</code>), alert on disk usage with disk_report.py, and rotate and expire old files.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/atomic">Readers see a half-written file</a>, then take <a href="index.html#path/03">Level 03 · Files and paths</a>. Interactive version: <a href="index.html#fix/nospace">#fix/nospace</a>.</p>
+    </section>
+    <section class="card fix" id="brokenpipe">
+      <h2>BrokenPipeError: [Errno 32] Broken pipe</h2>
+      <pre class="err-text"><code>BrokenPipeError: [Errno 32] Broken pipe</code></pre>
+      <h3>Symptom</h3>
+      <p>A script piped into head, grep -q or less prints a traceback after the output, or a socket write fails.</p>
+      <h3>Why it happens</h3>
+      <ul>
+        <li>The reader closed the pipe early (head stops after its lines), and Python raises on the next write to stdout</li>
+        <li>For sockets: the other side closed the connection</li>
+      </ul>
+      <h3>Confirm</h3>
+      <pre><code>python3 list_hosts.py | head -1; echo &quot;${PIPESTATUS[0]}&quot;</code></pre>
+      <h3>Fix</h3>
+      <p>Catch it at the top level: <code>except BrokenPipeError:</code> then <code>os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())</code> and <code>sys.exit(1)</code>, as the Python documentation for the signal module shows. For sockets, treat it as a closed connection and reconnect if that makes sense.</p>
+      <h3>Prevent</h3>
+      <p>Command-line tools that handle a closed stdout quietly; network clients that expect connections to close.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/05">Level 05 · Command-line tools</a>. Interactive version: <a href="index.html#fix/brokenpipe">#fix/brokenpipe</a>.</p>
+    </section>
     <section class="card fix" id="killed">
       <h2>Killed (exit status 137)</h2>
       <pre class="err-text"><code>Killed</code></pre>
@@ -606,6 +812,28 @@ ss -ltnp | grep 8080   # on the server</code></pre>
       <h3>Prevent</h3>
       <p>Health checks with port_check.py or http_monitor.py after every deploy.</p>
       <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/timeout">Hangs for ever</a>, then take <a href="index.html#path/07">Level 07 · HTTP and APIs</a>. Interactive version: <a href="index.html#fix/connrefused">#fix/connrefused</a>.</p>
+    </section>
+    <section class="card fix" id="connecttimeout">
+      <h2>ConnectTimeout: connection timed out</h2>
+      <pre class="err-text"><code>requests.exceptions.ConnectTimeout: HTTPSConnectionPool(host='api.example.internal', port=443): Max retries exceeded with url: /v1/status (Caused by ConnectTimeoutError(&lt;urllib3.connection.HTTPSConnection object at 0x7f2c&gt;, 'Connection to api.example.internal timed out. (connect timeout=5)'))</code></pre>
+      <h3>Symptom</h3>
+      <p>The connection is never answered: no refusal, just a wait until the timeout. Without requests it is <code>TimeoutError: [Errno 110] Connection timed out</code>.</p>
+      <h3>Why it happens</h3>
+      <ul>
+        <li>A firewall, security group or network ACL silently drops the traffic</li>
+        <li>The address is wrong or unreachable from here: a private IP from outside the VPC or VPN, no route, no NAT gateway</li>
+        <li>A proxy is required (HTTPS_PROXY) and not set, or is set and not reachable</li>
+        <li>The host is down and nothing answers for it</li>
+      </ul>
+      <h3>Confirm</h3>
+      <pre><code>python3 scripts/port_check.py api.example.internal:443
+nc -vz -w 5 api.example.internal 443
+env | grep -i -o '^[a-z_]*proxy'</code></pre>
+      <h3>Fix</h3>
+      <p>Allow the traffic (security group, firewall), use an address that is reachable from where the script runs, or set the proxy. Keep a short connect timeout, separate from the read timeout: <code>timeout=(5, 30)</code>.</p>
+      <h3>Prevent</h3>
+      <p>Test connectivity from new hosts and subnets before the first job runs, and report unreachable services clearly instead of retrying for ever.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/timeout">Hangs for ever</a>, then take <a href="index.html#path/07">Level 07 · HTTP and APIs</a>. Interactive version: <a href="index.html#fix/connecttimeout">#fix/connecttimeout</a>.</p>
     </section>
     <section class="card fix" id="sslverify">
       <h2>SSLError: CERTIFICATE_VERIFY_FAILED</h2>
@@ -703,6 +931,305 @@ resp.headers.get('Retry-After')</code></pre>
       <h3>Prevent</h3>
       <p>One shared retry helper with backoff and jitter for every API client.</p>
       <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/backoff">Retries take the API down</a>, <a href="index.html#play/pagination">Only the first 100</a>, then take <a href="index.html#path/07">Level 07 · HTTP and APIs</a>. Interactive version: <a href="index.html#fix/http429">#fix/http429</a>.</p>
+    </section>
+    <section class="card fix" id="addrinuse">
+      <h2>OSError: [Errno 98] Address already in use</h2>
+      <pre class="err-text"><code>OSError: [Errno 98] Address already in use</code></pre>
+      <h3>Symptom</h3>
+      <p>A small server, exporter or test fixture cannot start on its port. macOS says <code>[Errno 48]</code>.</p>
+      <h3>Why it happens</h3>
+      <ul>
+        <li>Another process, often an older copy of the same script, already listens on the port</li>
+        <li>The previous run's socket is in TIME_WAIT and the server does not set SO_REUSEADDR</li>
+      </ul>
+      <h3>Confirm</h3>
+      <pre><code>ss -ltnp 'sport = :9100'
+lsof -i :9100</code></pre>
+      <h3>Fix</h3>
+      <p>Stop the old process or choose another port; for a socket you create yourself, set <code>sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)</code> before bind (socketserver: <code>allow_reuse_address = True</code>).</p>
+      <h3>Prevent</h3>
+      <p>Run services under systemd so only one copy runs, and make the port a setting.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/07">Level 07 · HTTP and APIs</a>. Interactive version: <a href="index.html#fix/addrinuse">#fix/addrinuse</a>.</p>
+    </section>
+    <section class="card fix" id="mysqldenied">
+      <h2>MySQL 1045: Access denied for user</h2>
+      <pre class="err-text"><code>pymysql.err.OperationalError: (1045, &quot;Access denied for user 'app'@'10.0.3.15' (using password: YES)&quot;)</code></pre>
+      <h3>Symptom</h3>
+      <p>Connecting to MySQL or MariaDB fails at once, from the script but perhaps not from your shell. <code>(using password: NO)</code> means no password was sent at all; code 1698 with the same message is root on a server that signs root in through the Unix socket.</p>
+      <h3>Why it happens</h3>
+      <ul>
+        <li>The password is wrong or was rotated, or the variable that holds it is empty or not set under cron, CI or the container</li>
+        <li>MySQL accounts are user@host: 'app'@'localhost' and 'app'@'%' are different accounts with their own passwords, and the most specific match for where you connect from is used</li>
+        <li>The mysql client and mysqlclient reach localhost through the Unix socket and 127.0.0.1 through TCP, so the two can match different accounts</li>
+        <li>Root on Debian, Ubuntu and MariaDB uses the unix_socket or auth_socket plugin, so a password login as root is refused (1698)</li>
+      </ul>
+      <h3>Confirm</h3>
+      <pre><code>mysql -h db.example.internal -u app -p -e 'SELECT CURRENT_USER()'   # the same host, user and password as the script
+python3 -c &quot;import os; print(repr(os.environ.get('DB_USER')), bool(os.environ.get('DB_PASSWORD')))&quot;   # set? without printing the password
+SELECT user, host, plugin FROM mysql.user WHERE user = 'app';   # as an administrator</code></pre>
+      <h3>Fix</h3>
+      <p>Use the account that matches where the script connects from, with its current password from the environment or a secret store. As an administrator, create or correct it: <code>CREATE USER 'app'@'10.0.3.%' IDENTIFIED BY ...</code> and <code>GRANT SELECT, INSERT ON shop.* TO 'app'@'10.0.3.%'</code>. For root, create an application user instead of changing root's plugin.</p>
+      <h3>Prevent</h3>
+      <p>One database user per application with only the privileges it needs, credentials from the environment or a secret store, and a start-up check that fails with one clear line when they are missing.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/05">Level 05 · Command-line tools</a>. Interactive version: <a href="index.html#fix/mysqldenied">#fix/mysqldenied</a>.</p>
+    </section>
+    <section class="card fix" id="mysqlconnect">
+      <h2>MySQL 2003: Can't connect to MySQL server</h2>
+      <pre class="err-text"><code>pymysql.err.OperationalError: (2003, &quot;Can't connect to MySQL server on 'db.example.internal' ([Errno 111] Connection refused)&quot;)</code></pre>
+      <h3>Symptom</h3>
+      <p>The connection fails before any login. <code>Connection refused</code> comes back at once; <code>timed out</code> after a pause; 2002 <code>Can't connect to local MySQL server through socket</code> when connecting to localhost.</p>
+      <h3>Why it happens</h3>
+      <ul>
+        <li>The server is not running, or the host or port (3306) is wrong</li>
+        <li>The server listens on 127.0.0.1 only (<code>bind-address</code> in its configuration), so other hosts are refused</li>
+        <li>A firewall or security group drops the traffic: a time-out rather than a refusal</li>
+        <li>For localhost, the client uses the Unix socket, and the socket path differs from the server's or the server is down</li>
+      </ul>
+      <h3>Confirm</h3>
+      <pre><code>python3 scripts/port_check.py db.example.internal:3306
+ss -ltnp | grep 3306   # on the server: which address does it listen on?
+systemctl status mysql   # or mariadb
+grep -rn bind-address /etc/mysql/</code></pre>
+      <h3>Fix</h3>
+      <p>Start the server or use the right host and port; to accept other hosts, set bind-address to the private interface and allow only the application's hosts in the firewall. For the socket error, connect to 127.0.0.1 or pass the server's socket path (<code>unix_socket=</code>).</p>
+      <h3>Prevent</h3>
+      <p>A connect timeout on every connection (<code>connect_timeout=5</code>), a port check after each deploy, and the database host and port in configuration per environment.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/07">Level 07 · HTTP and APIs</a>. Interactive version: <a href="index.html#fix/mysqlconnect">#fix/mysqlconnect</a>.</p>
+    </section>
+    <section class="card fix" id="mysqlnodb">
+      <h2>MySQL 1049: Unknown database</h2>
+      <pre class="err-text"><code>pymysql.err.OperationalError: (1049, &quot;Unknown database 'shop_prod'&quot;)</code></pre>
+      <h3>Symptom</h3>
+      <p>Login works, but the database named in the connection settings is not there.</p>
+      <h3>Why it happens</h3>
+      <ul>
+        <li>A typo, or the name for another environment (shop_prod and shop)</li>
+        <li>The database was never created on this server: provisioning or the first migration has not run</li>
+        <li>Database names are case-sensitive on Linux servers (Shop is not shop)</li>
+      </ul>
+      <h3>Confirm</h3>
+      <pre><code>mysql -h db.example.internal -u app -p -e 'SHOW DATABASES'   # only those the user may see
+env | grep -o '^DB_[A-Z_]*'</code></pre>
+      <h3>Fix</h3>
+      <p>Use the right name for this environment, or create it: <code>CREATE DATABASE shop CHARACTER SET utf8mb4;</code> and grant the application user access to it.</p>
+      <h3>Prevent</h3>
+      <p>Create databases in provisioning code, and keep the database name in configuration per environment.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/05">Level 05 · Command-line tools</a>. Interactive version: <a href="index.html#fix/mysqlnodb">#fix/mysqlnodb</a>.</p>
+    </section>
+    <section class="card fix" id="mysqltoomany">
+      <h2>MySQL 1040: Too many connections</h2>
+      <pre class="err-text"><code>pymysql.err.OperationalError: (1040, 'Too many connections')</code></pre>
+      <h3>Symptom</h3>
+      <p>New connections are refused while the server is busy, often for every application sharing the database.</p>
+      <h3>Why it happens</h3>
+      <ul>
+        <li>Connections opened per request, thread or loop and never closed</li>
+        <li>Pools in many processes and workers add up to more than <code>max_connections</code> (default 151)</li>
+        <li>Idle connections held for hours, kept until <code>wait_timeout</code></li>
+      </ul>
+      <h3>Confirm</h3>
+      <pre><code>SHOW VARIABLES LIKE 'max_connections';
+SHOW STATUS LIKE 'Threads_connected';
+SELECT user, host, command, time FROM information_schema.processlist ORDER BY time DESC LIMIT 20;</code></pre>
+      <h3>Fix</h3>
+      <p>Close every connection in a finally block (or <code>contextlib.closing</code>); use one small pool per process and size it so processes × pool size stays well under max_connections; limit worker threads to what the database can take.</p>
+      <h3>Prevent</h3>
+      <p>Alert on Threads_connected against max_connections, and size concurrency from the scarcest shared resource.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/pool">Too many clients already</a>, then take <a href="index.html#path/09">Level 09 · Concurrency</a>. Interactive version: <a href="index.html#fix/mysqltoomany">#fix/mysqltoomany</a>.</p>
+    </section>
+    <section class="card fix" id="mysqlgone">
+      <h2>MySQL 2006 / 2013: server has gone away, lost connection during query</h2>
+      <pre class="err-text"><code>pymysql.err.OperationalError: (2013, 'Lost connection to MySQL server during query')</code></pre>
+      <h3>Symptom</h3>
+      <p>A long-running job or service fails on its first query after a quiet period, or on one very large query; <code>(2006, 'MySQL server has gone away')</code> is the same family.</p>
+      <h3>Why it happens</h3>
+      <ul>
+        <li>The connection sat idle longer than the server's <code>wait_timeout</code> (8 hours by default) or a proxy's, NAT's or load balancer's idle timeout</li>
+        <li>A query or row larger than <code>max_allowed_packet</code></li>
+        <li>The server restarted, failed over, or was killed</li>
+      </ul>
+      <h3>Confirm</h3>
+      <pre><code>SHOW VARIABLES LIKE 'wait_timeout';
+SHOW VARIABLES LIKE 'max_allowed_packet';
+journalctl -u mysql --since '1 hour ago'   # on the server: a restart?</code></pre>
+      <h3>Fix</h3>
+      <p>Do not keep connections idle across long waits: connect per run, or check before use (<code>conn.ping(reconnect=True)</code> in PyMySQL; <code>pool_pre_ping=True</code> and <code>pool_recycle</code> below the idle timeout in SQLAlchemy). Send large data in batches, or raise max_allowed_packet on the server.</p>
+      <h3>Prevent</h3>
+      <p>Pools that test connections before use, and a retry for work that is safe to repeat.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/07">Level 07 · HTTP and APIs</a>. Interactive version: <a href="index.html#fix/mysqlgone">#fix/mysqlgone</a>.</p>
+    </section>
+    <section class="card fix" id="pgauth">
+      <h2>PostgreSQL: password authentication failed for user</h2>
+      <pre class="err-text"><code>psycopg2.OperationalError: connection to server at &quot;db.example.internal&quot; (10.0.3.20), port 5432 failed: FATAL:  password authentication failed for user &quot;app&quot;</code></pre>
+      <h3>Symptom</h3>
+      <p>The server is reachable, but the login is refused; often right after a password rotation, or only under cron or in CI. <code>fe_sendauth: no password supplied</code> means the client sent none.</p>
+      <h3>Why it happens</h3>
+      <ul>
+        <li>The password is wrong or was rotated, or its variable is empty in this environment</li>
+        <li>~/.pgpass is ignored when its group or others can read it (it needs mode 0600), or the job runs as another user with another HOME</li>
+        <li>A password with @, : or / inside a postgresql:// URL that is not percent-encoded</li>
+        <li>The server requires scram-sha-256 but the role's password was stored as MD5 before an upgrade</li>
+      </ul>
+      <h3>Confirm</h3>
+      <pre><code>psql &quot;host=db.example.internal port=5432 dbname=shop user=app&quot; -c 'SELECT current_user'
+ls -l ~/.pgpass
+SELECT rolname, rolpassword LIKE 'SCRAM%' AS scram FROM pg_authid WHERE rolname = 'app';   # as a superuser</code></pre>
+      <h3>Fix</h3>
+      <p>Give the job the current password from the environment or a secret store; pass connection settings as keyword arguments, or encode the password with <code>urllib.parse.quote_plus</code> in a URL; after a switch to scram-sha-256, set the role's password again (<code>\password app</code> in psql).</p>
+      <h3>Prevent</h3>
+      <p>Rotate passwords through the secret store that the jobs read, and check the database login at start-up so a rotation fails loudly.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/checktrue">Backup complete (it was not)</a>, then take <a href="index.html#path/05">Level 05 · Command-line tools</a>. Interactive version: <a href="index.html#fix/pgauth">#fix/pgauth</a>.</p>
+    </section>
+    <section class="card fix" id="pgconnect">
+      <h2>PostgreSQL: could not connect to server: Connection refused</h2>
+      <pre class="err-text"><code>psycopg2.OperationalError: connection to server at &quot;db.example.internal&quot; (10.0.3.20), port 5432 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?</code></pre>
+      <h3>Symptom</h3>
+      <p>No login is attempted: the connection itself fails. Older clients say <code>could not connect to server: Connection refused</code>; a local socket that is not there gives <code>connection to server on socket &quot;/var/run/postgresql/.s.PGSQL.5432&quot; failed: No such file or directory</code>; a firewall that drops traffic gives <code>timeout expired</code>.</p>
+      <h3>Why it happens</h3>
+      <ul>
+        <li>The server is not running, or the host or port (5432) is wrong</li>
+        <li>The server listens on localhost only: <code>listen_addresses</code> defaults to localhost</li>
+        <li>A firewall or security group drops the traffic (a time-out, not a refusal)</li>
+        <li>No host given, so the client uses the local Unix socket; or <code>localhost</code> inside a container, which is the container itself</li>
+      </ul>
+      <h3>Confirm</h3>
+      <pre><code>pg_isready -h db.example.internal -p 5432
+python3 scripts/port_check.py db.example.internal:5432
+ss -ltnp | grep 5432   # on the server
+psql -c 'SHOW listen_addresses'   # on the server</code></pre>
+      <h3>Fix</h3>
+      <p>Start the server or use the right host and port; to accept other hosts, set <code>listen_addresses</code> to the private interface, add a pg_hba.conf line for the application's network, restart, and allow only those hosts in the firewall. In containers, connect to the database's service name, not localhost.</p>
+      <h3>Prevent</h3>
+      <p><code>connect_timeout=5</code> on every connection, pg_isready in health checks, and host and port in configuration per environment.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/07">Level 07 · HTTP and APIs</a>. Interactive version: <a href="index.html#fix/pgconnect">#fix/pgconnect</a>.</p>
+    </section>
+    <section class="card fix" id="pgnodb">
+      <h2>PostgreSQL: FATAL: database does not exist</h2>
+      <pre class="err-text"><code>psycopg2.OperationalError: connection to server at &quot;db.example.internal&quot; (10.0.3.20), port 5432 failed: FATAL:  database &quot;shop_prod&quot; does not exist</code></pre>
+      <h3>Symptom</h3>
+      <p>The server answers and the user is known, but the database named in the connection is not there.</p>
+      <h3>Why it happens</h3>
+      <ul>
+        <li>A typo, or the name for another environment</li>
+        <li>No database given, so the client uses one named after the user</li>
+        <li>The database was created with a quoted name in capitals (&quot;Shop&quot;); unquoted names are folded to lower case</li>
+        <li>It exists on another server, cluster or port</li>
+      </ul>
+      <h3>Confirm</h3>
+      <pre><code>psql -h db.example.internal -U app -d postgres -c '\l'
+env | grep -E '^PG(DATABASE|HOST|PORT)='</code></pre>
+      <h3>Fix</h3>
+      <p>Name the right database (<code>dbname=shop</code>), or create it: <code>createdb -h db.example.internal -O app shop</code>.</p>
+      <h3>Prevent</h3>
+      <p>Create databases in provisioning code and keep the name in configuration per environment.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/05">Level 05 · Command-line tools</a>. Interactive version: <a href="index.html#fix/pgnodb">#fix/pgnodb</a>.</p>
+    </section>
+    <section class="card fix" id="pgssl">
+      <h2>PostgreSQL: no pg_hba.conf entry for host ... no encryption (SSL required)</h2>
+      <pre class="err-text"><code>psycopg2.OperationalError: connection to server at &quot;db.example.internal&quot; (10.0.3.20), port 5432 failed: FATAL:  no pg_hba.conf entry for host &quot;10.0.3.15&quot;, user &quot;app&quot;, database &quot;shop&quot;, no encryption</code></pre>
+      <h3>Symptom</h3>
+      <p>The server refuses before checking any password. Older servers end the line with <code>SSL off</code>; some managed services answer <code>SSL connection is required</code> instead.</p>
+      <h3>Why it happens</h3>
+      <ul>
+        <li>The server accepts this client only over TLS (hostssl lines; on Amazon RDS, the rds.force_ssl parameter) and the client connected without it (sslmode=disable, or a driver default)</li>
+        <li>There is no pg_hba.conf line for this client's address, user and database at all: the end of the message (no encryption, or SSL encryption) says how the client connected</li>
+        <li>The client's address is not what you expect (a new subnet, NAT, a container network)</li>
+      </ul>
+      <h3>Confirm</h3>
+      <pre><code>psql &quot;host=db.example.internal dbname=shop user=app sslmode=require&quot; -c 'SELECT ssl, version FROM pg_stat_ssl WHERE pid = pg_backend_pid()'
+env | grep -E '^PGSSL'
+psql -c 'SELECT type, database, user_name, address FROM pg_hba_file_rules'   # on the server, as a superuser</code></pre>
+      <h3>Fix</h3>
+      <p>Connect with TLS and check the server's certificate: <code>psycopg2.connect(..., sslmode=&quot;verify-full&quot;, sslrootcert=&quot;/etc/ssl/certs/db-ca.pem&quot;)</code> (sslmode=require encrypts but does not verify). On a server you run, add a hostssl line for the application's network and reload (<code>SELECT pg_reload_conf()</code>).</p>
+      <h3>Prevent</h3>
+      <p>sslmode=verify-full in every connection setting, the provider's CA bundle shipped with the application, and pg_hba.conf managed as code.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/12">Level 12 · Security for automation</a>. Interactive version: <a href="index.html#fix/pgssl">#fix/pgssl</a>.</p>
+    </section>
+    <section class="card fix" id="pgtoomany">
+      <h2>PostgreSQL: sorry, too many clients already</h2>
+      <pre class="err-text"><code>psycopg.OperationalError: connection failed: connection to server at &quot;10.0.3.20&quot;, port 5432 failed: FATAL:  sorry, too many clients already</code></pre>
+      <h3>Symptom</h3>
+      <p>New connections are refused for every application sharing the server, often after a new job or more workers start; or <code>remaining connection slots are reserved</code> for administrators.</p>
+      <h3>Why it happens</h3>
+      <ul>
+        <li>Thread or process pools in which each worker opens its own connection</li>
+        <li>Connections that are never closed, or left idle in a transaction</li>
+        <li>More processes × pool size than <code>max_connections</code> (default 100)</li>
+      </ul>
+      <h3>Confirm</h3>
+      <pre><code>psql -c 'SHOW max_connections'
+psql -c 'SELECT state, count(*) FROM pg_stat_activity GROUP BY state'
+psql -c 'SELECT usename, application_name, count(*) FROM pg_stat_activity GROUP BY 1, 2 ORDER BY 3 DESC'</code></pre>
+      <h3>Fix</h3>
+      <p>Bound concurrency to what the database allows: a small pool per process (psycopg_pool or SQLAlchemy) shared by its threads, connections closed with <code>with</code>, and PgBouncer in front when many processes connect. Set idle_in_transaction_session_timeout so forgotten transactions end.</p>
+      <h3>Prevent</h3>
+      <p>Alert on connections against max_connections, and leave room for the other applications and for administrators.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/pool">Too many clients already</a>, then take <a href="index.html#path/09">Level 09 · Concurrency</a>. Interactive version: <a href="index.html#fix/pgtoomany">#fix/pgtoomany</a>.</p>
+    </section>
+    <section class="card fix" id="sqlitelocked">
+      <h2>sqlite3.OperationalError: database is locked</h2>
+      <pre class="err-text"><code>sqlite3.OperationalError: database is locked</code></pre>
+      <h3>Symptom</h3>
+      <p>A script that writes to SQLite fails after waiting about five seconds, when another job, thread or tool uses the same file.</p>
+      <h3>Why it happens</h3>
+      <ul>
+        <li>Another connection holds a write transaction longer than this one's timeout (5 seconds by default): a transaction never committed, or a long batch</li>
+        <li>Overlapping cron runs, or several threads or processes writing at once</li>
+        <li>A database browser left open on the file</li>
+        <li>The file is on a network file system (NFS, SMB), where locking is unreliable</li>
+      </ul>
+      <h3>Confirm</h3>
+      <pre><code>fuser -v jobs.db   # or: lsof jobs.db
+ls -l jobs.db*   # a -journal or -wal file next to it
+sqlite3 jobs.db 'PRAGMA journal_mode;'</code></pre>
+      <h3>Fix</h3>
+      <p>Commit promptly (<code>with conn:</code> commits or rolls back the transaction; it does not close the connection); allow a longer wait with <code>sqlite3.connect(path, timeout=30)</code>; switch to WAL (<code>PRAGMA journal_mode=WAL</code>) so readers do not block the writer; keep one writer at a time.</p>
+      <h3>Prevent</h3>
+      <p>Keep SQLite on local disk, stop cron runs from overlapping (<code>flock -n /run/lock/job.lock python3 job.py</code>), and move to a database server when many processes write.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/09">Level 09 · Concurrency</a>. Interactive version: <a href="index.html#fix/sqlitelocked">#fix/sqlitelocked</a>.</p>
+    </section>
+    <section class="card fix" id="sqlapool">
+      <h2>SQLAlchemy: QueuePool limit of size 5 overflow 10 reached, connection timed out</h2>
+      <pre class="err-text"><code>sqlalchemy.exc.TimeoutError: QueuePool limit of size 5 overflow 10 reached, connection timed out, timeout 30.00 (Background on this error at: https://sqlalche.me/e/20/3o7r)</code></pre>
+      <h3>Symptom</h3>
+      <p>Requests or workers hang for 30 seconds and then fail, while the database itself is fine.</p>
+      <h3>Why it happens</h3>
+      <ul>
+        <li>Connections or sessions are checked out and never returned: a Session not closed, <code>engine.connect()</code> without <code>with</code></li>
+        <li>More threads or tasks than pool_size + max_overflow (5 + 10 by default) need a connection at once</li>
+        <li>Slow queries or long transactions hold connections</li>
+        <li>A new engine created per request, each with its own pool</li>
+      </ul>
+      <h3>Confirm</h3>
+      <pre><code>print(engine.pool.status())
+create_engine(url, echo_pool=&quot;debug&quot;)   # logs every checkout and return</code></pre>
+      <h3>Fix</h3>
+      <p>Return connections: <code>with Session(engine) as session:</code> and <code>with engine.connect() as conn:</code>; create one engine per process; size pool_size and max_overflow to the real concurrency, within the database's connection limit.</p>
+      <h3>Prevent</h3>
+      <p>One engine per process, sessions scoped to a unit of work, and pool usage in your metrics.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/pool">Too many clients already</a>, then take <a href="index.html#path/09">Level 09 · Concurrency</a>. Interactive version: <a href="index.html#fix/sqlapool">#fix/sqlapool</a>.</p>
+    </section>
+    <section class="card fix" id="dbdriver">
+      <h2>No module named 'MySQLdb' or 'psycopg2': database driver not installed</h2>
+      <pre class="err-text"><code>ModuleNotFoundError: No module named 'MySQLdb'</code></pre>
+      <h3>Symptom</h3>
+      <p>Often raised from SQLAlchemy's create_engine: <code>mysql://</code> uses the mysqlclient driver (imported as MySQLdb) and <code>postgresql://</code> uses psycopg2, unless the URL names another driver.</p>
+      <h3>Why it happens</h3>
+      <ul>
+        <li>The driver is not installed in the interpreter that runs the script</li>
+        <li>The import name differs from the package: MySQLdb is mysqlclient, mysql.connector is mysql-connector-python, psycopg is psycopg (version 3)</li>
+        <li><code>pip install psycopg2</code> builds from source and needs pg_config (&quot;pg_config executable not found&quot;); mysqlclient needs the MySQL client headers and a compiler</li>
+        <li>A <code>postgres://</code> URL: SQLAlchemy 1.4 and later only know <code>postgresql://</code> (&quot;Can't load plugin: sqlalchemy.dialects:postgres&quot;)</li>
+      </ul>
+      <h3>Confirm</h3>
+      <pre><code>python3 -c 'import sys; print(sys.executable)'
+python3 -m pip show mysqlclient PyMySQL psycopg2-binary psycopg</code></pre>
+      <h3>Fix</h3>
+      <p>Install the driver into the environment that runs the script (<code>.venv/bin/pip install PyMySQL</code> or <code>&quot;psycopg[binary]&quot;</code>), and name it in the URL: <code>mysql+pymysql://...</code> or <code>postgresql+psycopg://...</code>. Rewrite <code>postgres://</code> to <code>postgresql://</code>.</p>
+      <h3>Prevent</h3>
+      <p>The driver pinned in requirements.txt next to SQLAlchemy, and binary wheels where you cannot build.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/pkgname">No matching distribution for yaml</a>, then take <a href="index.html#path/10">Level 10 · Packaging and environments</a>. Interactive version: <a href="index.html#fix/dbdriver">#fix/dbdriver</a>.</p>
     </section>
     <section class="card fix" id="calledprocess">
       <h2>CalledProcessError: returned non-zero exit status</h2>

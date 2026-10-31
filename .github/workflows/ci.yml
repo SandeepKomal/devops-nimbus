@@ -44,6 +44,8 @@ jobs:
         run: node site-tests/check_playground.js
       - name: Script X-ray
         run: node site-tests/check_xray.js
+      - name: Troubleshoot search gives the right answer or says it has none
+        run: node site-tests/check_fix_search.js
       - name: problems.html is in sync with the data
         run: node site-tests/check_problems.js
       - name: Fuzz the evaluator and the X-ray

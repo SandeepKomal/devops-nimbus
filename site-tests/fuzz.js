@@ -2,7 +2,8 @@
 // evaluator and at the X-ray. Any exception fails. Run with: node site-tests/fuzz.js [rounds]
 "use strict";
 const assert = require("assert");
-const { sim, xray, Q } = require("./load");
+const { sim, xray, Q, fixSearch } = require("./load");
+const corpus = require("./fix_corpus.json");
 const { SCENARIOS, evaluate, solution, applyEdits } = sim;
 
 let seed = 20261030;
@@ -44,4 +45,14 @@ for (const t of ["", "\n\n", "(((((", "'''", "\"", "\\", ")]}", "x".repeat(5000)
   xray.explain(t);
   for (const s of SCENARIOS) evaluate(s, t);
 }
-console.log(`fuzz ok: ${rounds} mangled scripts, no exceptions`);
+// The Troubleshoot search: mangled errors never throw and always give a well-formed result.
+const errors = [...corpus.on, ...corpus.off].map((c) => c.text);
+for (let r = 0; r < rounds; r++) {
+  const t = rand(10) === 0 ? Array.from({ length: rand(400) }, () => String.fromCharCode(rand(0x2fff))).join("") : mutate(pick(errors));
+  const res = fixSearch.search(t, Q.doctor);
+  assert.ok(res === null || (["answer", "related", "keyword"].includes(res.mode) && Array.isArray(res.hits) && res.related.length <= 3 && (res.mode !== "answer" || res.hits.length)), JSON.stringify(t));
+}
+const started = Date.now();
+fixSearch.search(errors.join("\n").repeat(20), Q.doctor);
+assert.ok(Date.now() - started < 2000, "a very long paste is searched quickly");
+console.log(`fuzz ok: ${rounds} mangled scripts and ${rounds} mangled errors, no exceptions`);

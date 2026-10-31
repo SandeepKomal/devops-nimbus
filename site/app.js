@@ -334,34 +334,36 @@
   // --- troubleshooting reference ----------------------------------------------------
 
   const fixById = (id) => Q.doctor.find((d) => d.id === id);
-  const words = (s) => s.toLowerCase().split(/[^a-z0-9_.'-]+/).filter((w) => w.length > 2);
-  // Scores entries against free text: an error message, a traceback or a few words.
-  function searchFixes(text) {
-    const q = words(text);
-    if (!q.length) return null;
-    const lower = text.toLowerCase();
-    return Q.doctor.map((d) => {
-      const hay = [d.title, d.error, d.symptom, ...d.cause].join(" ").toLowerCase();
-      let s = q.filter((w) => hay.includes(w)).length;
-      const head = d.error.split("\n")[0].toLowerCase().replace(/'[^']*'/g, "").replace(/\s+/g, " ").trim();
-      if (head.length > 12 && lower.includes(head.slice(0, Math.min(40, head.length)))) s += 20;
-      if (lower.includes(d.title.toLowerCase().split(":")[0])) s += 5;
-      return [d, s];
-    }).filter(([, s]) => s > 0).sort((a, b) => b[1] - a[1]).map(([d]) => d);
-  }
+  // Lists entries for what was typed or pasted (fixsearch.js decides what counts as a match).
+  // An answer opens only when the search can stand behind it; otherwise it says so plainly.
   function renderFixList() {
-    const q = $("#fix-q").value;
-    const hits = searchFixes(q);
-    const index = new Map(Q.doctor.map((d) => [d.id, d]));
-    if (hits) {
-      $("#fix-list").replaceChildren(h("div.doctor-group", null, h("div.doctor-group-name", null, hits.length ? "Best matches" : "No match"),
-        h("div.doctor-group-items", null, hits.slice(0, 8).map((d) => h("a.chip", { href: "#fix/" + d.id }, d.title)))));
-      if (hits.length && q.length > 25) showFix(hits[0].id, false);
+    const found = window.PYFixSearch.search($("#fix-q").value, Q.doctor);
+    const list = $("#fix-list");
+    const chips = (ds) => h("div.doctor-group-items", null, ds.map((d) => h("a.chip", { href: "#fix/" + d.id }, d.title)));
+    const group = (name, ds) => h("div.doctor-group", null, h("div.doctor-group-name", null, name), chips(ds));
+    if (!found) {
+      const index = new Map(Q.doctor.map((d) => [d.id, d]));
+      list.replaceChildren(...Q.doctorGroups.map(([name, ids]) => h("div.doctor-group", null,
+        h("div.doctor-group-name", null, name, h("span.count", null, String(ids.length))),
+        h("div.doctor-group-items", null, ids.map((id) => h("a.chip", { href: "#fix/" + id }, index.get(id).title))))));
       return;
     }
-    $("#fix-list").replaceChildren(...Q.doctorGroups.map(([name, ids]) => h("div.doctor-group", null,
-      h("div.doctor-group-name", null, name, h("span.count", null, String(ids.length))),
-      h("div.doctor-group-items", null, ids.map((id) => h("a.chip", { href: "#fix/" + id }, index.get(id).title))))));
+    if (found.mode === "answer") {
+      list.replaceChildren(group("Best match", found.hits.slice(0, 1)), ...(found.hits.length > 1 ? [group("Also close", found.hits.slice(1, 4))] : []));
+      showFix(found.hits[0].id, false);
+      return;
+    }
+    // Never leave an earlier answer under a search it does not answer.
+    $("#fix-out").replaceChildren();
+    if (found.mode === "keyword") {
+      list.replaceChildren(found.hits.length ? group("Entries that mention this", found.hits.slice(0, 8))
+        : h("p.fix-none-line", null, "No entry mentions this. Try a few words from the error, or paste the whole message."));
+      return;
+    }
+    list.replaceChildren(h("div.fix-none", { role: "status" },
+      h("h3", null, "No exact answer for this error yet"),
+      h("p", null, "Search with the key line of the error: usually the last line of the traceback, the one that names the exception."),
+      found.related.length ? group("Related, may not apply", found.related) : null));
   }
   function showFix(id, scroll) {
     const d = fixById(id);
@@ -469,6 +471,16 @@
   $("#xray-clear").addEventListener("click", () => { $("#xray-input").value = ""; $("#xray-result").hidden = true; $("#xray-error").hidden = true; $("#xray-input").focus(); });
   $("#xray-examples").replaceChildren(...Q.xrayExamples.map((x) => h("button.pill.small-pill", { type: "button", onclick: () => { $("#xray-input").value = x.text; need("xray").then(explainPasted); } }, x.name)));
   $("#fix-q").addEventListener("input", renderFixList);
+  // These are one-line fields, which drop the line breaks of a pasted traceback and glue its
+  // lines together; paste with spaces instead, so every line stays readable to the search.
+  for (const id of ["#fix-q", "#door-q"]) $(id).addEventListener("paste", (e) => {
+    const text = e.clipboardData && e.clipboardData.getData("text");
+    if (!text || !/[\r\n]/.test(text)) return;
+    e.preventDefault();
+    const el = e.currentTarget;
+    el.setRangeText(text.replace(/\s*[\r\n]+\s*/g, " ").trim(), el.selectionStart, el.selectionEnd, "end");
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  });
   // The home page's "Something broken?" box hands the pasted error to Troubleshoot.
   // Search once route() has shown the tab, since visiting #fix clears the answer.
   const doorGo = () => {
