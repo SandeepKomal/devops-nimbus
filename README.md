@@ -42,7 +42,7 @@ The [DevOps Nimbus Ansible site](https://sandeepkomal.github.io/Ansible/) turns 
 - **Playground:** 43 real incidents (UNREACHABLE hosts, missing sudo passwords, undefined variables, Vault, handlers that never fire, rolling updates that take every host down) on a simulated fleet, with real `ansible` and `ansible-playbook` output.
 - **Path:** 14 levels from the first ping to production, each with a lab that uses the playbooks in this repository.
 - **Playbook X-ray:** paste a playbook to get every line explained and risky patterns flagged.
-- **Troubleshoot:** paste an Ansible error to get its cause, how to confirm it, the fix and how to prevent it. A plain copy is in [site/problems.html](site/problems.html).
+- **Troubleshoot:** paste an Ansible error to get its cause, how to confirm it, the fix and how to prevent it. It covers 68 errors and shows an answer only when it recognises the error line; otherwise it says it has no exact answer yet. A plain copy is in [site/problems.html](site/problems.html).
 - **Quiz, cheat sheet and architecture** pages.
 - **Scoreboard:** a score with ranks, a skill radar, learning uptime and on-call shifts against the clock; download your progress as a file and load it back on another browser.
 

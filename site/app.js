@@ -352,7 +352,8 @@
 
   // --- troubleshooting reference -----------------------------------------------------------
 
-  const search = (q) => window.AQSearch(Q.doctor, q);
+  // Only a strong match is shown or opened as the answer; see search.js.
+  const search = (q) => window.AQSearch.analyse(Q.doctor, q);
 
   function renderDoctorList() {
     const index = new Map(Q.doctor.map((d, i) => [d.id, i]));
@@ -360,12 +361,23 @@
       h("div.doctor-group-name", null, name, h("span.count", null, String(ids.length))),
       h("div.doctor-group-items", null, ids.map((id) => h("button.chip", { type: "button", "data-id": id, "aria-pressed": "false", onclick: () => { location.hash = "fix/" + id; } }, Q.doctor[index.get(id)].title))))));
   }
-  function renderHits() {
+  // open: show the answer itself when the match is strong (the home page's box does).
+  function renderHits(open) {
     const q = $("#doctor-q").value;
-    const hits = search(q);
-    $("#doctor-hits").replaceChildren(...(!q.trim() ? [] : hits.length
-      ? [h("p.muted.small", null, `${hits.length} closest match${hits.length === 1 ? "" : "es"}`), h("ul.hit-list", null, hits.map((i) => h("li", null, h("button", { type: "button", onclick: () => { location.hash = "fix/" + Q.doctor[i].id; } }, h("strong", null, Q.doctor[i].title), h("span", null, Q.doctor[i].symptom)))))]
-      : [h("p.muted", null, "No entry matches. Paste the msg part of the error, or try a word such as unreachable, sudo, vault, handler or undefined.")]));
+    const { strong, related } = search(q);
+    const hit = (i) => h("li", null, h("button", { type: "button", onclick: () => { location.hash = "fix/" + Q.doctor[i].id; } }, h("strong", null, Q.doctor[i].title), h("span", null, Q.doctor[i].symptom)));
+    // An answer left open from an earlier search must not look like the answer to this one.
+    const shown = $("#doctor-out .answer");
+    if (q.trim() && shown && !strong.some((i) => shown.id === "fix-" + Q.doctor[i].id)) $("#doctor-out").replaceChildren();
+    $("#doctor-hits").replaceChildren(...(!q.trim() ? [] : strong.length
+      ? [h("p.muted.small", null, "Best match"), h("ul.hit-list", null, hit(strong[0])),
+        ...(strong.length > 1 ? [h("p.muted.small", null, "Also matches this error"), h("ul.hit-list", null, strong.slice(1, 3).map(hit))] : [])]
+      : [h("div.no-answer", null,
+        h("h3", null, "No exact answer for this error yet"),
+        h("p.muted", null, "Search with the key line of the error, such as the msg text of a fatal: line."),
+        related.length ? h("div.related", null, h("span.muted.small", null, "Related, may not apply:"),
+          related.map((i) => h("button.chip", { type: "button", onclick: () => { location.hash = "fix/" + Q.doctor[i].id; } }, Q.doctor[i].title))) : null)]));
+    if (open && strong.length) location.hash = "fix/" + Q.doctor[strong[0]].id;
   }
   function renderDoctor(i) {
     const d = Q.doctor[i];
@@ -510,11 +522,20 @@
   for (const id of ["#xray-clear", "#xray-clear-2"]) $(id).addEventListener("click", clearPasted);
   $("#xray-input").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) explainPasted(); });
   $("#xray-example").addEventListener("click", () => { $("#xray-input").value = Q.xrayExample; explainPasted(); });
-  $("#doctor-q").addEventListener("input", renderHits);
-  // The home page's "Something broken?" box hands the pasted error to Troubleshoot.
-  const doorGo = go("doctor", () => { $("#doctor-q").value = $("#door-q").value; renderHits(); $("#doctor-q").focus(); });
+  $("#doctor-q").addEventListener("input", () => renderHits(false));
+  // The home page's "Something broken?" box hands the pasted error to Troubleshoot,
+  // which opens the answer only when the match is strong.
+  const doorGo = go("doctor", () => { $("#doctor-q").value = $("#door-q").value; $("#doctor-q").focus(); renderHits(true); });
   $("#door-go").addEventListener("click", doorGo);
   $("#door-q").addEventListener("keydown", (e) => { if (e.key === "Enter") doorGo(); });
+  // A one-line box drops line breaks and joins the words around them; keep them apart.
+  $("#door-q").addEventListener("paste", (e) => {
+    const text = e.clipboardData ? e.clipboardData.getData("text") : "";
+    if (!/[\r\n]/.test(text)) return;
+    e.preventDefault();
+    const el = e.currentTarget;
+    el.setRangeText(text.replace(/\s*[\r\n]+\s*/g, " ").trim(), el.selectionStart, el.selectionEnd, "end");
+  });
   $("#cheat-q").addEventListener("input", renderCheats);
   $("#forget").addEventListener("click", forgetEverything);
   $("#cheat-fill-box").open = matchMedia("(min-width: 721px)").matches || Object.keys(fills).length > 0;

@@ -32,3 +32,6 @@ jobs:
 
       - name: Site data and problems.html in sync
         run: node tests/check_site_data.js
+
+      - name: Troubleshoot search finds the right answer, or says it has none
+        run: node tests/check_search.js
