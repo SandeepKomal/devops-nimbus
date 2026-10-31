@@ -96,7 +96,7 @@
     // A short query names a topic or a tool: list the entries that mention all of it.
     const typed = raw.toLowerCase().split(/[^a-z0-9_./-]+/).filter((w) => w.length > 1);
     if (!raw.includes("\n") && typed.length && typed.length <= 3 && raw.length <= 40) {
-      const text = (d) => [d.title, d.error, d.symptom, ...d.cause, ...d.confirm, ...d.fix, d.prevent, d.group].join(" ").toLowerCase();
+      const text = (d) => [d.title, d.error, d.meaning, ...d.causes.flatMap((c) => [c.why, ...c.check, c.fix]), d.prevent, d.group].join(" ").toLowerCase();
       const topic = entries.filter((d) => typed.every((w) => text(d).includes(w)));
       if (topic.length) return { ...none, topic };
     }

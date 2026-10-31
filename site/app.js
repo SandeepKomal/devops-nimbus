@@ -364,15 +364,17 @@
     const d = Q.doctor.find((x) => x.id === id);
     if (!d) return;
     const lv = Q.levels.find((l) => l.id === d.level);
-    const list = (items) => h("ul", null, items.map((t) => h("li", null, ...rich(t))));
+    // Each cause is one block: why it gives this error, how to check, the fix for it.
+    const causes = h("ol.causes", null, d.causes.map((c) => h("li.cause", null,
+      h("p.cause-why", null, ...rich(c.why)),
+      h("p.cause-k", null, "Check"), h("pre", null, h("code", null, c.check.join("\n"))),
+      h("p.cause-k", null, "Fix"), h("p", null, ...rich(c.fix)))));
     $("#doctor-out").replaceChildren(h("article.card.fix", { id: "fix-" + d.id },
       h("div.fix-head", null, h("p.tag", null, d.group), copyLinkButton("fix/" + d.id)),
       h("h3", null, d.title),
       h("pre.fix-error", null, h("code", null, d.error)),
-      h("h4", null, "What you see"), h("p", null, ...rich(d.symptom)),
-      h("h4", null, "Why it happens"), list(d.cause),
-      h("h4", null, "Confirm it"), h("pre", null, h("code", null, d.confirm.join("\n"))),
-      h("h4", null, "Fix it"), list(d.fix),
+      h("h4", null, "What it means"), h("p", null, ...rich(d.meaning)),
+      h("h4", null, d.causes.length > 1 ? "Causes, most likely first" : "Cause"), causes,
       h("h4", null, "Prevent it"), h("p", null, ...rich(d.prevent)),
       // Fixing is the way in; the point is to learn it, so every answer ends in practice.
       h("div.learn-it", null,

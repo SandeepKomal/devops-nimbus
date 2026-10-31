@@ -36,7 +36,9 @@ ${rows.join(",\n")}
 function problems() {
   const { Q, titles } = load();
   const groups = [...new Set(Q.doctor.map((d) => d.group))];
-  const list = (items) => `<ul>${items.map((t) => `<li>${rich(t)}</li>`).join("")}</ul>`;
+  const causes = (cs) => `<ol class="causes">${cs.map((c) => `
+          <li class="cause"><p class="cause-why">${rich(c.why)}</p><p class="cause-k">Check</p><pre><code>${esc(c.check.join("\n"))}</code></pre><p class="cause-k">Fix</p><p>${rich(c.fix)}</p></li>`).join("")}
+        </ol>`;
   const entry = (d) => {
     const lv = Q.levels.find((l) => l.id === d.level);
     return `
@@ -44,14 +46,10 @@ function problems() {
         <p class="tag">${esc(d.group)}</p>
         <h3>${esc(d.title)}</h3>
         <pre class="fix-error"><code>${esc(d.error)}</code></pre>
-        <h4>What you see</h4>
-        <p>${rich(d.symptom)}</p>
-        <h4>Why it happens</h4>
-        ${list(d.cause)}
-        <h4>Confirm it</h4>
-        <pre><code>${esc(d.confirm.join("\n"))}</code></pre>
-        <h4>Fix it</h4>
-        ${list(d.fix)}
+        <h4>What it means</h4>
+        <p>${rich(d.meaning)}</p>
+        <h4>${d.causes.length > 1 ? "Causes, most likely first" : "Cause"}</h4>
+        ${causes(d.causes)}
         <h4>Prevent it</h4>
         <p>${rich(d.prevent)}</p>
         <p class="note"><strong>Now learn it:</strong> break and fix it yourself in ${d.scenarios.map((id) => `<a href="index.html#play/${id}">${esc(titles[id])}</a>`).join(" · ")}, then take <a href="index.html#path">Level ${lv.id} · ${esc(lv.title)}</a>. <a href="index.html#fix/${d.id}">Open in the interactive reference</a> · <a href="#${d.id}">Link to this answer</a></p>
@@ -63,10 +61,10 @@ function problems() {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="Common Linux errors and how to fix them: ${esc(Q.doctor.slice(0, 6).map((d) => d.title).join(", "))}, and ${Q.doctor.length - 6} more, each with the cause, how to confirm it, the fix and how to prevent it.">
+  <meta name="description" content="Common Linux errors and how to fix them: ${esc(Q.doctor.slice(0, 6).map((d) => d.title).join(", "))}, and ${Q.doctor.length - 6} more, each with what it means, every cause with a check and its fix, and how to prevent it.">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Linux errors and how to fix them">
-  <meta property="og:description" content="${Q.doctor.length} common Linux error messages, each with the cause, how to confirm it, the fix and how to prevent it.">
+  <meta property="og:description" content="${Q.doctor.length} common Linux error messages, each with what it means, every cause with a check and its fix, and how to prevent it.">
   <meta property="og:url" content="${Q.site}problems.html">
   <link rel="canonical" href="${Q.site}problems.html">
   <title>Linux errors and fixes</title>
@@ -95,7 +93,7 @@ function problems() {
   </header>
   <main class="wrap problems">
     <h1 class="big-title">Linux errors and how to fix them</h1>
-    <p class="lede">${Q.doctor.length} error messages and symptoms from real servers. Each answer gives the exact message, why it happens, how to confirm it, the fix, how to prevent it, and then a scenario to break and fix it yourself in the <a href="index.html#path">playground</a>. Generated from the site's data; the <a href="index.html#doctor">interactive reference</a> adds search by pasted error text.</p>
+    <p class="lede">${Q.doctor.length} error messages and symptoms from real servers. Each answer gives the exact message, what it means, every cause that prints it with a check that proves it and the fix for that cause, how to prevent it, and then a scenario to break and fix it yourself in the <a href="index.html#path">playground</a>. Generated from the site's data; the <a href="index.html#doctor">interactive reference</a> adds search by pasted error text.</p>
     <nav class="card toc" aria-label="Problems">
 ${groups.map((g) => `      <h2>${esc(g)}</h2>\n      <ul>${Q.doctor.filter((d) => d.group === g).map((d) => `<li><a href="#${d.id}">${esc(d.title)}</a></li>`).join("")}</ul>`).join("\n")}
     </nav>

@@ -51,10 +51,15 @@ assert.ok(Q.doctor.length >= 50, "at least 50 troubleshooting entries");
 assert.strictEqual(new Set(Q.doctor.map((d) => d.id)).size, Q.doctor.length, "troubleshooting ids are unique");
 for (const d of Q.doctor) {
   assert.match(d.id, /^[a-z0-9]+(-[a-z0-9]+)*$/, `doctor id "${d.id}" is a clean link`);
-  for (const k of ["title", "error", "symptom", "prevent", "group"]) assert.ok(d[k], `doctor ${d.id}: ${k}`);
-  for (const k of ["cause", "confirm", "fix", "scenarios"]) assert.ok(d[k].length, `doctor ${d.id}: ${k}`);
+  for (const k of ["title", "error", "meaning", "prevent", "group"]) assert.ok(d[k], `doctor ${d.id}: ${k}`);
+  for (const k of ["causes", "scenarios"]) assert.ok(d[k] && d[k].length, `doctor ${d.id}: ${k}`);
+  for (const k of ["symptom", "cause", "confirm", "fix"]) assert.ok(!(k in d), `doctor ${d.id}: old field ${k}`);
+  for (const c of d.causes) {
+    assert.ok(c.why && c.fix && Array.isArray(c.check) && c.check.length && c.check.every(Boolean), `doctor ${d.id}: every cause has why, check and fix`);
+    ticks(c.why, `doctor ${d.id}`); ticks(c.fix, `doctor ${d.id}`);
+  }
   assert.ok(Q.levels.some((l) => l.id === d.level), `doctor ${d.id} links to a missing level`);
-  [d.symptom, d.prevent, ...d.cause, ...d.fix].forEach((t) => ticks(t, `doctor ${d.id}`));
+  [d.meaning, d.prevent].forEach((t) => ticks(t, `doctor ${d.id}`));
 }
 for (const c of Q.architecture.components) {
   assert.ok(c.id && c.name && c.short && c.where && c.role && c.does.length && c.breaks && c.look.length && c.practise.length, `architecture ${c.id}: complete`);
