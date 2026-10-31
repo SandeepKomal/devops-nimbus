@@ -94,7 +94,7 @@ To report a vulnerability, do not post exploit details in a public issue; contac
 
 ## Privacy and cost
 
-Everything runs in the visitor's browser. There are no accounts, cookies, trackers or databases, and nothing is loaded from other sites. The sites are static files on GitHub Pages.
+Everything runs in the visitor's browser. There are no accounts, cookies, trackers or databases, and nothing is loaded from other sites. The sites are static files on GitHub Pages. See [PRIVACY.md](PRIVACY.md) for the full privacy policy.
 
 ## License and trademarks
 
