@@ -3,7 +3,7 @@
 
 (function () {
   const Q = window.TRACK;
-  const { route, search } = window.KQRef;
+  const { route, find } = window.KQRef;
   const $ = (sel) => document.querySelector(sel);
   // Scroll an element into view, without animation for those who prefer reduced motion.
   const scrollToEl = (el) => el.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -432,8 +432,9 @@
 
   // --- troubleshooting reference ---------------------------------------------
 
-  // Without a search, every entry in its group; with one, the best matches
-  // first, so a pasted error leads straight to its entry.
+  // Without a search, every entry in its group. With one, only the entries
+  // the search can stand behind; when there is none it says so, with at most
+  // a few related entries that share rarer words, never as the answer.
   let shownFix = -1;
   let matches = [];
   const doctorGroup = (name, indexes) => h("div.doctor-group", null,
@@ -443,13 +444,22 @@
     }, Q.doctor[i].status))));
   function renderDoctorList() {
     const q = $("#doctor-q").value.trim();
-    matches = search(q, Q.doctor);
+    const { strong, related } = find(q, Q.doctor);
+    matches = strong;
     const index = new Map(Q.doctor.map((d, i) => [d.status, i]));
-    const groups = q ? (matches.length ? [doctorGroup("Best matches", matches)] : [])
-      : Q.doctorGroups.map(([name, statuses]) => doctorGroup(name, statuses.map((s) => index.get(s))));
+    const groups = !q ? Q.doctorGroups.map(([name, statuses]) => doctorGroup(name, statuses.map((s) => index.get(s))))
+      : strong.length ? [doctorGroup("Best matches", strong)]
+        : related.length ? [doctorGroup("Related, may not apply", related)] : [];
+    const none = Boolean(q) && !strong.length;
     $("#doctor-list").replaceChildren(...groups);
     $("#doctor-list").hidden = !groups.length;
-    $("#doctor-none").hidden = groups.length > 0;
+    $("#doctor-none").hidden = !none;
+    // An answer shown for an earlier search must not sit under a new one it does not answer.
+    if (none && shownFix >= 0) {
+      shownFix = -1;
+      $("#doctor-out").replaceChildren();
+      history.replaceState(null, "", "#doctor");
+    }
   }
 
   function renderDoctor(index) {
@@ -473,8 +483,13 @@
       // Fixing is the way in; the point is to learn it, so every entry ends in practice.
       h("div.learn-it", null,
         ...section("Now learn it",
-          h("p", null, "Break this yourself in a safe playground and fix it. Doing it once is what makes you recognise it next time."),
-          h("div.doctor-practise", null, d.scenarios.filter((id) => titles[id]).map((id) => h("a.chip", { href: "#play/" + id }, titles[id]))),
+          ...(d.scenarios.length ? [
+            h("p", null, "Break this yourself in a safe playground and fix it. Doing it once is what makes you recognise it next time."),
+            h("div.doctor-practise", null, d.scenarios.filter((id) => titles[id]).map((id) => h("a.chip", { href: "#play/" + id }, titles[id])))
+          ] : [
+            h("p", null, "Paste the manifest into YAML X-ray: it explains each line and marks the fields it does not know."),
+            h("div.doctor-practise", null, h("a.chip", { href: "#xray" }, "Open YAML X-ray"))
+          ]),
           h("p.note", null, "Then the level that teaches it, on a real cluster: ", h("a", { href: levelUrl(lv) }, `Level ${lv.id} · ${lv.title}`))))));
     scrollToEl($("#doctor-out"));
   }
@@ -614,12 +629,18 @@
     explainPasted();
   });
   $("#forget").addEventListener("click", forgetEverything);
-  $("#doctor-list").after(h("p.muted", { id: "doctor-none", hidden: true }, "No entry matches. Try a status (Pending), an error word (forbidden, refused) or an object (hpa, pvc)."));
+  $("#doctor-list").before(h("div.doctor-none", { id: "doctor-none", hidden: true, role: "status" },
+    h("h3", null, "No exact answer for this error yet"),
+    h("p.muted", null, "Search with the key line of the error, the one that says what failed, without names, times or IDs. Or try a status (Pending) or an object (hpa, pvc).")));
   renderDoctorList();
   $("#doctor-q").addEventListener("input", renderDoctorList);
   $("#doctor-q").addEventListener("keydown", (e) => { if (e.key === "Enter" && matches.length) renderDoctor(matches[0]); });
   // The home page's "Something broken?" box hands the pasted error to Troubleshoot.
-  const doorGo = () => { $("#doctor-q").value = $("#door-q").value; goTab("doctor", () => { renderDoctorList(); $("#doctor-q").focus(); }); };
+  // It opens the entry only when the search is sure of it; otherwise the list says why not.
+  const doorGo = () => {
+    $("#doctor-q").value = $("#door-q").value;
+    goTab("doctor", () => { renderDoctorList(); if (matches.length) renderDoctor(matches[0]); else $("#doctor-q").focus(); });
+  };
   $("#door-go").addEventListener("click", doorGo);
   $("#door-q").addEventListener("keydown", (e) => { if (e.key === "Enter") doorGo(); });
   $("#pg-goal").after(copyButton(() => linkTo("play/" + (window.KQPlayground ? window.KQPlayground.current() : Q.scenarios[0].id)),

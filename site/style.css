@@ -309,6 +309,11 @@ select:focus, input[type="search"]:focus { border-color: var(--accent); outline:
 .doctor-group .chip { display: inline-flex; align-items: center; min-height: 34px; padding: 6px 14px; font-size: .84rem; line-height: 1.3; text-align: left; }
 .doctor-group .chip[hidden] { display: none; }
 #doctor-out { scroll-margin-top: 72px; }
+/* No entry the search can stand behind: say so, calmly, above any related ones. */
+.doctor-none { margin: 0 0 16px; padding: 16px 20px; background: var(--surface); border: 1px solid var(--hair); border-radius: var(--radius); }
+.doctor-none[hidden] { display: none; }
+.doctor-none h3 { margin: 0 0 4px; font-size: 1rem; font-weight: 600; letter-spacing: -.01em; }
+.doctor-none p { margin: 0; }
 .doctor-practise { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
 .doctor-practise > span { margin-right: 4px; }
 a.chip:hover { text-decoration: none; }

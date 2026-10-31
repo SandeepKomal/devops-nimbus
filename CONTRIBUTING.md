@@ -27,6 +27,7 @@ python3 -m unittest discover -s tests      # dashboard server
 node tests/check_site_data.js               # site levels and quiz data
 node tests/check_playground.js              # playground scenarios
 node tests/check_reference.js               # deep links, Troubleshoot entries, problems.html
+node tests/check_fix_search.js              # pasted errors open the right entry, or none
 ./nimbus up
 tests/run-level.sh 6      # starts level 6, expects failure, solves it, expects success
 ```
@@ -39,7 +40,16 @@ example `python3 -m http.server -d site 8000`.
 `tests/check_reference.js` fails while the committed page is out of date.
 Each entry needs an `id` (its `#fix/<id>` link: never rename one), a
 symptom, the exact error text, the causes, commands to confirm, a fix, how
-to prevent it, and at least one playground scenario to practise it.
+to prevent it, and at least one playground scenario to practise it (or
+`xray: true` for a manifest kubectl rejects, which YAML X-ray helps with).
+
+The search opens an entry only when the pasted error contains one of its
+`match` phrases: an event reason, the distinctive line or an error code,
+written as the error prints it. `"a & b"` needs both parts; a leading `!`
+weighs double, `!!` three times (one case of a wider error), `~` half (a
+word that means little alone), and `-` rules the entry out. Add each new
+entry to `tests/fix-search-corpus.js` with a real paste that is not the
+entry's own text, and keep errors from other tools out of every entry.
 
 ## Adding a level
 

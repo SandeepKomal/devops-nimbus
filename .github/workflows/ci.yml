@@ -70,6 +70,9 @@ jobs:
       - name: Deep links, Troubleshoot search and problems.html
         run: node tests/check_reference.js
 
+      - name: Troubleshoot opens only answers it can stand behind
+        run: node tests/check_fix_search.js
+
       - name: Site and dashboard scripts parse
         run: |
           node --check site/app.js && node --check site/data.js && node --check site/quiz-bank.js && node --check site/playground.js && node --check site/reference.js && node --check site/xray-explain.js && node --check labs/ui/app.js

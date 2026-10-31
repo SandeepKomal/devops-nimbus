@@ -46,7 +46,9 @@ function render() {
         ${list("ol", d.fix, rich)}
         <h4>Prevent it</h4>
         ${list("ul", d.prevent, rich)}
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in ${d.scenarios.map((id) => `<a href="./#play/${id}">${esc(titles[id])}</a>`).join(" · ")}, then take <a href="${Q.repo}/tree/main/labs/${lv.slug}">Level ${lv.id} · ${esc(lv.title)}</a> on a real cluster. <a href="./#fix/${d.id}">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> ${d.scenarios.length
+          ? `break and fix it yourself in ${d.scenarios.map((id) => `<a href="./#play/${id}">${esc(titles[id])}</a>`).join(" · ")}`
+          : `paste the manifest into <a href="./#xray">YAML X-ray</a>, which explains each line and marks the fields it does not know`}, then take <a href="${Q.repo}/tree/main/labs/${lv.slug}">Level ${lv.id} · ${esc(lv.title)}</a> on a real cluster. <a href="./#fix/${d.id}">Open this in the interactive reference</a>.</p>
       </article>`;
   };
 

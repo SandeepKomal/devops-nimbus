@@ -15,7 +15,7 @@ require(path.join(root, "site/playground.js"));
 require(path.join(root, "site/reference.js"));
 const { render } = require(path.join(root, "tools/build-problems.js"));
 const Q = window.TRACK;
-const { route, search, slug } = window.KQRef;
+const { route, search, find, slug } = window.KQRef;
 const scenarioIds = window.KQSim.SCENARIOS.map((s) => s.id);
 
 // Links: unique, safe in a URL as they are, and each opens its own item.
@@ -32,6 +32,8 @@ Q.doctor.forEach((d, i) => {
   // Links shared before #fix existed keep working.
   assert.deepStrictEqual(route("#doctor/" + slug(d.status), Q.doctor, scenarioIds), { tab: "doctor", fix: i }, `#doctor/${slug(d.status)} opens it`);
 });
+// A renamed entry keeps its old #doctor link.
+assert.deepStrictEqual(route("#doctor/pending-preemption-is-not-helpful", Q.doctor, scenarioIds), { tab: "doctor", fix: Q.doctor.findIndex((d) => d.id === "pending-preemption") });
 assert.deepStrictEqual(route("#play/nope", Q.doctor, scenarioIds), { tab: "path", scenario: null });
 assert.deepStrictEqual(route("#fix/nope", Q.doctor, scenarioIds), { tab: "doctor", fix: -1 });
 assert.deepStrictEqual(route("#%E0%A4%A", Q.doctor, scenarioIds), { tab: "path" });
@@ -43,15 +45,23 @@ const texts = (v) => Array.isArray(v) && v.length > 0 && v.every(text);
 for (const d of Q.doctor) {
   const where = `Troubleshoot "${d.status}"`;
   for (const key of ["status", "symptom", "error", "meaning"]) assert.ok(text(d[key]), `${where}: ${key}`);
-  for (const key of ["causes", "commands", "fix", "prevent", "scenarios"]) assert.ok(texts(d[key]), `${where}: ${key}`);
+  for (const key of ["causes", "commands", "fix", "prevent"]) assert.ok(texts(d[key]), `${where}: ${key}`);
+  // Practise it: playground scenarios, or, for a manifest kubectl rejects, YAML X-ray.
+  assert.ok(Array.isArray(d.scenarios) && d.scenarios.every(text) && (d.scenarios.length > 0 || d.xray === true), `${where}: scenarios, or xray: true`);
+  assert.ok(texts(d.match), `${where}: match phrases`);
   for (const id of d.scenarios) assert.ok(scenarioIds.includes(id), `${where}: Practise it links to unknown scenario ${id}`);
   for (const t of [d.symptom, ...d.fix, ...d.prevent]) assert.strictEqual((t.match(/`/g) || []).length % 2, 0, `${where}: unbalanced backticks in "${t}"`);
 }
 
-// Search: an entry's own error, pasted with a real Pod name, finds it first.
-Q.doctor.forEach((d, i) => {
-  const pasted = `pod/menu-7d9f8c6b5-x2k7l ${d.error}`;
-  assert.strictEqual(Q.doctor[search(pasted, Q.doctor)[0]].id, d.id, `searching the error of "${d.status}"`);
+// Search: an entry's own error, pasted with a real Pod name, opens it. A few
+// entries show sample output rather than an error of their own, which proves
+// nothing alone: those must not open another entry (the StatefulSet's shows
+// its first Pod in CrashLoopBackOff, which is the error to fix first).
+const SAMPLE_OUTPUT = { "statefulset-stuck": "crashloopbackoff", "intermittent-failures": null, "config-not-reloaded": null, "daemonset-missing-node": null, "stale-image-tag": null };
+Q.doctor.forEach((d) => {
+  const { strong } = find(`pod/menu-7d9f8c6b5-x2k7l ${d.error}`, Q.doctor);
+  const want = d.id in SAMPLE_OUTPUT ? SAMPLE_OUTPUT[d.id] : d.id;
+  assert.strictEqual(strong.length ? Q.doctor[strong[0]].id : null, want, `searching the error of "${d.status}"`);
 });
 const first = (q) => Q.doctor[search(q, Q.doctor)[0]].id;
 assert.strictEqual(first("Back-off restarting failed container web in pod web-5d8f9c7b6-q4w2x_default(1f0c)"), "crashloopbackoff");

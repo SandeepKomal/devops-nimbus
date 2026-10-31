@@ -791,7 +791,7 @@ window.TRACK_QUIZ_BANK = {
         "The scheduler ignores quotas during rollouts"
       ], answer: 1,
       why: "Leave headroom for maxSurge, or set maxSurge: 0 with maxUnavailable: 1, so old Pods go before new ones come." },
-    { q: "The cluster is full and a critical Pod stays Pending with \"Preemption is not helpful\". Batch jobs fill the nodes. What lets the critical Pod in without shrinking the batch by hand?",
+    { q: "The cluster is full and a critical Pod stays Pending with \"No preemption victims found\". Batch jobs fill the nodes. What lets the critical Pod in without shrinking the batch by hand?",
       options: [
         "A ResourceQuota",
         "Give it a PriorityClass with a higher value; the scheduler then evicts lower-priority Pods",

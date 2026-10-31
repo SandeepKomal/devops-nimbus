@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="How to fix 58 common Kubernetes errors, from CrashLoopBackOff, ImagePullBackOff and Pending Pods to Forbidden and x509 certificate errors: the exact error text, the cause, the commands that confirm it, the fix and how to prevent it.">
+  <meta name="description" content="How to fix 66 common Kubernetes errors, from CrashLoopBackOff, ImagePullBackOff and Pending Pods to Forbidden and x509 certificate errors: the exact error text, the cause, the commands that confirm it, the fix and how to prevent it.">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="DevOps Nimbus">
   <meta property="og:title" content="Kubernetes errors and how to fix them">
-  <meta property="og:description" content="How to fix 58 common Kubernetes errors, from CrashLoopBackOff, ImagePullBackOff and Pending Pods to Forbidden and x509 certificate errors: the exact error text, the cause, the commands that confirm it, the fix and how to prevent it.">
+  <meta property="og:description" content="How to fix 66 common Kubernetes errors, from CrashLoopBackOff, ImagePullBackOff and Pending Pods to Forbidden and x509 certificate errors: the exact error text, the cause, the commands that confirm it, the fix and how to prevent it.">
   <meta property="og:url" content="https://sandeepkomal.github.io/kubernetes-k8s/problems.html">
   <link rel="canonical" href="https://sandeepkomal.github.io/kubernetes-k8s/problems.html">
   <title>Kubernetes errors and how to fix them · Kubernetes · DevOps Nimbus</title>
@@ -49,7 +49,7 @@
 
   <main id="main" class="wrap problems">
     <h1>Kubernetes errors and how to fix them</h1>
-    <p class="lede">58 problems you will meet in real clusters. Each one gives the exact error, why it happens, the commands that confirm it, the fix and how to prevent it, then a scenario to break and fix it yourself. Replace names in angle brackets with your own. To search by pasting an error, use the <a href="./#doctor">interactive reference</a>.</p>
+    <p class="lede">66 problems you will meet in real clusters. Each one gives the exact error, why it happens, the commands that confirm it, the fix and how to prevent it, then a scenario to break and fix it yourself. Replace names in angle brackets with your own. To search by pasting an error, use the <a href="./#doctor">interactive reference</a>.</p>
     <nav class="problems-toc" aria-label="Problems">
       <div>
         <h2>Pod will not start</h2>
@@ -63,6 +63,7 @@
           <li><a href="#multi-attach">Multi-Attach error for volume</a></li>
           <li><a href="#image-pull-rate-limit">ImagePullBackOff: 429 toomanyrequests</a></li>
           <li><a href="#apparmor-profile-not-found">CreateContainerError: apparmor profile not found</a></li>
+          <li><a href="#sandbox-cni-failed">FailedCreatePodSandBox (CNI)</a></li>
         </ul>
       </div>
       <div>
@@ -84,7 +85,7 @@
           <li><a href="#pending">Pending</a></li>
           <li><a href="#pending-no-events">Pending with no events at all</a></li>
           <li><a href="#pending-anti-affinity">Pending: didn't match pod anti-affinity rules</a></li>
-          <li><a href="#pending-preemption">Pending: Preemption is not helpful</a></li>
+          <li><a href="#pending-preemption">Pending: No preemption victims found</a></li>
           <li><a href="#pvc-pending">PersistentVolumeClaim Pending</a></li>
           <li><a href="#no-space-left">no space left on device</a></li>
           <li><a href="#daemonset-missing-node">DaemonSet not on every node</a></li>
@@ -120,8 +121,20 @@
         </ul>
       </div>
       <div>
+        <h2>kubectl and manifests</h2>
+        <ul>
+          <li><a href="#api-server-unreachable">The connection to the server was refused</a></li>
+          <li><a href="#x509-unknown-authority">x509: certificate signed by unknown authority</a></li>
+          <li><a href="#yaml-parse-error">error converting YAML to JSON</a></li>
+          <li><a href="#unknown-field">strict decoding error: unknown field</a></li>
+          <li><a href="#no-matches-for-kind">no matches for kind in version</a></li>
+          <li><a href="#field-immutable">field is immutable</a></li>
+        </ul>
+      </div>
+      <div>
         <h2>Access and security</h2>
         <ul>
+          <li><a href="#unauthorized">Unauthorized: You must be logged in to the server</a></li>
           <li><a href="#forbidden-403">Forbidden (403) from the API</a></li>
           <li><a href="#no-resources-found">kubectl get pods shows nothing</a></li>
           <li><a href="#admission-policy-denied">FailedCreate: denied by ValidatingAdmissionPolicy</a></li>
@@ -431,6 +444,43 @@ ssh &lt;node&gt; sudo apparmor_parser -q /etc/apparmor.d/&lt;profile&gt;</code><
           <li>Label the nodes that have the profile, and select them, if not all do.</li>
         </ul>
         <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/apparmor">AppArmor profile</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/17-pod-security">Level 17 · Rejected at the door</a> on a real cluster. <a href="./#fix/apparmor-profile-not-found">Open this in the interactive reference</a>.</p>
+      </article>
+
+      <article class="card problem" id="sandbox-cni-failed" aria-labelledby="sandbox-cni-failed-title">
+        <h3 id="sandbox-cni-failed-title">FailedCreatePodSandBox (CNI)</h3>
+        <h4>Symptom</h4>
+        <p>New Pods on a node stay in ContainerCreating with FailedCreatePodSandBox events; Pods that already run there keep working.</p>
+        <h4>Error or output</h4>
+        <pre class="fix-error"><code>Warning  FailedCreatePodSandBox  kubelet  Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox &quot;&lt;id&gt;&quot;: plugin type=&quot;calico&quot; failed (add): stat /var/lib/calico/nodename: no such file or directory: check that the calico/node container is running and has mounted /var/lib/calico/
+Warning  FailedCreatePodSandBox  kubelet  Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox &quot;&lt;id&gt;&quot;: plugin type=&quot;flannel&quot; failed (add): failed to load flannel 'subnet.env' file: open /run/flannel/subnet.env: no such file or directory
+container runtime network not ready: NetworkReady=false reason:NetworkPluginNotReady message:Network plugin returns error: cni plugin not initialized</code></pre>
+        <h4>Why it happens</h4>
+        <p>The kubelet cannot set up the Pod's network, because the cluster's CNI plugin is missing or broken on that node, so the Pod never gets an IP.</p>
+        <ul>
+          <li>The CNI plugin's own Pod (calico-node, kube-flannel, cilium, aws-node) is not running on that node</li>
+          <li>No CNI installed yet: on a new kubeadm cluster the nodes stay NotReady with cni plugin not initialized</li>
+          <li>Plugin binaries missing from /opt/cni/bin, or the config in /etc/cni/net.d missing or broken</li>
+          <li>The plugin has run out of Pod IPs for that node</li>
+        </ul>
+        <h4>Confirm with</h4>
+        <pre><code>kubectl describe pod &lt;pod&gt;   # the FailedCreatePodSandBox event names the plugin
+kubectl -n kube-system get pods -o wide | grep -Ei 'calico|flannel|cilium|aws-node'
+kubectl describe node &lt;node&gt; | grep -i network
+ls /etc/cni/net.d /opt/cni/bin   # on the node
+sudo journalctl -u kubelet | grep -i cni</code></pre>
+        <h4>Fix</h4>
+        <ol>
+          <li>Read which plugin failed in the event, then look at that plugin's Pod on the same node: <code>kubectl -n kube-system logs &lt;cni-pod&gt;</code>; delete it so its DaemonSet starts a fresh one.</li>
+          <li>No CNI yet: install the plugin the cluster was built for, with a Pod CIDR that matches kubeadm's --pod-network-cidr.</li>
+          <li>Missing binaries or config: reinstall or restart the plugin's DaemonSet, which writes /opt/cni/bin and /etc/cni/net.d on each node.</li>
+          <li>Out of IPs: free addresses or give the plugin a bigger pool, as its documentation describes.</li>
+        </ol>
+        <h4>Prevent it</h4>
+        <ul>
+          <li>Alert when the CNI DaemonSet has fewer ready Pods than nodes.</li>
+          <li>Upgrade the CNI plugin together with the cluster, and never edit /etc/cni/net.d by hand.</li>
+        </ul>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/nodenotready">Node NotReady</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/14-boss-friday-incident">Level 14 · Boss level: the Friday night incident</a> on a real cluster. <a href="./#fix/sandbox-cni-failed">Open this in the interactive reference</a>.</p>
       </article>
     </section>
 
@@ -798,17 +848,18 @@ Use preferredDuringScheduling, or topologySpreadConstraints with whenUnsatisfiab
       </article>
 
       <article class="card problem" id="pending-preemption" aria-labelledby="pending-preemption-title">
-        <h3 id="pending-preemption-title">Pending: Preemption is not helpful</h3>
+        <h3 id="pending-preemption-title">Pending: No preemption victims found</h3>
         <h4>Symptom</h4>
         <p>An important Pod stays Pending in a full cluster while less important batch Pods keep running.</p>
         <h4>Error or output</h4>
-        <pre class="fix-error"><code>Warning  FailedScheduling  default-scheduler  0/3 nodes are available: 3 Insufficient cpu. preemption: 0/3 nodes are available: 3 Preemption is not helpful for scheduling.</code></pre>
+        <pre class="fix-error"><code>Warning  FailedScheduling  default-scheduler  0/3 nodes are available: 3 Insufficient cpu. preemption: 0/3 nodes are available: 3 No preemption victims found for incoming pod.</code></pre>
         <h4>Why it happens</h4>
-        <p>The cluster is full and the Pod's priority is no higher than anything running, so the scheduler will not evict for it.</p>
+        <p>The cluster is full and nothing running has a lower priority than the Pod, so the scheduler finds no Pods it may evict to make room.</p>
         <ul>
           <li>Critical services and batch jobs both run at the default priority 0</li>
           <li>A priorityClassName that does not exist (the Pod is then rejected with FailedCreate)</li>
           <li>Requests that fill nodes completely</li>
+          <li>Not this case: Preemption is not helpful for scheduling is printed for nodes that fail on something eviction cannot fix, such as an untolerated taint, a node selector or an unbound PersistentVolumeClaim (see Pending)</li>
         </ul>
         <h4>Confirm with</h4>
         <pre><code>kubectl get priorityclass
@@ -1330,13 +1381,15 @@ kubectl rollout resume deployment/&lt;name&gt;</code></pre>
         <h4>Symptom</h4>
         <p><code>helm upgrade</code> stops with an error and <code>helm list</code> shows the release as failed.</p>
         <h4>Error or output</h4>
-        <pre class="fix-error"><code>Error: UPGRADE FAILED: context deadline exceeded</code></pre>
+        <pre class="fix-error"><code>Error: UPGRADE FAILED: context deadline exceeded
+Error: UPGRADE FAILED: another operation (install/upgrade/rollback) is in progress</code></pre>
         <h4>Why it happens</h4>
         <p>helm upgrade or install did not finish; the release records the failed revision.</p>
         <ul>
           <li>Bad values (an image tag that does not exist, a typo in a key)</li>
           <li>--wait timed out because the new Pods never became Ready</li>
           <li>Someone changed the objects with kubectl, so Helm's record and the cluster differ</li>
+          <li>An earlier upgrade was interrupted, so the release is stuck in pending-upgrade (another operation is in progress)</li>
         </ul>
         <h4>Confirm with</h4>
         <pre><code>helm list -n &lt;ns&gt;
@@ -1348,6 +1401,7 @@ helm rollback &lt;release&gt; &lt;good-revision&gt;</code></pre>
           <li>Read what changed: <code>helm history &lt;release&gt;</code> and <code>helm get values &lt;release&gt; --revision &lt;n&gt;</code>.</li>
           <li>Roll back to the last good revision: <code>helm rollback &lt;release&gt; &lt;good-revision&gt;</code>.</li>
           <li>Fix the values (an image tag, a key name), then upgrade again with --wait.</li>
+          <li>Another operation is in progress, with nothing running: <code>helm history &lt;release&gt;</code> shows the last revision as pending-upgrade; roll back to the last deployed revision to clear it.</li>
         </ol>
         <h4>Prevent it</h4>
         <ul>
@@ -1555,8 +1609,251 @@ kubectl patch pod &lt;pod&gt; -p '{&quot;metadata&quot;:{&quot;finalizers&quot;:
       </article>
     </section>
 
+    <section aria-label="kubectl and manifests">
+      <h2>kubectl and manifests</h2>
+      <article class="card problem" id="api-server-unreachable" aria-labelledby="api-server-unreachable-title">
+        <h3 id="api-server-unreachable-title">The connection to the server was refused</h3>
+        <h4>Symptom</h4>
+        <p>Every kubectl command fails the same way, whatever namespace or resource you ask for, and helm says Kubernetes cluster unreachable.</p>
+        <h4>Error or output</h4>
+        <pre class="fix-error"><code>The connection to the server localhost:8080 was refused - did you specify the right host or port?
+The connection to the server 127.0.0.1:6443 was refused - did you specify the right host or port?
+Unable to connect to the server: dial tcp: lookup api.cluster.example.internal: no such host</code></pre>
+        <h4>Why it happens</h4>
+        <p>kubectl cannot reach an API server at the address in your kubeconfig, so every command fails before Kubernetes sees it.</p>
+        <ul>
+          <li>No kubeconfig: without one, kubectl tries localhost:8080 (also under sudo, which reads root's kubeconfig, not yours)</li>
+          <li>The current context points at a cluster that is gone or stopped, such as a kind cluster after Docker restarted</li>
+          <li>The API server is down on the control-plane node (a broken static Pod manifest, etcd not running)</li>
+          <li>A VPN, proxy or firewall between you and a remote cluster</li>
+        </ul>
+        <h4>Confirm with</h4>
+        <pre><code>kubectl config current-context
+kubectl config view --minify | grep server
+echo $KUBECONFIG; ls -l ~/.kube/config
+docker ps --filter name=control-plane   # kind: is the node container running?
+sudo crictl ps -a | grep kube-apiserver   # on a kubeadm control-plane node</code></pre>
+        <h4>Fix</h4>
+        <ol>
+          <li>localhost:8080 means kubectl found no kubeconfig: point it at one (<code>export KUBECONFIG=&lt;file&gt;</code>, or copy it to ~/.kube/config), and run kubectl as your own user, not with sudo.</li>
+          <li>A wrong or stale context: list them with <code>kubectl config get-contexts</code> and switch with <code>kubectl config use-context &lt;name&gt;</code>.</li>
+          <li>A stopped kind cluster: start its node container again (<code>docker start &lt;cluster&gt;-control-plane</code>), or create the practice cluster again with <code>./nimbus up</code>.</li>
+          <li>On a kubeadm control plane, find why the API server is not running: <code>sudo crictl ps -a | grep kube-apiserver</code>, <code>sudo crictl logs &lt;container-id&gt;</code> and <code>sudo journalctl -u kubelet</code>.</li>
+        </ol>
+        <h4>Prevent it</h4>
+        <ul>
+          <li>Show the current context in your shell prompt, and keep one kubeconfig per cluster.</li>
+          <li>Monitor the API server's /readyz endpoint, so you hear it is down before kubectl tells you.</li>
+        </ul>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/context">Wrong namespace</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/00-hello-cluster">Level 00 · Hello, cluster</a> on a real cluster. <a href="./#fix/api-server-unreachable">Open this in the interactive reference</a>.</p>
+      </article>
+
+      <article class="card problem" id="x509-unknown-authority" aria-labelledby="x509-unknown-authority-title">
+        <h3 id="x509-unknown-authority-title">x509: certificate signed by unknown authority</h3>
+        <h4>Symptom</h4>
+        <p>kubectl reaches an API server, but every command fails at the TLS handshake, before any login is tried.</p>
+        <h4>Error or output</h4>
+        <pre class="fix-error"><code>Unable to connect to the server: tls: failed to verify certificate: x509: certificate signed by unknown authority
+Unable to connect to the server: x509: certificate is valid for 10.96.0.1, 172.18.0.2, not 203.0.113.10</code></pre>
+        <h4>Why it happens</h4>
+        <p>kubectl does not trust the certificate the API server presents: it was not signed by the CA in your kubeconfig, or it does not name the address you connect to.</p>
+        <ul>
+          <li>The kubeconfig holds the CA of an earlier cluster at the same address, recreated since (kind delete and create, kubeadm reset and init)</li>
+          <li>A proxy or VPN that inspects TLS answers with its own certificate</li>
+          <li>certificate is valid for ..., not ...: you connect by an IP or name that is not in the API server certificate, such as a public IP or a load balancer added later</li>
+          <li>A merged kubeconfig pairs a context with the wrong cluster entry</li>
+        </ul>
+        <h4>Confirm with</h4>
+        <pre><code>kubectl config view --minify   # which server and which cluster entry
+kubectl config view --minify --raw -o jsonpath='{.clusters[0].cluster.certificate-authority-data}' | base64 -d | openssl x509 -noout -subject -enddate
+openssl s_client -connect &lt;host&gt;:6443 &lt;/dev/null 2&gt;/dev/null | openssl x509 -noout -issuer -ext subjectAltName
+sudo openssl x509 -in /etc/kubernetes/pki/apiserver.crt -noout -ext subjectAltName   # on a kubeadm control-plane node</code></pre>
+        <h4>Fix</h4>
+        <ol>
+          <li>A recreated cluster: take a fresh kubeconfig from it, <code>kind export kubeconfig --name &lt;cluster&gt;</code>, or copy /etc/kubernetes/admin.conf on a kubeadm control plane.</li>
+          <li>certificate is valid for ..., not ...: connect by a name or IP the certificate lists, or add the new one: on kubeadm, list it under apiServer.certSANs, move the old apiserver.crt and apiserver.key aside, run <code>sudo kubeadm init phase certs apiserver --config &lt;file&gt;</code>, and restart the API server.</li>
+          <li>A TLS-inspecting proxy: bypass it for the API server (add the address to NO_PROXY) rather than trusting the proxy's CA.</li>
+          <li>Do not set insecure-skip-tls-verify on a cluster that matters: it accepts any server, including the wrong one.</li>
+        </ol>
+        <h4>Prevent it</h4>
+        <ul>
+          <li>Export a fresh kubeconfig every time a cluster is recreated, and keep one file per cluster.</li>
+          <li>Plan the API server's names before you build: <code>kubeadm init --control-plane-endpoint &lt;name&gt; --apiserver-cert-extra-sans &lt;name&gt;</code>.</li>
+        </ul>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/certs">Certificates expired</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/14-boss-friday-incident">Level 14 · Boss level: the Friday night incident</a> on a real cluster. <a href="./#fix/x509-unknown-authority">Open this in the interactive reference</a>.</p>
+      </article>
+
+      <article class="card problem" id="yaml-parse-error" aria-labelledby="yaml-parse-error-title">
+        <h3 id="yaml-parse-error-title">error converting YAML to JSON</h3>
+        <h4>Symptom</h4>
+        <p><code>kubectl apply -f</code> stops at once with yaml: line N, and nothing is sent to the cluster.</p>
+        <h4>Error or output</h4>
+        <pre class="fix-error"><code>error: error parsing deploy.yaml: error converting YAML to JSON: yaml: line 19: mapping values are not allowed in this context
+error: error parsing service.yaml: error converting YAML to JSON: yaml: line 8: found character that cannot start any token
+error: error parsing deploy.yaml: error converting YAML to JSON: yaml: line 23: did not find expected key</code></pre>
+        <h4>Why it happens</h4>
+        <p>The file is not valid YAML, so kubectl cannot read it; the line number is where the parser gave up, often just after the real mistake.</p>
+        <ul>
+          <li>Indentation that does not line up: a key one space off, or a list item not under its parent</li>
+          <li>A tab: YAML indents with spaces only (found character that cannot start any token)</li>
+          <li>A missing space after a colon, or an unquoted value that contains `: ` (mapping values are not allowed)</li>
+          <li>A `-` out of place in a list, or keys of one item at different depths (did not find expected key)</li>
+        </ul>
+        <h4>Confirm with</h4>
+        <pre><code>sed -n '15,19p' deploy.yaml   # the reported line and the few before it
+grep -nP '\t' deploy.yaml   # tabs
+kubectl apply --dry-run=client -f deploy.yaml</code></pre>
+        <h4>Fix</h4>
+        <ol>
+          <li>Read the reported line and the lines just above it: the mistake is usually there.</li>
+          <li>Replace tabs with spaces, and indent each level by the same two spaces.</li>
+          <li>Quote values that contain <code>: </code> or start with a special character, such as <code>&quot;*&quot;</code> or <code>&quot;@daily&quot;</code>.</li>
+          <li>Paste the file into YAML X-ray on this site: each line's note names its path (such as deployment.spec.ports), so a key at the wrong depth stands out.</li>
+        </ol>
+        <h4>Prevent it</h4>
+        <ul>
+          <li>Use an editor that shows indentation and tabs, and run a YAML linter such as yamllint in CI.</li>
+          <li>Check manifests with <code>kubectl apply --dry-run=server -f</code> in CI, before they reach a cluster.</li>
+        </ul>
+        <p class="note"><strong>Now learn it:</strong> paste the manifest into <a href="./#xray">YAML X-ray</a>, which explains each line and marks the fields it does not know, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/00-hello-cluster">Level 00 · Hello, cluster</a> on a real cluster. <a href="./#fix/yaml-parse-error">Open this in the interactive reference</a>.</p>
+      </article>
+
+      <article class="card problem" id="unknown-field" aria-labelledby="unknown-field-title">
+        <h3 id="unknown-field-title">strict decoding error: unknown field</h3>
+        <h4>Symptom</h4>
+        <p><code>kubectl apply</code> names a field such as spec.replica or imagePullpolicy, and nothing is created.</p>
+        <h4>Error or output</h4>
+        <pre class="fix-error"><code>Error from server (BadRequest): error when creating &quot;deploy.yaml&quot;: Deployment in version &quot;v1&quot; cannot be handled as a Deployment: strict decoding error: unknown field &quot;spec.template.spec.containers[0].imagePullpolicy&quot;
+Error from server (BadRequest): error when creating &quot;deploy.yaml&quot;: Deployment in version &quot;v1&quot; cannot be handled as a Deployment: json: cannot unmarshal string into Go struct field DeploymentSpec.spec.replicas of type int32</code></pre>
+        <h4>Why it happens</h4>
+        <p>The YAML is valid, but a field is not part of the kind's schema, or a value has the wrong type, so the API server rejects the object.</p>
+        <ul>
+          <li>A misspelt field, or the wrong case: fields are case sensitive (imagePullPolicy, not imagePullpolicy)</li>
+          <li>A field at the wrong level, such as replicas under template</li>
+          <li>A value of the wrong type, such as `replicas: &quot;3&quot;` or a port in quotes (cannot unmarshal string)</li>
+          <li>A field from a newer Kubernetes version than the cluster runs</li>
+        </ul>
+        <h4>Confirm with</h4>
+        <pre><code>kubectl explain deployment.spec.template.spec.containers   # the fields that exist, with their types
+kubectl explain &lt;kind&gt;.&lt;path&gt; --recursive
+kubectl apply --dry-run=server -f deploy.yaml</code></pre>
+        <h4>Fix</h4>
+        <ol>
+          <li>Find the field the message names (the path after unknown field) and correct its spelling or level, with <code>kubectl explain</code> for the exact name.</li>
+          <li>For cannot unmarshal: give the value the type <code>kubectl explain</code> shows, for example <code>replicas: 3</code> without quotes.</li>
+          <li>Do not turn validation off with <code>--validate=false</code>: the field is then dropped without a word, not applied.</li>
+        </ol>
+        <h4>Prevent it</h4>
+        <ul>
+          <li>Validate manifests in CI with <code>kubectl apply --dry-run=server</code>, or against the schema with a tool such as kubeconform.</li>
+          <li>Use an editor with the Kubernetes schema, so unknown fields are marked as you type.</li>
+        </ul>
+        <p class="note"><strong>Now learn it:</strong> paste the manifest into <a href="./#xray">YAML X-ray</a>, which explains each line and marks the fields it does not know, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/00-hello-cluster">Level 00 · Hello, cluster</a> on a real cluster. <a href="./#fix/unknown-field">Open this in the interactive reference</a>.</p>
+      </article>
+
+      <article class="card problem" id="no-matches-for-kind" aria-labelledby="no-matches-for-kind-title">
+        <h3 id="no-matches-for-kind-title">no matches for kind in version</h3>
+        <h4>Symptom</h4>
+        <p><code>kubectl apply</code> rejects a manifest that worked before, often after a cluster upgrade, or one copied from an old tutorial.</p>
+        <h4>Error or output</h4>
+        <pre class="fix-error"><code>error: resource mapping not found for name: &quot;shop&quot; namespace: &quot;&quot; from &quot;ingress.yaml&quot;: no matches for kind &quot;Ingress&quot; in version &quot;extensions/v1beta1&quot;
+ensure CRDs are installed first</code></pre>
+        <h4>Why it happens</h4>
+        <p>The API server serves no such kind at that apiVersion: the version was removed, or the kind comes from a CRD that is not installed.</p>
+        <ul>
+          <li>An apiVersion that was removed: Ingress in extensions/v1beta1 (gone in 1.22), CronJob in batch/v1beta1 and PodDisruptionBudget in policy/v1beta1 (gone in 1.25), HorizontalPodAutoscaler in autoscaling/v2beta2 (gone in 1.26)</li>
+          <li>A custom resource (ServiceMonitor, Certificate, HTTPRoute) applied before the CRD that defines it</li>
+          <li>A typo in kind or apiVersion (kinds are case sensitive)</li>
+        </ul>
+        <h4>Confirm with</h4>
+        <pre><code>kubectl api-resources | grep -i &lt;kind&gt;   # the group and version this cluster serves
+kubectl explain &lt;kind&gt; | head -5
+kubectl get crd | grep &lt;group&gt;
+kubectl version</code></pre>
+        <h4>Fix</h4>
+        <ol>
+          <li>Use the apiVersion that <code>kubectl api-resources</code> lists for the kind, for example <code>networking.k8s.io/v1</code> for Ingress, and update the fields that changed with it (Ingress v1 needs pathType and service.name with service.port).</li>
+          <li>A custom resource: install its CRDs first (the operator or Helm chart that provides them), wait with <code>kubectl wait --for condition=established crd/&lt;name&gt;</code>, then apply.</li>
+          <li>Many old manifests: the kubectl convert plugin rewrites them, <code>kubectl convert -f &lt;file&gt; --output-version &lt;group&gt;/&lt;version&gt;</code>.</li>
+        </ol>
+        <h4>Prevent it</h4>
+        <ul>
+          <li>Before upgrading a cluster, apply your manifests and charts with <code>kubectl apply --dry-run=server</code> against a cluster on the new version.</li>
+          <li>Install CRDs separately from, and before, the resources that use them.</li>
+        </ul>
+        <p class="note"><strong>Now learn it:</strong> paste the manifest into <a href="./#xray">YAML X-ray</a>, which explains each line and marks the fields it does not know, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/20-custom-resources">Level 20 · Teaching Kubernetes a new word</a> on a real cluster. <a href="./#fix/no-matches-for-kind">Open this in the interactive reference</a>.</p>
+      </article>
+
+      <article class="card problem" id="field-immutable" aria-labelledby="field-immutable-title">
+        <h3 id="field-immutable-title">field is immutable</h3>
+        <h4>Symptom</h4>
+        <p><code>kubectl apply</code> of a changed manifest fails with Invalid value ... field is immutable, and the object stays as it was.</p>
+        <h4>Error or output</h4>
+        <pre class="fix-error"><code>The Deployment &quot;orders&quot; is invalid: spec.selector: Invalid value: v1.LabelSelector{MatchLabels:map[string]string{&quot;app&quot;:&quot;orders-v2&quot;}, MatchExpressions:[]v1.LabelSelectorRequirement(nil)}: field is immutable
+The Job &quot;import-menu&quot; is invalid: spec.template: Invalid value: core.PodTemplateSpec{...}: field is immutable</code></pre>
+        <h4>Why it happens</h4>
+        <p>Some fields cannot change once an object exists, such as a Deployment's selector or a Job's Pod template, so the API server rejects the update.</p>
+        <ul>
+          <li>Changing spec.selector of a Deployment, ReplicaSet, StatefulSet or DaemonSet, often by renaming a label</li>
+          <li>Changing a Job's Pod template, such as a new image under the same Job name</li>
+          <li>Changing a Service's clusterIP</li>
+          <li>For a StatefulSet, changing anything but its replicas, template, update strategy and a few others (updates to statefulset spec ... are forbidden)</li>
+        </ul>
+        <h4>Confirm with</h4>
+        <pre><code>kubectl get deployment &lt;name&gt; -o jsonpath='{.spec.selector}'
+kubectl diff -f deploy.yaml   # what you are trying to change</code></pre>
+        <h4>Fix</h4>
+        <ol>
+          <li>If the change was not meant, put the old value back in the manifest (often a label renamed in both the selector and the template).</li>
+          <li>If it was: delete the object and create it again, <code>kubectl delete deployment &lt;name&gt;</code> then <code>kubectl apply -f deploy.yaml</code>, or <code>kubectl replace --force -f deploy.yaml</code> in one step. The Pods are replaced, so do it when a short outage is acceptable.</li>
+          <li>A Job runs once: delete it and create it again with the new template, or give the new one its own name.</li>
+          <li>A StatefulSet: <code>kubectl delete statefulset &lt;name&gt; --cascade=orphan</code> keeps its Pods and PersistentVolumeClaims; then apply the new spec.</li>
+        </ol>
+        <h4>Prevent it</h4>
+        <ul>
+          <li>Choose selectors once, and keep version or release labels out of them: put those only on the Pod template.</li>
+          <li>Give each Job run its own name (generateName, or a CronJob), so a run is always a new object.</li>
+        </ul>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/job">Failed Job</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/09-jobs-and-cronjobs">Level 09 · The cleanup that never ran</a> on a real cluster. <a href="./#fix/field-immutable">Open this in the interactive reference</a>.</p>
+      </article>
+    </section>
+
     <section aria-label="Access and security">
       <h2>Access and security</h2>
+      <article class="card problem" id="unauthorized" aria-labelledby="unauthorized-title">
+        <h3 id="unauthorized-title">Unauthorized: You must be logged in to the server</h3>
+        <h4>Symptom</h4>
+        <p>kubectl reaches the cluster, but every command is refused with Unauthorized, whatever you ask for.</p>
+        <h4>Error or output</h4>
+        <pre class="fix-error"><code>error: You must be logged in to the server (Unauthorized)
+error: You must be logged in to the server (the server has asked for the client to provide credentials)</code></pre>
+        <h4>Why it happens</h4>
+        <p>The API server does not accept the credentials in your kubeconfig, so it does not know who you are.</p>
+        <ul>
+          <li>The client certificate in your kubeconfig has expired (kubeadm's admin.conf lasts a year: see x509: certificate has expired)</li>
+          <li>A token in the kubeconfig expired or was revoked, such as a cloud login that an exec plugin refreshes</li>
+          <li>The kubeconfig was written for an older cluster at the same address, since recreated with new credentials</li>
+          <li>The token belongs to a ServiceAccount that was deleted</li>
+        </ul>
+        <h4>Confirm with</h4>
+        <pre><code>kubectl config view --minify   # the cluster, user and way of logging in
+kubectl config view --minify --raw -o jsonpath='{.users[0].user.client-certificate-data}' | base64 -d | openssl x509 -noout -enddate
+kubectl auth whoami   # once it works: who the API server thinks you are</code></pre>
+        <h4>Fix</h4>
+        <ol>
+          <li>An expired client certificate on kubeadm: <code>sudo kubeadm certs renew all</code>, then copy the new admin.conf to ~/.kube/config.</li>
+          <li>A cloud cluster: log in again with your provider's CLI and fetch fresh credentials with its kubeconfig command, for example <code>aws eks update-kubeconfig --name &lt;cluster&gt;</code> or <code>gcloud container clusters get-credentials &lt;cluster&gt;</code>.</li>
+          <li>A recreated kind cluster: write a fresh kubeconfig with <code>kind export kubeconfig --name &lt;cluster&gt;</code>.</li>
+          <li>If it now says Forbidden instead, you are logged in and the rest is RBAC: see Forbidden (403).</li>
+        </ol>
+        <h4>Prevent it</h4>
+        <ul>
+          <li>Prefer short-lived credentials from an exec plugin or OIDC over certificates copied by hand, and know how to refresh them.</li>
+          <li>Upgrade kubeadm clusters at least once a year, which renews their certificates.</li>
+        </ul>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/csr">New user access</a> · <a href="./#play/certs">Certificates expired</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/10-rbac-least-privilege">Level 10 · Too much access</a> on a real cluster. <a href="./#fix/unauthorized">Open this in the interactive reference</a>.</p>
+      </article>
+
       <article class="card problem" id="forbidden-403" aria-labelledby="forbidden-403-title">
         <h3 id="forbidden-403-title">Forbidden (403) from the API</h3>
         <h4>Symptom</h4>
@@ -1593,13 +1890,15 @@ kubectl describe rolebinding &lt;name&gt;</code></pre>
         <h4>Symptom</h4>
         <p>You know the Pods exist, yet <code>kubectl get pods</code> lists nothing.</p>
         <h4>Error or output</h4>
-        <pre class="fix-error"><code>No resources found in default namespace.</code></pre>
+        <pre class="fix-error"><code>No resources found in default namespace.
+Error from server (NotFound): deployments.apps &quot;orders&quot; not found</code></pre>
         <h4>Why it happens</h4>
         <p>The objects exist, but in another namespace than the one your context uses.</p>
         <ul>
           <li>The context's default namespace is default (or another team's)</li>
           <li>The manifest set metadata.namespace</li>
           <li>You are on the wrong cluster context</li>
+          <li>For NotFound on a named object: a typo in the name, or the object is in another namespace</li>
         </ul>
         <h4>Confirm with</h4>
         <pre><code>kubectl get pods -A

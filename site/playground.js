@@ -1258,7 +1258,7 @@
       },
       check: (c) => ({ label: "oven", ok: c.deploymentReady("oven"), text: c.deploymentReady("oven") ? "Running" : "Pending" }),
       hints: [
-        "kubectl describe the oven Pod: Insufficient memory on every node, and 'Preemption is not helpful': nothing it could evict has a lower priority.",
+        "kubectl describe the oven Pod: Insufficient memory on every node, and 'No preemption victims found': nothing running has a lower priority, so there is nothing it may evict.",
         "kubectl get priorityclass lists only the system classes, and every Pod here has priority 0. Create one for critical apps: kubectl create priorityclass kitchen-critical --value=100000",
         `Use it: kubectl patch deployment oven -p '{"spec":{"template":{"spec":{"priorityClassName":"kitchen-critical"}}}}'. The scheduler then evicts one reports Pod to make room.`
       ],
@@ -2265,9 +2265,14 @@
           reasons[r] = (reasons[r] || 0) + 1;
         }
         const why = Object.entries(reasons).map(([r, k]) => `${k} ${r}`).sort().join(", ");
+        // Evicting Pods can free resources, Pod slots or an anti-affinity
+        // conflict; it cannot fix a taint, a selector or a cordon.
+        const evictable = Object.entries(reasons).filter(([r]) => /^Insufficient|^Too many pods|anti-affinity/.test(r)).reduce((sum, [, k]) => sum + k, 0);
+        const preemption = [[evictable, "No preemption victims found for incoming pod"], [n - evictable, "Preemption is not helpful for scheduling"]]
+          .filter(([k]) => k > 0).map(([k, r]) => `${k} ${r}`).join(", ");
         pod.state = "Pending";
         pod.events = [["Warning", "FailedScheduling", "default-scheduler",
-          `0/${n} nodes are available: ${why}. preemption: 0/${n} nodes are available: ${n} Preemption is not helpful for scheduling.`]];
+          `0/${n} nodes are available: ${why}. preemption: 0/${n} nodes are available: ${preemption}.`]];
         return;
       }
       const scheduled = ["Normal", "Scheduled", "default-scheduler", `Successfully assigned ${NS}/${pod.name} to ${pod.node}`];

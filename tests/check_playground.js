@@ -874,6 +874,8 @@ assert.ok(won(c), "ratelimit: pulled through the mirror");
 // Priority: a critical Pod preempts batch work.
 c = fresh("priority");
 assert.match(step(c, `kubectl describe pod ${podOf(c, "oven")}`), /Insufficient memory/);
+// Full on resources, with nothing of lower priority: no victims, as kube-scheduler says it.
+assert.match(step(c, `kubectl describe pod ${podOf(c, "oven")}`), /preemption: 0\/\d+ nodes are available: \d+ No preemption victims found for incoming pod\./);
 step(c, "kubectl scale deployment/reports --replicas=2");
 assert.ok(!won(c), "the batch must stay at 3");
 c = fresh("priority");
