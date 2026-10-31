@@ -32,3 +32,6 @@ jobs:
 
       - name: problems.html and sitemap.xml are current
         run: node tests/check_problems.js
+
+      - name: Error search finds the right entry, and only that
+        run: node tests/check_fix_search.js

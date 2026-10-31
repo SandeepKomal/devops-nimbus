@@ -591,6 +591,12 @@ kbd { font: 500 .72rem/1 "SF Mono", ui-monospace, Menlo, Consolas, monospace; le
 .doctor-hits li { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-top: 1px solid var(--hair); }
 .doctor-hits li:first-child { border-top: 0; }
 .doctor-hits a { font-weight: 600; }
+.doctor-verdict { margin: 0 0 8px; font-size: .9rem; font-weight: 600; color: var(--muted); }
+.doctor-none { margin: 0 0 20px; padding: 18px 20px; background: var(--surface); border: 1px solid var(--hair); border-radius: var(--radius); box-shadow: var(--shadow); }
+.doctor-none h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.doctor-none p { margin: 0; }
+.doctor-related { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.doctor-related .chip { min-height: 34px; padding: 6px 14px; font-size: .84rem; line-height: 1.3; text-align: left; }
 a.chip { display: inline-flex; color: var(--text); }
 a.chip:hover { text-decoration: none; }
 .chip[aria-current="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }

@@ -18,28 +18,32 @@
 <main class="wrap problems">
 <p class="eyebrow"><a href="index.html">DevOps Nimbus · AWS</a></p>
 <h1>Common AWS errors and how to fix them</h1>
-<p class="lede">53 problems, each with the exact error text, why it happens, the likely causes, how to confirm, the fix and how to prevent it. Then learn it for good: break and fix each one yourself in the <a href="index.html#pg-title">browser playground</a>. To search by pasting an error, use the <a href="index.html#doctor">interactive version</a>.</p>
+<p class="lede">71 problems, each with the exact error text, why it happens, the likely causes, how to confirm, the fix and how to prevent it. Then learn it for good: break and fix each one yourself in the <a href="index.html#pg-title">browser playground</a>. To search by pasting an error, use the <a href="index.html#doctor">interactive version</a>.</p>
 <nav class="card problems-index" aria-label="Problems">
 <h2>Credentials and identity</h2>
-<ul><li><a href="#expired-token">ExpiredToken: the security token included in the request is expired</a></li><li><a href="#invalid-client-token-id">InvalidClientTokenId: the security token included in the request is invalid</a></li><li><a href="#signature-mismatch">SignatureDoesNotMatch</a></li><li><a href="#unable-to-locate-credentials">Unable to locate credentials</a></li><li><a href="#sso-token-expired">Error when retrieving token from sso: Token has expired and refresh failed</a></li></ul>
+<ul><li><a href="#expired-token">ExpiredToken: the security token included in the request is expired</a></li><li><a href="#invalid-client-token-id">InvalidClientTokenId: the security token included in the request is invalid</a></li><li><a href="#signature-mismatch">SignatureDoesNotMatch</a></li><li><a href="#unable-to-locate-credentials">Unable to locate credentials</a></li><li><a href="#sso-token-expired">Error when retrieving token from sso: Token has expired and refresh failed</a></li><li><a href="#no-region">You must specify a region</a></li><li><a href="#profile-not-found">The config profile could not be found</a></li><li><a href="#endpoint-connection-error">Could not connect to the endpoint URL</a></li><li><a href="#clock-skew">Signature expired or RequestTimeTooSkewed: the clock is wrong</a></li></ul>
 <h2>Permissions</h2>
 <ul><li><a href="#access-denied-identity">AccessDenied: no identity-based policy allows the action</a></li><li><a href="#access-denied-explicit">AccessDenied with an explicit deny</a></li><li><a href="#unauthorized-operation-encoded">UnauthorizedOperation with an encoded authorization failure message</a></li><li><a href="#passrole">Not authorized to perform iam:PassRole</a></li><li><a href="#assume-role-denied">AccessDenied when calling AssumeRole</a></li><li><a href="#web-identity-denied">Not authorized to perform sts:AssumeRoleWithWebIdentity</a></li><li><a href="#scp-denied">Explicit deny in a service control policy</a></li><li><a href="#kms-access-denied">KMS AccessDeniedException: no resource-based policy allows kms:Decrypt</a></li></ul>
 <h2>Networking</h2>
 <ul><li><a href="#connection-timed-out">Connection timed out to an EC2 instance</a></li><li><a href="#connection-refused">Connection refused</a></li><li><a href="#nat-no-internet">Private instance cannot reach the internet</a></li><li><a href="#ssm-not-connected">TargetNotConnected when starting a Session Manager session</a></li><li><a href="#peering-no-route">VPC peering active, traffic times out</a></li></ul>
 <h2>EC2 and Auto Scaling</h2>
-<ul><li><a href="#insufficient-capacity">InsufficientInstanceCapacity</a></li><li><a href="#vcpu-limit">VcpuLimitExceeded</a></li><li><a href="#status-check-failed">Status check failed (1/2 or 0/2 checks passed)</a></li><li><a href="#asg-not-scaling">Auto Scaling group does not scale</a></li><li><a href="#incorrect-instance-state">IncorrectInstanceState</a></li></ul>
+<ul><li><a href="#insufficient-capacity">InsufficientInstanceCapacity</a></li><li><a href="#vcpu-limit">VcpuLimitExceeded</a></li><li><a href="#status-check-failed">Status check failed (1/2 or 0/2 checks passed)</a></li><li><a href="#asg-not-scaling">Auto Scaling group does not scale</a></li><li><a href="#incorrect-instance-state">IncorrectInstanceState</a></li><li><a href="#ssh-publickey">SSH to EC2: Permission denied (publickey)</a></li><li><a href="#invalid-keypair">InvalidKeyPair.NotFound: the key pair does not exist</a></li><li><a href="#invalid-ami">InvalidAMIID.NotFound: the image id does not exist</a></li></ul>
 <h2>S3</h2>
-<ul><li><a href="#no-such-bucket">NoSuchBucket: the specified bucket does not exist</a></li><li><a href="#bucket-already-exists">BucketAlreadyExists</a></li><li><a href="#s3-403-forbidden">403 Forbidden on HeadObject or GetObject</a></li><li><a href="#illegal-location-constraint">IllegalLocationConstraintException</a></li><li><a href="#no-such-key">NoSuchKey, or an object that vanished</a></li><li><a href="#s3-cors">Blocked by CORS policy: No 'Access-Control-Allow-Origin' header</a></li></ul>
+<ul><li><a href="#no-such-bucket">NoSuchBucket: the specified bucket does not exist</a></li><li><a href="#bucket-already-exists">BucketAlreadyExists</a></li><li><a href="#s3-403-forbidden">403 Forbidden on HeadObject or GetObject</a></li><li><a href="#illegal-location-constraint">IllegalLocationConstraintException</a></li><li><a href="#no-such-key">NoSuchKey, or an object that vanished</a></li><li><a href="#s3-cors">Blocked by CORS policy: No 'Access-Control-Allow-Origin' header</a></li><li><a href="#s3-wrong-region">S3: the region is wrong, or PermanentRedirect</a></li></ul>
 <h2>Containers and Kubernetes</h2>
-<ul><li><a href="#ecs-network-pull">ECS ResourceInitializationError: unable to pull secrets or registry auth</a></li><li><a href="#ecs-exec-role">ECS: execution role is not authorized to perform ecr:GetAuthorizationToken</a></li><li><a href="#eks-unauthorized">kubectl: error: You must be logged in to the server (Unauthorized)</a></li><li><a href="#eks-forbidden">kubectl: Error from server (Forbidden)</a></li></ul>
+<ul><li><a href="#ecs-network-pull">ECS ResourceInitializationError: unable to pull secrets or registry auth</a></li><li><a href="#ecs-exec-role">ECS: execution role is not authorized to perform ecr:GetAuthorizationToken</a></li><li><a href="#eks-unauthorized">kubectl: error: You must be logged in to the server (Unauthorized)</a></li><li><a href="#eks-forbidden">kubectl: Error from server (Forbidden)</a></li><li><a href="#ecr-login">docker push to ECR: no basic auth credentials</a></li></ul>
 <h2>CloudFront and certificates</h2>
 <ul><li><a href="#cloudfront-invalid-cert">InvalidViewerCertificate: certificate isn't in us-east-1</a></li><li><a href="#acm-pending-validation">ACM certificate stuck in PENDING_VALIDATION</a></li><li><a href="#cloudfront-stale">CloudFront still serves the old version</a></li><li><a href="#cloudfront-tls-mismatch">SSL: no alternative certificate subject name matches target host name</a></li></ul>
 <h2>Load balancing and DNS</h2>
 <ul><li><a href="#elb-502">502 Bad Gateway from a load balancer</a></li><li><a href="#elb-503">503 Service Temporarily Unavailable from a load balancer</a></li><li><a href="#elb-504">504 Gateway Time-out from a load balancer</a></li><li><a href="#target-unhealthy">Targets unhealthy: health checks failed</a></li><li><a href="#dns-servfail">Domain does not resolve: SERVFAIL</a></li><li><a href="#dns-old-address">Route 53 record points at the wrong place</a></li></ul>
-<h2>Databases and serverless</h2>
-<ul><li><a href="#rds-timeout">Connection timed out to RDS</a></li><li><a href="#rds-refused">Connection refused to RDS</a></li><li><a href="#rds-storage-full">RDS storage-full, No space left on device</a></li><li><a href="#lambda-timeout">Lambda: Task timed out after 3.00 seconds</a></li><li><a href="#lambda-throttled">Lambda: TooManyRequestsException, Rate Exceeded</a></li></ul>
+<h2>Databases (RDS)</h2>
+<ul><li><a href="#rds-timeout">Connection timed out to RDS</a></li><li><a href="#rds-refused">Connection refused to RDS</a></li><li><a href="#rds-access-denied">RDS login fails: Access denied or password authentication failed</a></li><li><a href="#rds-iam-auth">RDS IAM database authentication: PAM authentication failed</a></li><li><a href="#rds-ssl-required">RDS requires TLS: no pg_hba.conf entry, no encryption</a></li><li><a href="#rds-database-missing">RDS: database does not exist, or Unknown database</a></li><li><a href="#rds-too-many-connections">RDS: Too many connections</a></li><li><a href="#rds-storage-full">RDS storage-full, No space left on device</a></li></ul>
+<h2>Lambda</h2>
+<ul><li><a href="#lambda-timeout">Lambda: Task timed out after 3.00 seconds</a></li><li><a href="#lambda-throttled">Lambda: TooManyRequestsException, Rate Exceeded</a></li><li><a href="#lambda-import-module">Lambda: Runtime.ImportModuleError or Runtime.HandlerNotFound</a></li></ul>
 <h2>Data services and messaging</h2>
 <ul><li><a href="#dynamodb-throughput">ProvisionedThroughputExceededException</a></li><li><a href="#sqs-duplicates">SQS messages processed more than once</a></li><li><a href="#secret-rotation-auth">Database login fails after secret rotation</a></li><li><a href="#secrets-access-denied">AccessDeniedException on secretsmanager:GetSecretValue</a></li></ul>
+<h2>CloudFormation</h2>
+<ul><li><a href="#cfn-rollback-complete">CloudFormation: stack is in ROLLBACK_COMPLETE state and can not be updated</a></li><li><a href="#cfn-capabilities">CloudFormation: Requires capabilities CAPABILITY_IAM</a></li><li><a href="#cfn-no-updates">CloudFormation: No updates are to be performed</a></li></ul>
 <h2>Throttling and limits</h2>
 <ul><li><a href="#throttling">ThrottlingException: Rate exceeded</a></li></ul>
 </nav>
@@ -127,6 +131,81 @@ aws configure list-profiles</code></pre>
 <h4>Prevent it</h4>
 <ul><li>Use an sso-session block in ~/.aws/config so several profiles share one login</li></ul>
 <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/expired">ExpiredToken</a>, then take <a href="index.html#level-00">Level 00 · Accounts, Regions and the CLI</a>. <a href="index.html#fix/sso-token-expired">Open in the site</a></p>
+</section>
+<section class="card problem" id="no-region">
+<h3>You must specify a region</h3>
+<h4>Error text</h4>
+<pre class="error-text"><code>You must specify a region. You can also configure your region by running &quot;aws configure&quot;.
+botocore.exceptions.NoRegionError: You must specify a region.</code></pre>
+<h4>Why it happens</h4>
+<p>The CLI or SDK found credentials but no Region to send the request to. Most AWS APIs are Regional, so it will not guess one.</p>
+<h4>Likely causes</h4>
+<ul><li>No <code>region</code> line in the profile in <code>~/.aws/config</code></li><li>AWS_DEFAULT_REGION is not set, often in a container, cron job or CI runner</li><li>The code uses a profile that has credentials but no Region</li></ul>
+<h4>Confirm</h4>
+<pre><code>aws configure list
+aws configure get region --profile &lt;profile&gt;
+env | grep REGION</code></pre>
+<h4>Fix</h4>
+<ul><li>Set it for the profile: <code>aws configure set region us-east-1 --profile &lt;profile&gt;</code></li><li>Or pass it on the command: <code>--region us-east-1</code></li><li>In code, name it when you create the client: <code>boto3.client(&quot;ec2&quot;, region_name=&quot;us-east-1&quot;)</code></li></ul>
+<h4>Prevent it</h4>
+<ul><li>Put <code>region</code> in every profile, next to its credentials</li><li>Set AWS_DEFAULT_REGION in container images, job definitions and CI workflows</li></ul>
+<p class="note"><strong>Now learn it:</strong> take <a href="index.html#level-00">Level 00 · Accounts, Regions and the CLI</a>. <a href="index.html#fix/no-region">Open in the site</a></p>
+</section>
+<section class="card problem" id="profile-not-found">
+<h3>The config profile could not be found</h3>
+<h4>Error text</h4>
+<pre class="error-text"><code>The config profile (dev) could not be found
+botocore.exceptions.ProfileNotFound: The config profile (dev) could not be found</code></pre>
+<h4>Why it happens</h4>
+<p>The CLI was asked for a named profile, with <code>--profile</code> or AWS_PROFILE, that is in neither <code>~/.aws/config</code> nor <code>~/.aws/credentials</code>.</p>
+<h4>Likely causes</h4>
+<ul><li>A typo in the profile name</li><li>AWS_PROFILE left set from another project or shell</li><li>In <code>~/.aws/config</code> the section must be <code>[profile dev]</code>; only <code>~/.aws/credentials</code> uses a plain <code>[dev]</code></li><li>The job runs as another user, or in a container, with a different home directory</li></ul>
+<h4>Confirm</h4>
+<pre><code>aws configure list-profiles
+echo $AWS_PROFILE
+grep -n '^\[' ~/.aws/config ~/.aws/credentials</code></pre>
+<h4>Fix</h4>
+<ul><li>Use a name from <code>aws configure list-profiles</code>, or clear the variable: <code>unset AWS_PROFILE</code></li><li>Create the profile: <code>aws configure --profile dev</code>, or <code>aws configure sso</code> for an SSO profile</li></ul>
+<h4>Prevent it</h4>
+<ul><li>Give profiles the same names on every machine (dev, staging, prod)</li><li>In CI, assume a role with OIDC instead of relying on a profile that only exists on a laptop</li></ul>
+<p class="note"><strong>Now learn it:</strong> take <a href="index.html#level-00">Level 00 · Accounts, Regions and the CLI</a>. <a href="index.html#fix/profile-not-found">Open in the site</a></p>
+</section>
+<section class="card problem" id="endpoint-connection-error">
+<h3>Could not connect to the endpoint URL</h3>
+<h4>Error text</h4>
+<pre class="error-text"><code>Could not connect to the endpoint URL: &quot;https://ec2.us-east-1a.amazonaws.com/&quot;
+botocore.exceptions.EndpointConnectionError: Could not connect to the endpoint URL: &quot;https://sqs.eu-west-1.amazonaws.com/&quot;</code></pre>
+<h4>Why it happens</h4>
+<p>The CLI built the service's address from the Region and could not reach it. Either the address is wrong or the network has no way out to it.</p>
+<h4>Likely causes</h4>
+<ul><li>An Availability Zone given as the Region (us-east-1a instead of us-east-1), or a typo in the Region</li><li>A private subnet with no NAT gateway and no VPC endpoint for that service</li><li>A proxy or firewall in the way, or no working DNS</li><li>The service is not offered in that Region</li></ul>
+<h4>Confirm</h4>
+<pre><code>aws configure get region
+nslookup sqs.eu-west-1.amazonaws.com
+curl -sS -o /dev/null -w '%{http_code}\n' https://sqs.eu-west-1.amazonaws.com/</code></pre>
+<h4>Fix</h4>
+<ul><li>Fix the Region: <code>aws configure set region us-east-1</code></li><li>From a private subnet, add a route to a NAT gateway or an interface VPC endpoint for the service</li><li>Behind a proxy, set HTTPS_PROXY for the CLI</li></ul>
+<h4>Prevent it</h4>
+<ul><li>Keep the Region in the profile, not typed into each command</li><li>Give private subnets the VPC endpoints their workloads call (S3, ECR, SSM, Secrets Manager)</li></ul>
+<p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/nat">Private instance cannot reach the internet</a>, then take <a href="index.html#level-00">Level 00 · Accounts, Regions and the CLI</a>. <a href="index.html#fix/endpoint-connection-error">Open in the site</a></p>
+</section>
+<section class="card problem" id="clock-skew">
+<h3>Signature expired or RequestTimeTooSkewed: the clock is wrong</h3>
+<h4>Error text</h4>
+<pre class="error-text"><code>An error occurred (InvalidSignatureException) when calling the ListFunctions operation: Signature expired: 20261031T101500Z is now earlier than 20261031T102000Z (20261031T103500Z - 15 min.)
+An error occurred (RequestTimeTooSkewed) when calling the ListObjectsV2 operation: The difference between the request time and the current time is too large.</code></pre>
+<h4>Why it happens</h4>
+<p>Every request is signed with the time it was made. AWS rejects a request whose time is more than about 15 minutes away from its own clock, so a machine with the wrong time cannot call AWS at all.</p>
+<h4>Likely causes</h4>
+<ul><li>The machine's clock has drifted: a laptop after sleep, a VM restored from a snapshot, a container host without time sync</li><li>No time sync service running (chrony or systemd-timesyncd)</li></ul>
+<h4>Confirm</h4>
+<pre><code>date -u
+timedatectl status</code></pre>
+<h4>Fix</h4>
+<ul><li>Turn time sync on: <code>sudo timedatectl set-ntp true</code>, then run the command again</li><li>On EC2, point chrony at the Amazon Time Sync Service, 169.254.169.123</li><li>Changing the time zone does not help: signing uses UTC, so the clock itself must be right</li></ul>
+<h4>Prevent it</h4>
+<ul><li>Keep chrony or systemd-timesyncd running on every host and in every image</li></ul>
+<p class="note"><strong>Now learn it:</strong> take <a href="index.html#level-00">Level 00 · Accounts, Regions and the CLI</a>. <a href="index.html#fix/clock-skew">Open in the site</a></p>
 </section>
 <section class="card problem" id="access-denied-identity">
 <h3>AccessDenied: no identity-based policy allows the action</h3>
@@ -441,6 +520,59 @@ aws cloudwatch describe-alarms --alarm-names &lt;alarm&gt;</code></pre>
 <ul><li>Script with <code>aws ec2 wait</code> between steps</li></ul>
 <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/stopped">Instance stopped</a>, then take <a href="index.html#level-07">Level 07 · EC2: launch, state and limits</a>. <a href="index.html#fix/incorrect-instance-state">Open in the site</a></p>
 </section>
+<section class="card problem" id="ssh-publickey">
+<h3>SSH to EC2: Permission denied (publickey)</h3>
+<h4>Error text</h4>
+<pre class="error-text"><code>ec2-user@203.0.113.10: Permission denied (publickey,gssapi-keyex,gssapi-with-mic).
+Permissions 0644 for 'web-key.pem' are too open.</code></pre>
+<h4>Why it happens</h4>
+<p>The network path works: the instance answered. It did not accept the key you offered for that user name.</p>
+<h4>Likely causes</h4>
+<ul><li>The wrong user name for the AMI: <code>ec2-user</code> on Amazon Linux, <code>ubuntu</code> on Ubuntu, <code>admin</code> on Debian</li><li>The wrong private key, or the instance was launched with another key pair or none</li><li>The key file can be read by other users, so ssh ignores it</li><li><code>~/.ssh/authorized_keys</code> on the instance was changed</li></ul>
+<h4>Confirm</h4>
+<pre><code>aws ec2 describe-instances --instance-ids &lt;instance-id&gt; --query 'Reservations[].Instances[].[KeyName,ImageId]'
+ls -l web-key.pem
+ssh -v -i web-key.pem ec2-user@&lt;public-ip&gt;</code></pre>
+<h4>Fix</h4>
+<ul><li>Lock the key file down: <code>chmod 400 web-key.pem</code></li><li>Use the AMI's user name and the key pair the instance was launched with</li><li>Lost the key? Connect with Session Manager or EC2 Instance Connect and add a new public key to <code>~/.ssh/authorized_keys</code></li></ul>
+<h4>Prevent it</h4>
+<ul><li>Use Session Manager instead of SSH keys: no port 22 to open and no key to lose</li><li>Keep one key pair per environment, stored safely</li></ul>
+<p class="note"><strong>Now learn it:</strong> take <a href="index.html#level-07">Level 07 · EC2: launch, state and limits</a>. <a href="index.html#fix/ssh-publickey">Open in the site</a></p>
+</section>
+<section class="card problem" id="invalid-keypair">
+<h3>InvalidKeyPair.NotFound: the key pair does not exist</h3>
+<h4>Error text</h4>
+<pre class="error-text"><code>An error occurred (InvalidKeyPair.NotFound) when calling the RunInstances operation: The key pair 'web-key' does not exist</code></pre>
+<h4>Why it happens</h4>
+<p>EC2 key pairs belong to one Region. The name you passed is not a key pair in the Region the request went to.</p>
+<h4>Likely causes</h4>
+<ul><li>The key pair was created in another Region</li><li>A typo in the name</li><li>The key pair was deleted</li></ul>
+<h4>Confirm</h4>
+<pre><code>aws ec2 describe-key-pairs --query 'KeyPairs[].KeyName' --region &lt;region&gt;
+aws configure get region</code></pre>
+<h4>Fix</h4>
+<ul><li>Launch in the Region that has the key: <code>--region &lt;region&gt;</code></li><li>Or import your public key into this Region: <code>aws ec2 import-key-pair --key-name web-key --public-key-material fileb://~/.ssh/id_ed25519.pub</code></li><li>Or launch without a key and connect with Session Manager</li></ul>
+<h4>Prevent it</h4>
+<ul><li>Keep key pairs, AMIs and launch templates in the Region you deploy to, or import the same public key into each Region</li></ul>
+<p class="note"><strong>Now learn it:</strong> take <a href="index.html#level-07">Level 07 · EC2: launch, state and limits</a>. <a href="index.html#fix/invalid-keypair">Open in the site</a></p>
+</section>
+<section class="card problem" id="invalid-ami">
+<h3>InvalidAMIID.NotFound: the image id does not exist</h3>
+<h4>Error text</h4>
+<pre class="error-text"><code>An error occurred (InvalidAMIID.NotFound) when calling the RunInstances operation: The image id '[ami-0123456789abcdef0]' does not exist</code></pre>
+<h4>Why it happens</h4>
+<p>AMI IDs are Regional: the same Amazon Linux image has a different ID in each Region. The ID you passed is not in this Region, or you cannot see it.</p>
+<h4>Likely causes</h4>
+<ul><li>An AMI ID copied from a tutorial or from another Region</li><li>The AMI was deregistered</li><li>A private AMI in another account that is not shared with you</li></ul>
+<h4>Confirm</h4>
+<pre><code>aws ec2 describe-images --image-ids &lt;ami-id&gt; --region &lt;region&gt;
+aws configure get region</code></pre>
+<h4>Fix</h4>
+<ul><li>Look up the current Amazon Linux ID in this Region: <code>aws ssm get-parameters --names /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 --query 'Parameters[0].Value'</code></li><li>Or copy your own AMI to the Region: <code>aws ec2 copy-image --source-image-id &lt;ami-id&gt; --source-region &lt;region&gt; --name web --region &lt;target-region&gt;</code></li></ul>
+<h4>Prevent it</h4>
+<ul><li>In templates, resolve the AMI from that public SSM parameter instead of hard-coding an ID</li></ul>
+<p class="note"><strong>Now learn it:</strong> take <a href="index.html#level-07">Level 07 · EC2: launch, state and limits</a>. <a href="index.html#fix/invalid-ami">Open in the site</a></p>
+</section>
 <section class="card problem" id="no-such-bucket">
 <h3>NoSuchBucket: the specified bucket does not exist</h3>
 <h4>Error text</h4>
@@ -543,6 +675,24 @@ curl -i -H 'Origin: https://your.site' '&lt;object or presigned URL&gt;'</code><
 <ul><li>Keep CORS rules in infrastructure as code next to the site that needs them; avoid &quot;*&quot; origins</li></ul>
 <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/s3cors">S3 CORS error in the browser</a>, then take <a href="index.html#level-09">Level 09 · S3: buckets, access and versioning</a>. <a href="index.html#fix/s3-cors">Open in the site</a></p>
 </section>
+<section class="card problem" id="s3-wrong-region">
+<h3>S3: the region is wrong, or PermanentRedirect</h3>
+<h4>Error text</h4>
+<pre class="error-text"><code>An error occurred (AuthorizationHeaderMalformed) when calling the ListObjectsV2 operation: The authorization header is malformed; the region 'us-east-1' is wrong; expecting 'eu-west-1'
+An error occurred (PermanentRedirect) when calling the ListObjects operation: The bucket you are attempting to access must be addressed using the specified endpoint. Please send all future requests to this endpoint.</code></pre>
+<h4>Why it happens</h4>
+<p>The bucket lives in another Region than the one the request was signed for or sent to. The first message names the Region S3 expected.</p>
+<h4>Likely causes</h4>
+<ul><li>The profile's Region differs from the bucket's</li><li>An SDK client created for a fixed Region</li><li>A hard-coded endpoint URL for another Region</li></ul>
+<h4>Confirm</h4>
+<pre><code>aws s3api get-bucket-location --bucket &lt;bucket&gt;
+aws configure get region</code></pre>
+<h4>Fix</h4>
+<ul><li>Send the request to the bucket's Region: <code>aws s3 ls s3://&lt;bucket&gt; --region eu-west-1</code></li><li>An empty or null LocationConstraint from <code>get-bucket-location</code> means us-east-1</li><li>In code, create the client for the bucket's Region</li></ul>
+<h4>Prevent it</h4>
+<ul><li>Keep each bucket's Region in your config next to its name</li></ul>
+<p class="note"><strong>Now learn it:</strong> take <a href="index.html#level-09">Level 09 · S3: buckets, access and versioning</a>. <a href="index.html#fix/s3-wrong-region">Open in the site</a></p>
+</section>
 <section class="card problem" id="ecs-network-pull">
 <h3>ECS ResourceInitializationError: unable to pull secrets or registry auth</h3>
 <h4>Error text</h4>
@@ -613,6 +763,24 @@ kubectl auth can-i list pods -A</code></pre>
 <h4>Prevent it</h4>
 <ul><li>Grant read-only cluster-wide for on-call, edit or admin only where needed</li></ul>
 <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/eksauth">kubectl: You must be logged in (Unauthorized)</a>, then take <a href="index.html#level-19">Level 19 · Containers: ECS, ECR and EKS</a>. <a href="index.html#fix/eks-forbidden">Open in the site</a></p>
+</section>
+<section class="card problem" id="ecr-login">
+<h3>docker push to ECR: no basic auth credentials</h3>
+<h4>Error text</h4>
+<pre class="error-text"><code>no basic auth credentials
+denied: Your authorization token has expired. Reauthenticate and try again.</code></pre>
+<h4>Why it happens</h4>
+<p>Docker has no valid ECR login for that registry. An ECR login lasts 12 hours and is for one account and Region.</p>
+<h4>Likely causes</h4>
+<ul><li>The ECR login was never run, or was for another Region or account</li><li>The login is more than 12 hours old</li><li>Running docker with sudo, which uses root's Docker login, not yours</li></ul>
+<h4>Confirm</h4>
+<pre><code>aws sts get-caller-identity
+aws ecr describe-repositories --repository-names &lt;repo&gt; --region &lt;region&gt;</code></pre>
+<h4>Fix</h4>
+<ul><li>Log in again: <code>aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 111122223333.dkr.ecr.us-east-1.amazonaws.com</code></li><li>Use the same account ID and Region as the image tag</li><li>Your identity needs <code>ecr:GetAuthorizationToken</code>, plus push permissions on the repository</li></ul>
+<h4>Prevent it</h4>
+<ul><li>In CI, log in at the start of every job</li><li>Use the Amazon ECR credential helper so Docker fetches tokens itself</li></ul>
+<p class="note"><strong>Now learn it:</strong> take <a href="index.html#level-19">Level 19 · Containers: ECS, ECR and EKS</a>. <a href="index.html#fix/ecr-login">Open in the site</a></p>
 </section>
 <section class="card problem" id="cloudfront-invalid-cert">
 <h3>InvalidViewerCertificate: certificate isn't in us-east-1</h3>
@@ -794,7 +962,8 @@ aws route53 list-resource-record-sets --hosted-zone-id &lt;zone-id&gt;</code></p
 <h3>Connection timed out to RDS</h3>
 <h4>Error text</h4>
 <pre class="error-text"><code>Error: connect ETIMEDOUT 10.0.11.25:5432
-psql: error: connection to server at &quot;orders-db...&quot; (10.0.11.25), port 5432 failed: Connection timed out</code></pre>
+psql: error: connection to server at &quot;orders-db...&quot; (10.0.11.25), port 5432 failed: Connection timed out
+ERROR 2003 (HY000): Can't connect to MySQL server on 'orders-db...:3306' (110)</code></pre>
 <h4>Why it happens</h4>
 <p>Packets to the database are dropped. Almost always a security group.</p>
 <h4>Likely causes</h4>
@@ -812,7 +981,8 @@ aws ec2 describe-security-groups --group-ids &lt;db-sg&gt;</code></pre>
 <h3>Connection refused to RDS</h3>
 <h4>Error text</h4>
 <pre class="error-text"><code>psql: error: connection to server at &quot;orders-db...&quot; (10.0.11.25), port 3306 failed: Connection refused
-Error: connect ECONNREFUSED 10.0.11.25:3306</code></pre>
+Error: connect ECONNREFUSED 10.0.11.25:3306
+ERROR 2003 (HY000): Can't connect to MySQL server on 'orders-db...:3306' (111)</code></pre>
 <h4>Why it happens</h4>
 <p>The network path works, but nothing listens on that port at that address.</p>
 <h4>Likely causes</h4>
@@ -824,6 +994,99 @@ Error: connect ECONNREFUSED 10.0.11.25:3306</code></pre>
 <h4>Prevent it</h4>
 <ul><li>Read the endpoint and port from configuration, not from memory</li></ul>
 <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/rdsrefused">RDS connection refused</a>, then take <a href="index.html#level-11">Level 11 · RDS</a>. <a href="index.html#fix/rds-refused">Open in the site</a></p>
+</section>
+<section class="card problem" id="rds-access-denied">
+<h3>RDS login fails: Access denied or password authentication failed</h3>
+<h4>Error text</h4>
+<pre class="error-text"><code>ERROR 1045 (28000): Access denied for user 'admin'@'10.0.12.77' (using password: YES)
+psql: error: connection to server at &quot;orders-db...&quot; (10.0.11.25), port 5432 failed: FATAL:  password authentication failed for user &quot;app&quot;</code></pre>
+<h4>Why it happens</h4>
+<p>The network is fine: the database answered. It refused the user name and password. MySQL error 1045 also shows the address it saw you connect from.</p>
+<h4>Likely causes</h4>
+<ul><li>A wrong or old password: a rotated secret, a reset master password</li><li>The wrong user name, or a MySQL user created for another host (<code>'app'@'10.0.1.%'</code>)</li><li>The master password is managed in Secrets Manager and you used the one from creation time</li><li>A user set up for IAM database authentication, which takes a token, not a password</li><li>A MySQL user created with <code>REQUIRE SSL</code> connecting without TLS</li></ul>
+<h4>Confirm</h4>
+<pre><code>aws rds describe-db-instances --db-instance-identifier &lt;db&gt; --query 'DBInstances[].[MasterUsername,MasterUserSecret.SecretArn,IAMDatabaseAuthenticationEnabled]'
+aws secretsmanager describe-secret --secret-id &lt;secret-arn&gt; --query '[LastChangedDate,LastRotatedDate]'
+SELECT user, host FROM mysql.user;  -- MySQL, as the master user</code></pre>
+<h4>Fix</h4>
+<ul><li>Use the current password from its secret, not a copy in a config file</li><li>Lost the master password? Reset it: <code>aws rds modify-db-instance --db-instance-identifier &lt;db&gt; --master-user-password '&lt;new-password&gt;' --apply-immediately</code> (if Secrets Manager manages it, run <code>aws secretsmanager rotate-secret --secret-id &lt;secret-arn&gt;</code> instead)</li><li>Create the MySQL user for the hosts it connects from: <code>CREATE USER 'app'@'%' IDENTIFIED BY '&lt;password&gt;';</code></li></ul>
+<h4>Prevent it</h4>
+<ul><li>Read the password from Secrets Manager at start-up, and again when a login fails</li><li>One database user per application, with only the grants it needs</li></ul>
+<p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/secretrotation">Secret rotation broke the app</a>, then take <a href="index.html#level-11">Level 11 · RDS</a>. <a href="index.html#fix/rds-access-denied">Open in the site</a></p>
+</section>
+<section class="card problem" id="rds-iam-auth">
+<h3>RDS IAM database authentication: PAM authentication failed</h3>
+<h4>Error text</h4>
+<pre class="error-text"><code>psql: error: connection to server at &quot;orders-db...&quot; (10.0.11.25), port 5432 failed: FATAL:  PAM authentication failed for user &quot;app&quot;</code></pre>
+<h4>Why it happens</h4>
+<p>With IAM database authentication the password is a short-lived token from <code>aws rds generate-db-auth-token</code>. PostgreSQL reports a bad token as PAM authentication failed; MySQL reports it as error 1045, Access denied.</p>
+<h4>Likely causes</h4>
+<ul><li>The token is more than 15 minutes old</li><li>The token was made for another host name, port, Region or user than the connection uses</li><li>The IAM identity has no <code>rds-db:connect</code> permission on <code>arn:aws:rds-db:&lt;region&gt;:&lt;account-id&gt;:dbuser:&lt;DbiResourceId&gt;/&lt;user&gt;</code></li><li>IAM database authentication is not turned on for the instance</li><li>The database user is not set up for it: PostgreSQL needs <code>GRANT rds_iam TO app;</code>, MySQL needs <code>CREATE USER app IDENTIFIED WITH AWSAuthenticationPlugin AS 'RDS';</code></li></ul>
+<h4>Confirm</h4>
+<pre><code>aws rds describe-db-instances --db-instance-identifier &lt;db&gt; --query 'DBInstances[].[IAMDatabaseAuthenticationEnabled,DbiResourceId,Endpoint.Address,Endpoint.Port]'
+aws iam simulate-principal-policy --policy-source-arn &lt;role-arn&gt; --action-names rds-db:connect --resource-arns arn:aws:rds-db:&lt;region&gt;:&lt;account-id&gt;:dbuser:&lt;DbiResourceId&gt;/app</code></pre>
+<h4>Fix</h4>
+<ul><li>Make a fresh token just before connecting, for the exact endpoint, port and user: <code>aws rds generate-db-auth-token --hostname &lt;endpoint&gt; --port 5432 --region &lt;region&gt; --username app</code></li><li>Allow <code>rds-db:connect</code> on that dbuser ARN in the role's policy</li><li>Turn it on: <code>aws rds modify-db-instance --db-instance-identifier &lt;db&gt; --enable-iam-database-authentication --apply-immediately</code></li><li>Set up the database user as above</li></ul>
+<h4>Prevent it</h4>
+<ul><li>Generate the token in code each time a connection opens; never store it</li></ul>
+<p class="note"><strong>Now learn it:</strong> take <a href="index.html#level-11">Level 11 · RDS</a>. <a href="index.html#fix/rds-iam-auth">Open in the site</a></p>
+</section>
+<section class="card problem" id="rds-ssl-required">
+<h3>RDS requires TLS: no pg_hba.conf entry, no encryption</h3>
+<h4>Error text</h4>
+<pre class="error-text"><code>psql: error: connection to server at &quot;orders-db...&quot; (10.0.11.25), port 5432 failed: FATAL:  no pg_hba.conf entry for host &quot;10.0.12.77&quot;, user &quot;app&quot;, database &quot;orders&quot;, no encryption
+ERROR 3159 (HY000): Connections using insecure transport are prohibited while --require_secure_transport=ON.</code></pre>
+<h4>Why it happens</h4>
+<p>The database accepts only encrypted connections, and the client connected without TLS. On RDS for PostgreSQL this is the <code>rds.force_ssl</code> parameter, on by default from PostgreSQL 15; on MySQL it is <code>require_secure_transport</code>.</p>
+<h4>Likely causes</h4>
+<ul><li>A client or driver set to <code>sslmode=disable</code>, or a library that connects without TLS by default</li><li>An engine upgrade or a new parameter group that turned TLS on</li><li>A MySQL parameter group with <code>require_secure_transport</code> set to 1</li></ul>
+<h4>Confirm</h4>
+<pre><code>aws rds describe-db-instances --db-instance-identifier &lt;db&gt; --query 'DBInstances[].DBParameterGroups'
+aws rds describe-db-parameters --db-parameter-group-name &lt;group&gt; --query &quot;Parameters[?ParameterName=='rds.force_ssl'||ParameterName=='require_secure_transport'].[ParameterName,ParameterValue]&quot;</code></pre>
+<h4>Fix</h4>
+<ul><li>Download the RDS certificate bundle: <code>curl -sSO https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem</code></li><li>Connect with TLS: <code>psql &quot;host=&lt;endpoint&gt; dbname=orders user=app sslmode=verify-full sslrootcert=global-bundle.pem&quot;</code></li><li>MySQL: <code>mysql -h &lt;endpoint&gt; -u app -p --ssl-mode=VERIFY_IDENTITY --ssl-ca=global-bundle.pem</code></li></ul>
+<h4>Prevent it</h4>
+<ul><li>Keep TLS on, and put <code>sslmode=verify-full</code> (or the driver's equivalent) in every connection string</li></ul>
+<p class="note"><strong>Now learn it:</strong> take <a href="index.html#level-11">Level 11 · RDS</a>. <a href="index.html#fix/rds-ssl-required">Open in the site</a></p>
+</section>
+<section class="card problem" id="rds-database-missing">
+<h3>RDS: database does not exist, or Unknown database</h3>
+<h4>Error text</h4>
+<pre class="error-text"><code>FATAL:  database &quot;orders&quot; does not exist
+ERROR 1049 (42000): Unknown database 'orders'</code></pre>
+<h4>Why it happens</h4>
+<p>You reached the server and logged in, but there is no database with that name on it. An RDS instance is a server; a database inside it is only created for you if you named one at launch.</p>
+<h4>Likely causes</h4>
+<ul><li>The instance was created without an initial database name (<code>--db-name</code>): PostgreSQL then has only <code>postgres</code>, MySQL has none of yours</li><li>A typo in the name</li><li>Connected to another instance, or to a restored copy</li></ul>
+<h4>Confirm</h4>
+<pre><code>aws rds describe-db-instances --db-instance-identifier &lt;db&gt; --query 'DBInstances[].[DBName,Endpoint.Address]'
+psql &quot;host=&lt;endpoint&gt; user=&lt;user&gt; dbname=postgres&quot; -c '\l'
+mysql -h &lt;endpoint&gt; -u &lt;user&gt; -p -e 'SHOW DATABASES;'</code></pre>
+<h4>Fix</h4>
+<ul><li>Create it: <code>CREATE DATABASE orders;</code></li><li>Or point the app at the name that exists</li></ul>
+<h4>Prevent it</h4>
+<ul><li>Create the database in the same code that creates the instance: <code>--db-name</code>, or the first migration</li></ul>
+<p class="note"><strong>Now learn it:</strong> take <a href="index.html#level-11">Level 11 · RDS</a>. <a href="index.html#fix/rds-database-missing">Open in the site</a></p>
+</section>
+<section class="card problem" id="rds-too-many-connections">
+<h3>RDS: Too many connections</h3>
+<h4>Error text</h4>
+<pre class="error-text"><code>ERROR 1040 (HY000): Too many connections
+FATAL:  remaining connection slots are reserved for non-replication superuser connections
+FATAL:  sorry, too many clients already</code></pre>
+<h4>Why it happens</h4>
+<p>The database has reached <code>max_connections</code> and turns new connections away. On RDS the default comes from the instance class's memory, so a small instance allows few connections.</p>
+<h4>Likely causes</h4>
+<ul><li>Many Lambda invocations or containers, each opening its own connections</li><li>Connections opened for each request and never closed</li><li>Each process's connection pool is larger than the database can take in total</li><li>A small instance class</li></ul>
+<h4>Confirm</h4>
+<pre><code>aws cloudwatch get-metric-statistics --namespace AWS/RDS --metric-name DatabaseConnections --dimensions Name=DBInstanceIdentifier,Value=&lt;db&gt; --start-time &lt;start&gt; --end-time &lt;end&gt; --period 60 --statistics Maximum
+SHOW VARIABLES LIKE 'max_connections';  -- MySQL
+SHOW max_connections;  -- PostgreSQL</code></pre>
+<h4>Fix</h4>
+<ul><li>Close connections when done and reuse them; in Lambda, open the connection outside the handler</li><li>Put RDS Proxy in front of the database to pool connections</li><li>Raise <code>max_connections</code> in the parameter group, or move to a larger instance class</li></ul>
+<h4>Prevent it</h4>
+<ul><li>Alarm on DatabaseConnections well below the limit</li><li>Size every app's pool so that together they stay under <code>max_connections</code></li></ul>
+<p class="note"><strong>Now learn it:</strong> take <a href="index.html#level-11">Level 11 · RDS</a>. <a href="index.html#fix/rds-too-many-connections">Open in the site</a></p>
 </section>
 <section class="card problem" id="rds-storage-full">
 <h3>RDS storage-full, No space left on device</h3>
@@ -877,6 +1140,24 @@ aws lambda get-account-settings</code></pre>
 <h4>Prevent it</h4>
 <ul><li>Alarm on the Throttles metric</li></ul>
 <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/throttled">Lambda throttled: TooManyRequestsException</a>, then take <a href="index.html#level-13">Level 13 · Lambda</a>. <a href="index.html#fix/lambda-throttled">Open in the site</a></p>
+</section>
+<section class="card problem" id="lambda-import-module">
+<h3>Lambda: Runtime.ImportModuleError or Runtime.HandlerNotFound</h3>
+<h4>Error text</h4>
+<pre class="error-text"><code>{&quot;errorMessage&quot;: &quot;Unable to import module 'lambda_function': No module named 'requests'&quot;, &quot;errorType&quot;: &quot;Runtime.ImportModuleError&quot;}
+{&quot;errorType&quot;:&quot;Runtime.HandlerNotFound&quot;,&quot;errorMessage&quot;:&quot;index.handler is undefined or not exported&quot;}</code></pre>
+<h4>Why it happens</h4>
+<p>Lambda could not load your code before running it: a package it imports is not in the deployment package or a layer, or the handler setting names a file or function that is not there.</p>
+<h4>Likely causes</h4>
+<ul><li>The library was installed on your machine but not zipped with the function</li><li>The files sit inside a folder in the zip, not at its root</li><li>The handler setting does not match the file and function (<code>lambda_function.lambda_handler</code>, <code>index.handler</code>)</li><li>A package with compiled code built for another operating system or architecture</li></ul>
+<h4>Confirm</h4>
+<pre><code>aws lambda get-function-configuration --function-name &lt;function&gt; --query '[Handler,Runtime,Architectures,Layers]'
+unzip -l function.zip</code></pre>
+<h4>Fix</h4>
+<ul><li>Install the libraries into a folder and zip from inside it: <code>pip install -r requirements.txt -t package/</code>, then <code>cd package &amp;&amp; zip -r ../function.zip .</code>, and add your code at the zip's root</li><li>Set the handler to match: <code>aws lambda update-function-configuration --function-name &lt;function&gt; --handler lambda_function.lambda_handler</code></li><li>For compiled packages, download wheels built for Lambda: <code>pip install --platform manylinux2014_x86_64 --only-binary=:all: -t package/ &lt;package&gt;</code></li></ul>
+<h4>Prevent it</h4>
+<ul><li>Build the package in CI the same way every time, or deploy a container image</li><li>Put shared libraries in a layer</li></ul>
+<p class="note"><strong>Now learn it:</strong> take <a href="index.html#level-13">Level 13 · Lambda</a>. <a href="index.html#fix/lambda-import-module">Open in the site</a></p>
 </section>
 <section class="card problem" id="dynamodb-throughput">
 <h3>ProvisionedThroughputExceededException</h3>
@@ -945,6 +1226,56 @@ aws lambda get-function-configuration --function-name &lt;function&gt; --query E
 <h4>Prevent it</h4>
 <ul><li>Name secrets by path (prod/orders/...) and scope policies to the path with a wildcard suffix</li></ul>
 <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/secretrotation">Secret rotation broke the app</a>, then take <a href="index.html#level-20">Level 20 · Data services: DynamoDB, SQS and Secrets Manager</a>. <a href="index.html#fix/secrets-access-denied">Open in the site</a></p>
+</section>
+<section class="card problem" id="cfn-rollback-complete">
+<h3>CloudFormation: stack is in ROLLBACK_COMPLETE state and can not be updated</h3>
+<h4>Error text</h4>
+<pre class="error-text"><code>An error occurred (ValidationError) when calling the UpdateStack operation: Stack:arn:aws:cloudformation:us-east-1:111122223333:stack/web/... is in ROLLBACK_COMPLETE state and can not be updated.</code></pre>
+<h4>Why it happens</h4>
+<p>The stack's first create failed and CloudFormation rolled everything back. A stack in this state cannot be updated, only deleted.</p>
+<h4>Likely causes</h4>
+<ul><li>A resource failed during the first create: a name already taken, a missing permission, a bad parameter</li><li>Deploying again without fixing what failed</li></ul>
+<h4>Confirm</h4>
+<pre><code>aws cloudformation describe-stack-events --stack-name &lt;stack&gt; --query &quot;StackEvents[?ResourceStatus=='CREATE_FAILED'].[LogicalResourceId,ResourceStatusReason]&quot;</code></pre>
+<h4>Fix</h4>
+<ul><li>Read the first CREATE_FAILED reason and fix the template or parameters</li><li>Delete the stack: <code>aws cloudformation delete-stack --stack-name &lt;stack&gt;</code>, wait for <code>aws cloudformation wait stack-delete-complete --stack-name &lt;stack&gt;</code>, then create it again</li></ul>
+<h4>Prevent it</h4>
+<ul><li>Check templates before you deploy: <code>aws cloudformation validate-template --template-body file://template.yaml</code></li><li>Use change sets to see what will happen before it does</li></ul>
+<p class="note"><strong>Now learn it:</strong> take <a href="index.html#level-18">Level 18 · Infrastructure as code and CI/CD</a>. <a href="index.html#fix/cfn-rollback-complete">Open in the site</a></p>
+</section>
+<section class="card problem" id="cfn-capabilities">
+<h3>CloudFormation: Requires capabilities CAPABILITY_IAM</h3>
+<h4>Error text</h4>
+<pre class="error-text"><code>An error occurred (InsufficientCapabilitiesException) when calling the CreateStack operation: Requires capabilities : [CAPABILITY_NAMED_IAM]</code></pre>
+<h4>Why it happens</h4>
+<p>The template creates IAM resources or uses a transform, and CloudFormation wants you to acknowledge that explicitly.</p>
+<h4>Likely causes</h4>
+<ul><li>The template creates IAM roles, users, groups or policies (CAPABILITY_IAM)</li><li>Those IAM resources have custom names (CAPABILITY_NAMED_IAM)</li><li>The template uses a transform such as AWS::Serverless (CAPABILITY_AUTO_EXPAND)</li></ul>
+<h4>Confirm</h4>
+<pre><code>grep -nE 'AWS::IAM::|Transform' template.yaml</code></pre>
+<h4>Fix</h4>
+<ul><li>Read which IAM resources the template creates, then acknowledge them: <code>aws cloudformation deploy --template-file template.yaml --stack-name &lt;stack&gt; --capabilities CAPABILITY_NAMED_IAM</code></li></ul>
+<h4>Prevent it</h4>
+<ul><li>Set the capabilities in the pipeline's deploy step, and review IAM changes in pull requests</li></ul>
+<p class="note"><strong>Now learn it:</strong> take <a href="index.html#level-18">Level 18 · Infrastructure as code and CI/CD</a>. <a href="index.html#fix/cfn-capabilities">Open in the site</a></p>
+</section>
+<section class="card problem" id="cfn-no-updates">
+<h3>CloudFormation: No updates are to be performed</h3>
+<h4>Error text</h4>
+<pre class="error-text"><code>An error occurred (ValidationError) when calling the UpdateStack operation: No updates are to be performed.
+No changes to deploy. Stack web is up to date</code></pre>
+<h4>Why it happens</h4>
+<p>The template and parameters are the same as what is deployed, so there is nothing to change. update-stack reports that as an error.</p>
+<h4>Likely causes</h4>
+<ul><li>Re-running a pipeline with no template change</li><li>Changing a file the template only points at, such as Lambda code in S3 under the same key, which CloudFormation cannot see</li></ul>
+<h4>Confirm</h4>
+<pre><code>aws cloudformation describe-stacks --stack-name &lt;stack&gt; --query 'Stacks[0].Parameters'
+aws cloudformation get-template --stack-name &lt;stack&gt; --query TemplateBody</code></pre>
+<h4>Fix</h4>
+<ul><li>With <code>aws cloudformation deploy</code>, add <code>--no-fail-on-empty-changeset</code> so a run with no changes exits 0</li><li>For new code, upload it under a new key or object version and pass that to the template</li></ul>
+<h4>Prevent it</h4>
+<ul><li>Version build artifacts, so a code change is also a template change</li></ul>
+<p class="note"><strong>Now learn it:</strong> take <a href="index.html#level-18">Level 18 · Infrastructure as code and CI/CD</a>. <a href="index.html#fix/cfn-no-updates">Open in the site</a></p>
 </section>
 <section class="card problem" id="throttling">
 <h3>ThrottlingException: Rate exceeded</h3>

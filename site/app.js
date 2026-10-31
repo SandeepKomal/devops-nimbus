@@ -42,7 +42,7 @@
     setTimeout(() => { button.textContent = "Copy link"; }, 1400);
   }
 
-  // The first screen needs only data.js, scenarios.js (a small index of the
+  // The first screen needs only data.js, fix-search.js, scenarios.js (a small index of the
   // playground's incidents and prices), this file and engage.js. The rest loads
   // in the background after the first paint, or at once when something needs it.
   const LAZY = { quiz: ["quiz-bank.js"], xray: ["policy-xray.js"], play: ["playground.js"], arch: ["architecture.js"] };
@@ -326,34 +326,34 @@
 
   // --- troubleshooting: search over pasted error text ----------------------------
 
-  const haystack = (d) => [d.title, d.id, ...d.errors, d.meaning, ...d.causes, ...d.fix].join(" ").toLowerCase();
-  const tokens = (text) => String(text).toLowerCase().replace(/arn:aws:[^\s"]+|\b[0-9a-f-]{20,}\b|\b\d{12}\b|\b(i|sg|subnet|vpc|vol|snap|ami|rtb|nat|acl)-[0-9a-f]+\b/g, " ").split(/[^a-z0-9.:_/-]+/).filter((w) => w.length > 2);
-  function rankProblems(text) {
-    const words = [...new Set(tokens(text))];
-    if (!words.length) return [];
-    const code = (/\(([A-Za-z.]+)\)/.exec(text) || [])[1];
-    return Q.doctor.map((d) => {
-      const hay = haystack(d);
-      let score = words.filter((w) => hay.includes(w)).length / Math.max(3, words.length);
-      if (code && d.errors.some((e) => e.includes(`(${code})`))) score += 2;
-      if (d.errors.some((e) => text.length > 20 && e.toLowerCase().includes(text.trim().toLowerCase().slice(0, 40)))) score += 3;
-      return [d, score];
-    }).filter(([, s]) => s > 0.34).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([d]) => d);
-  }
   function buildDoctorList() {
     const byId = Object.fromEntries(Q.doctor.map((d) => [d.id, d]));
     $("#doctor-list").replaceChildren(...Q.doctorGroups.map(([name, ids]) => h("div.doctor-group", null,
       h("div.doctor-group-name", null, name, h("span.doctor-group-count", null, String(ids.length))),
       h("div.doctor-group-items", null, ids.map((id) => h("a.chip", { href: "#fix/" + id, "data-id": id }, byId[id].title))))));
   }
+  // Names an entry as the answer only when the error's own line or code is in the
+  // text (site/fix-search.js); otherwise says so, with related entries that may not apply.
   function renderDoctorSearch() {
     const text = $("#doctor-q").value;
     const out = $("#doctor-hits");
     if (!text.trim()) { out.replaceChildren(); $("#doctor-list").hidden = false; return; }
-    const hits = rankProblems(text);
+    const { best, search, related } = window.AQFix.rank(text, Q.doctor);
     $("#doctor-list").hidden = true;
-    out.replaceChildren(hits.length ? h("ol.doctor-hits", null, hits.map((d) => h("li", null, h("a", { href: "#fix/" + d.id }, d.title), h("span.muted.small", null, d.meaning))))
-      : h("p.muted", null, "No match. Try the error code in brackets (AccessDenied, ExpiredToken), an HTTP status (502) or a word such as timeout."));
+    const item = (d) => h("li", null, h("a", { href: "#fix/" + d.id }, d.title), h("span.muted.small", null, d.meaning));
+    if (best.length) {
+      out.replaceChildren(h("p.doctor-verdict", null, "Best match"), h("ol.doctor-hits", null, item(best[0])),
+        best.length > 1 ? h("p.doctor-verdict", null, "Also matches") : null,
+        best.length > 1 ? h("ol.doctor-hits", null, best.slice(1).map(item)) : null);
+    } else if (search.length) {
+      out.replaceChildren(h("p.doctor-verdict", null, `Entries that mention \u201c${text.trim()}\u201d`), h("ol.doctor-hits", null, search.map(item)));
+    } else {
+      out.replaceChildren(h("div.doctor-none", null,
+        h("h3", null, "No exact answer for this error yet"),
+        h("p.muted", null, "Search with the key line of the error, such as the code in brackets (AccessDenied, ExpiredToken) or the HTTP status (502)."),
+        related.length ? h("div.doctor-related", null, h("span.muted.small", null, "Related, may not apply:"),
+          related.map((d) => h("a.chip", { href: "#fix/" + d.id }, d.title))) : null));
+    }
   }
   function openProblem(id) {
     const d = Q.doctor.find((x) => x.id === id);
