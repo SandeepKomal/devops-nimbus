@@ -117,7 +117,7 @@ jobs:
         env:
           TARGET_URL: ${{ inputs.target_url }}
         run: |
-          for i in {1..18}; do
+          for _ in {1..18}; do
             code=$(curl -k -L -s -o /dev/null -w '%{http_code}' --max-time 10 "$TARGET_URL" || true)
             if echo "$code" | grep -qE '^[2-4][0-9][0-9]$'; then
               echo "Application ready: HTTP $code"

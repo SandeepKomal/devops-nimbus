@@ -111,7 +111,7 @@ jobs:
             exit 1
           fi
           echo "Resolved image tag: $TAG"
-          echo "tag=$TAG" >> $GITHUB_OUTPUT
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       # Deploy
       - name: Deploy to EKS via Helm
@@ -166,7 +166,7 @@ jobs:
           else
             ENV="dev"
           fi
-          echo "environment=$ENV" >> $GITHUB_OUTPUT
+          echo "environment=$ENV" >> "$GITHUB_OUTPUT"
           echo "Detected environment: $ENV"
 
       # ── Get the live app URL after deployment ─────────────────────────────
@@ -206,7 +206,7 @@ jobs:
           fi
 
           echo "App URL: $APP_URL"
-          echo "app_url=$APP_URL" >> $GITHUB_OUTPUT
+          echo "app_url=$APP_URL" >> "$GITHUB_OUTPUT"
 
 
   # ── JOB 2: DAST scan — runs after DEPLOY succeeds ────────────────────────
@@ -256,14 +256,16 @@ jobs:
               ;;
             dev|*)
               SCAN_TYPE="baseline"
-              PLAN_FILE=".github/workflows/zap/plan-fullscan.yml"
+              PLAN_FILE=".github/workflows/zap/plan-baseline.yml"
               echo "Scan type: BASELINE (fast feedback — dev environment)"
               ;;
           esac
 
-          echo "scan_type=$SCAN_TYPE"   >> $GITHUB_OUTPUT
-          echo "plan_file=$PLAN_FILE"   >> $GITHUB_OUTPUT
-          echo "app_url=$APP_URL"       >> $GITHUB_OUTPUT
+          {
+            echo "scan_type=$SCAN_TYPE"
+            echo "plan_file=$PLAN_FILE"
+            echo "app_url=$APP_URL"
+          } >> "$GITHUB_OUTPUT"
 
       # ── Wait for app to be fully ready before scanning ────────────────────
       # Deployment verified but app may still be warming up
