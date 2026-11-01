@@ -52,7 +52,7 @@ jobs:
 
       - name: Checkov Terraform Scan
         if: steps.detect.outputs.found == 'true'
-        uses: bridgecrewio/checkov-action@c3e106d5f8f4253a6de5110efb41a080f83db294 # v12
+        uses: bridgecrewio/checkov-action@c3e106d5f8f4253a6de5110efb41a080f83db294 # v12.3135.0
         with:
           directory: .
           framework: terraform

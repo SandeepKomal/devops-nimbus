@@ -27,11 +27,11 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+      # Only hash-pinned installs: a moved or tampered release fails the install instead of running.
       - name: Install dependencies when requirements.txt exists
         run: |
           if [ -f requirements.txt ]; then
-            python -m pip install --upgrade pip
-            pip install -r requirements.txt
+            python -m pip install --require-hashes -r requirements.txt
           fi
       # tests/ also holds the learning site's Node tests (run by site-ci.yml); pytest only runs Python tests
       - name: Run Python tests when they exist
