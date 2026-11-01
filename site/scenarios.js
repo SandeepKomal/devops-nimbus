@@ -1893,7 +1893,7 @@
     ["Safety", ["rmempty", "logrotate", "lockfile", "retry", "secretleak", "evalinject", "sudoredirect", "tmpname"]],
     ["Cron and environment", ["cronpath", "cronenv", "crlf", "noshebang", "export"]],
     ["Automation at work", ["s3empty", "rollundo", "tfdrift"]],
-    ["Personal data", ["piilog"]]
+    ["Data hygiene", ["piilog"]]
   ];
   const order = GROUPS.flatMap(([, ids]) => ids);
   SCENARIOS.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));

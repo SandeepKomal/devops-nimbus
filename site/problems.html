@@ -40,7 +40,7 @@
       <li>Cloud and databases: <a href="#aws-no-credentials">Unable to locate credentials</a>, <a href="#aws-expired-token">ExpiredToken: the security token is expired</a>, <a href="#s3-sync-delete">aws s3 sync --delete removed the backups</a>, <a href="#pg-dump-version-mismatch">pg_dump: server version mismatch</a>, <a href="#pg-no-password">fe_sendauth: no password supplied</a>, <a href="#mysqldump-process-privilege">mysqldump needs the PROCESS privilege</a>, <a href="#mysql-password-cli">Using a password on the command line interface can be insecure</a></li>
       <li>Kubernetes: <a href="#k8s-progress-deadline">deployment exceeded its progress deadline</a>, <a href="#k8s-drain-pdb">Cannot evict pod: it would violate the disruption budget</a>, <a href="#k8s-drain-local-storage">cannot delete Pods with local storage</a>, <a href="#k8s-drain-no-controller">cannot delete Pods declare no controller</a></li>
       <li>Fleet and drift: <a href="#ssh-host-key-verification">Host key verification failed</a>, <a href="#ssh-publickey-denied">Permission denied (publickey)</a>, <a href="#ssh-connect-failed">ssh: connect to host port 22: Connection refused</a>, <a href="#ssh-key-too-open">UNPROTECTED PRIVATE KEY FILE: permissions are too open</a>, <a href="#nginx-emerg">nginx: [emerg] ... configuration file test failed</a>, <a href="#terraform-exit-2">terraform plan -detailed-exitcode exits 2</a>, <a href="#terraform-state-lock">Error acquiring the state lock</a></li>
-      <li>Personal data: <a href="#personal-data-in-logs">Personal data found in application logs</a>, <a href="#test-data-from-production">Production personal data in a test environment</a>, <a href="#unencrypted-backups">Database backups readable by anyone on the host</a>, <a href="#no-retention-limit">Personal data kept with no retention limit</a></li>
+      <li>Data hygiene: <a href="#personal-data-in-logs">Personal data found in application logs</a>, <a href="#test-data-from-production">Production personal data in a test environment</a>, <a href="#unencrypted-backups">Database backups readable by anyone on the host</a>, <a href="#no-retention-limit">Personal data kept with no retention limit</a></li>
     </ul>
     <h2 class="stage-h">Running scripts</h2>
     <section class="card problem" id="command-not-found">
@@ -2678,7 +2678,7 @@ aws dynamodb describe-table --table-name &lt;lock-table&gt; --region &lt;region&
       <p>Read-only checks such as drift detection can plan with <code>-lock=false</code> so they never block an apply; applies keep the lock.</p>
       <p class="note"><strong>Now learn it:</strong> take <a href="index.html#path">Level 21 · Fleet operations and drift</a>. <a href="index.html#fix/terraform-state-lock">Open in Troubleshoot</a></p>
     </section>
-    <h2 class="stage-h">Personal data</h2>
+    <h2 class="stage-h">Data hygiene</h2>
     <section class="card problem" id="personal-data-in-logs">
       <h3>Personal data found in application logs</h3>
       <pre class="err-line"><code>/var/log/shop/app.log:1042: Aadhaar (…46)</code></pre>
@@ -2720,7 +2720,7 @@ grep -c 'email=' /var/log/shop/app.log   # a count above 0: query strings with p
       </ol>
       <h4>Prevent</h4>
       <p>Run scripts/pii_scan.sh in CI on test logs and fixtures, review log statements like code, and keep log retention short.</p>
-      <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/piilog">Customers' details in the log</a>, then take <a href="index.html#path">Level 22 · Personal data in logs and files (DPDP)</a>. <a href="index.html#fix/personal-data-in-logs">Open in Troubleshoot</a></p>
+      <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/piilog">Customers' details in the log</a>, then take <a href="index.html#path">Level 22 · Data hygiene: personal data in logs and files</a>. <a href="index.html#fix/personal-data-in-logs">Open in Troubleshoot</a></p>
     </section>
     <section class="card problem" id="test-data-from-production">
       <h3>Production personal data in a test environment</h3>
@@ -2755,7 +2755,7 @@ grep -c 'email=' /var/log/shop/app.log   # a count above 0: query strings with p
       </ol>
       <h4>Prevent</h4>
       <p>Make masked or synthetic data the only way into non-production, and scan fixtures in CI.</p>
-      <p class="note"><strong>Now learn it:</strong> take <a href="index.html#path">Level 22 · Personal data in logs and files (DPDP)</a>. <a href="index.html#fix/test-data-from-production">Open in Troubleshoot</a></p>
+      <p class="note"><strong>Now learn it:</strong> take <a href="index.html#path">Level 22 · Data hygiene: personal data in logs and files</a>. <a href="index.html#fix/test-data-from-production">Open in Troubleshoot</a></p>
     </section>
     <section class="card problem" id="unencrypted-backups">
       <h3>Database backups readable by anyone on the host</h3>
@@ -2797,7 +2797,7 @@ grep -c 'email=' /var/log/shop/app.log   # a count above 0: query strings with p
       </ol>
       <h4>Prevent</h4>
       <p>Use backup scripts that set <code>umask 077</code>, encrypt uploads and rotate (scripts/pg_backup.sh, scripts/mysql_backup.sh, scripts/s3_backup_sync.sh).</p>
-      <p class="note"><strong>Now learn it:</strong> take <a href="index.html#path">Level 23 · Retention, erasure and breach response (DPDP)</a>. <a href="index.html#fix/unencrypted-backups">Open in Troubleshoot</a></p>
+      <p class="note"><strong>Now learn it:</strong> take <a href="index.html#path">Level 23 · Data hygiene: retention, erasure and breach evidence</a>. <a href="index.html#fix/unencrypted-backups">Open in Troubleshoot</a></p>
     </section>
     <section class="card problem" id="no-retention-limit">
       <h3>Personal data kept with no retention limit</h3>
@@ -2833,7 +2833,7 @@ du -sh /srv/exports   # how much is kept</code></pre>
       </ol>
       <h4>Prevent</h4>
       <p>Every job that creates personal-data files gets a retention job at the same time (scripts/retention_cleanup.sh), and log platforms get a retention setting.</p>
-      <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/logrotate">Log cleanup deletes the wrong files</a>, then take <a href="index.html#path">Level 23 · Retention, erasure and breach response (DPDP)</a>. <a href="index.html#fix/no-retention-limit">Open in Troubleshoot</a></p>
+      <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/logrotate">Log cleanup deletes the wrong files</a>, then take <a href="index.html#path">Level 23 · Data hygiene: retention, erasure and breach evidence</a>. <a href="index.html#fix/no-retention-limit">Open in Troubleshoot</a></p>
     </section>
   </main>
   <footer class="foot">

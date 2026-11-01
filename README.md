@@ -23,7 +23,7 @@
 - [What's in this repository](#whats-in-this-repository)
 - [Quick start](#quick-start)
 - [Real-world automation (new)](#real-world-automation-new)
-- [Production automation: AWS, databases, Kubernetes, fleets and personal data](#production-automation-aws-databases-kubernetes-fleets-and-personal-data)
+- [Production automation: AWS, databases, Kubernetes, fleets and data hygiene](#production-automation-aws-databases-kubernetes-fleets-and-data-hygiene)
 - [Day-to-day DevOps utilities](#day-to-day-devops-utilities)
 - [Automation with cron](#automation-with-cron)
 - [Script design principles](#script-design-principles)
@@ -129,9 +129,9 @@ sudo ./scripts/deleted_open_files.sh 100
 tests/test_scripts.sh      # runs the scripts in throwaway directories
 ```
 
-## Production automation: AWS, databases, Kubernetes, fleets and personal data
+## Production automation: AWS, databases, Kubernetes, fleets and data hygiene
 
-Eighteen scripts for the automation teams write at work: AWS, database backups, Kubernetes, fleets of hosts, Terraform drift, and personal data under India's Digital Personal Data Protection Act, 2023. They follow the same rules as the scripts above: `set -euo pipefail`, `-h` and `--help`, documented exit codes (0 ok, 1 found a problem or failed, 2 usage or configuration error), cleanup traps and locks where they matter, ShellCheck clean, and tested in `tests/test_scripts.sh` with the cloud and database tools stubbed. **Anything that changes or deletes is a dry run until you add `-y`**; the backup scripts write a new backup by default and take `-n` for a dry run. AWS scripts read credentials only from the AWS CLI's usual chain and list the minimum IAM permissions in their header.
+Eighteen scripts for the automation teams write at work: AWS, database backups, Kubernetes, fleets of hosts, Terraform drift, and data hygiene for personal data in logs and files. They follow the same rules as the scripts above: `set -euo pipefail`, `-h` and `--help`, documented exit codes (0 ok, 1 found a problem or failed, 2 usage or configuration error), cleanup traps and locks where they matter, ShellCheck clean, and tested in `tests/test_scripts.sh` with the cloud and database tools stubbed. **Anything that changes or deletes is a dry run until you add `-y`**; the backup scripts write a new backup by default and take `-n` for a dry run. AWS scripts read credentials only from the AWS CLI's usual chain and list the minimum IAM permissions in their header.
 
 | Script | What it is for |
 | --- | --- |
@@ -168,7 +168,7 @@ tail -F /var/log/shop/app.log | ./scripts/pii_redact.sh
 sudo ./scripts/breach_evidence.sh -s "2026-10-30 18:00" -i "203.0.113.7" -n INC-1042 -o /root/cases
 ```
 
-The personal-data scripts and the site's two privacy-engineering levels are practical engineering guidance for India's DPDP Act, not legal advice.
+The data-hygiene scripts find, mask, clean up and investigate personal data without copying it. Privacy laws such as India's Digital Personal Data Protection Act, 2023 are one reason teams need them; the site's two data-hygiene levels cover the engineering, not the law, and are not legal advice.
 
 ## Day-to-day DevOps utilities
 
