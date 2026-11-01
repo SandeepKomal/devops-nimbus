@@ -58,5 +58,21 @@ for (const text of corpus.offTopic) {
   }
 }
 
+// A link that carries an error: #doctor?q=<text>. The page sets the route as the new hash
+// (so the error leaves the address bar), puts the error in the search box and runs it.
+const { fromLink } = window.SQSearch;
+const linked = fromLink("#doctor?q=" + encodeURIComponent("./deploy.sh: line 4: DIR: unbound variable"));
+assert.strictEqual(linked.route, "doctor", "the route is what comes before the ?");
+assert.strictEqual(id(find(Q.doctor, linked.error).answer), "unbound-variable", "the linked error is looked up");
+assert.deepStrictEqual(fromLink("#fix/unbound-variable"), { route: "fix/unbound-variable", error: null }, "links without a query keep working");
+assert.deepStrictEqual(fromLink("#doctor/x?ref=hub"), { route: "doctor/x", error: null }, "no q, no error");
+assert.doesNotThrow(() => fromLink("#doctor?q=%E0%A4%A"));
+assert.strictEqual(fromLink("#doctor?q=%E0%A4%A").error, "", "a broken encoding gives an empty box");
+const markup = "<img src=x onerror=alert(1)>";
+assert.strictEqual(fromLink("#doctor?q=" + encodeURIComponent(markup)).error, markup, "markup comes back as plain text");
+assert.strictEqual(find(Q.doctor, markup).answer, null);
+assert.strictEqual(fromLink("#doctor?q=" + "a".repeat(5000)).error.length, 4000, "at most 4000 characters");
+assert.strictEqual(fromLink("#doctor?q=" + encodeURIComponent("why? a&b")).error, "why? a&b", "? and & inside the error survive");
+
 console.log(`search: on-topic right ${onRight}/${corpus.onTopic.length}, wrong answers opened ${wrongOpened}, off-topic opened ${offOpened}, off-topic shown as a match ${offMatched}, off-topic with related chips ${offRelated} (${corpus.offTopic.length} off-topic errors, each in up to 3 forms)`);
 assert.deepStrictEqual(fails, [], fails.join("\n"));
