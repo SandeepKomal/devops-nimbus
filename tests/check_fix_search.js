@@ -56,5 +56,21 @@ for (const t of ["", "   ", "error", "access denied", "failed connection timeout
   assert.ok(!r.best.length, `"${t}" is not a match`);
 }
 
+// A link that carries an error: #doctor?q=<text>. The page sets the route as the new hash
+// (so the error leaves the address bar), puts the error in the search box and runs it.
+const { fromLink } = window.AQFix;
+const linked = fromLink("#doctor?q=" + encodeURIComponent("An error occurred (ExpiredToken) when calling the ListBuckets operation: The provided token has expired."));
+assert.strictEqual(linked.route, "doctor", "the route is what comes before the ?");
+assert.strictEqual(rank(linked.error, Q.doctor).best[0].id, "expired-token", "the linked error is looked up");
+assert.deepStrictEqual(fromLink("#fix/expired-token"), { route: "fix/expired-token", error: null }, "links without a query keep working");
+assert.deepStrictEqual(fromLink("#doctor/x?ref=hub"), { route: "doctor/x", error: null }, "no q, no error");
+assert.doesNotThrow(() => fromLink("#doctor?q=%E0%A4%A"));
+assert.strictEqual(fromLink("#doctor?q=%E0%A4%A").error, "", "a broken encoding gives an empty box");
+const markup = "<img src=x onerror=alert(1)>";
+assert.strictEqual(fromLink("#doctor?q=" + encodeURIComponent(markup)).error, markup, "markup comes back as plain text");
+assert.strictEqual(rank(markup, Q.doctor).best.length, 0);
+assert.strictEqual(fromLink("#doctor?q=" + "a".repeat(5000)).error.length, 4000, "at most 4000 characters");
+assert.strictEqual(fromLink("#doctor?q=" + encodeURIComponent("why? a&b")).error, "why? a&b", "? and & inside the error survive");
+
 assert.deepStrictEqual(failures, [], failures.join("\n"));
 console.log(`fix search ok: ${top1}/${onCount} errors find their entry first (${cases.on.length} cases, pasted as is and on one line), ${offMatched}/${offCount} errors from other tools called a match`);
