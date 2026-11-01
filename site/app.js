@@ -113,11 +113,13 @@
     if (want === "play" && sub) { if (PG()) PG().load(sub); else need("play").then(() => { if (location.hash === "#play/" + sub) PG().load(sub); }); }
     document.title = want === "fix" && sub && Q.doctor.find((d) => d.id === sub) ? `${Q.doctor.find((d) => d.id === sub).title} · AWS · DevOps Nimbus` : "AWS · DevOps Nimbus";
     // An error in the link is looked up as if it were pasted, then dropped from the address
-    // bar and the history so it is not kept or shared by accident.
+    // bar and the history so it is not kept or shared by accident. A sure match opens its answer.
     if (tab === FIX_TAB && error !== null) {
-      history.replaceState(null, "", "#" + FIX_TAB);
       $("#doctor-q").value = error;
       renderDoctorSearch();
+      const [answer] = window.AQFix.rank(error, Q.doctor).best;
+      history.replaceState(null, "", "#" + (answer ? "fix/" + answer.id : FIX_TAB));
+      if (answer) show();
     }
   }
   window.addEventListener("hashchange", () => {
