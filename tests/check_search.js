@@ -52,5 +52,21 @@ for (const q of ["error", "failed", "access denied", "permission denied", "conne
 }
 assert.deepStrictEqual(analyse("   "), { strong: [], related: [] });
 
+// A link that carries an error: #doctor?q=<text>. The page sets the route as the new hash
+// (so the error leaves the address bar), puts the error in the search box and runs it.
+const { fromLink } = window.AQSearch;
+const linked = fromLink("#doctor?q=" + encodeURIComponent('fatal: [web-01]: FAILED! => {"msg": "Missing sudo password"}'));
+assert.strictEqual(linked.route, "doctor", "the route is what comes before the ?");
+assert.strictEqual(name(analyse(linked.error).strong[0]), "missing-sudo-password", "the linked error is looked up");
+assert.deepStrictEqual(fromLink("#fix/missing-sudo-password"), { route: "fix/missing-sudo-password", error: null }, "links without a query keep working");
+assert.deepStrictEqual(fromLink("#doctor/x?ref=hub"), { route: "doctor/x", error: null }, "no q, no error");
+assert.doesNotThrow(() => fromLink("#doctor?q=%E0%A4%A"));
+assert.strictEqual(fromLink("#doctor?q=%E0%A4%A").error, "", "a broken encoding gives an empty box");
+const markup = "<img src=x onerror=alert(1)>";
+assert.strictEqual(fromLink("#doctor?q=" + encodeURIComponent(markup)).error, markup, "markup comes back as plain text");
+assert.deepStrictEqual(analyse(markup).strong, []);
+assert.strictEqual(fromLink("#doctor?q=" + "a".repeat(5000)).error.length, 4000, "at most 4000 characters");
+assert.strictEqual(fromLink("#doctor?q=" + encodeURIComponent("why? a&b")).error, "why? a&b", "? and & inside the error survive");
+
 if (failures.length) { console.error(failures.join("\n")); process.exit(1); }
 console.log(`search ok: ${top}/${onTopic.length} pasted Ansible errors find the right entry first, ${offShown}/${offTopic.length} errors from other tools shown as a match`);

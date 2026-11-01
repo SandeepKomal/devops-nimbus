@@ -161,6 +161,7 @@
     renderPicker();
     const b = $(`.pg-scn[data-id="${scenario.id}"]`);
     if (b) b.classList.add("just-solved");
+    navigator.vibrate?.(10); // one short tick, on the frame the incident is marked solved
     $("#pg-goal").textContent = "Fixed. " + scenario.goal;
     $("#pg-goal").className = "pg-goal done";
     const lv = Q.levels.find((l) => l.id === scenario.level);

@@ -108,7 +108,21 @@
     return [...strong, ...related].slice(0, limit);
   }
 
+  // A link can carry an error to look up: #doctor?q=Missing%20sudo%20password.
+  // Returns the route before the "?" and the error, decoded and cut to 4000 characters:
+  // null when the link carries none, "" when its encoding is broken.
+  function fromLink(hash) {
+    const link = String(hash).replace(/^#/, "");
+    const at = link.indexOf("?");
+    if (at < 0) return { route: link, error: null };
+    const q = /(?:^|&)q=([^&]*)/.exec(link.slice(at + 1));
+    let error = null;
+    if (q) try { error = decodeURIComponent(q[1]).slice(0, 4000); } catch { error = ""; }
+    return { route: link.slice(0, at), error };
+  }
+
   search.analyse = analyse;
   search.words = words;
+  search.fromLink = fromLink;
   root.AQSearch = search;
 })(typeof window !== "undefined" ? window : globalThis);
