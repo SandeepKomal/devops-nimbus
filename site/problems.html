@@ -118,7 +118,7 @@
         <li><a href="#awspaging">Only the first page: exactly 1,000 S3 objects, or one page of a describe call</a></li>
         <li><a href="#awswaiter">WaiterError: Waiter InstanceStopped failed: Max attempts exceeded</a></li>
       </ul>
-      <h2>Personal data (DPDP)</h2>
+      <h2>Data hygiene</h2>
       <ul>
         <li><a href="#piiinlogs">Personal data in logs: Aadhaar, phone numbers or emails in application output</a></li>
         <li><a href="#unencryptedbackup">Unencrypted backups or snapshots of personal data</a></li>
@@ -2477,7 +2477,7 @@ python3 scripts/pii_scanner.py --loose /var/log/app/ | tail -1   # also numbers 
       </ol>
       <h3>Prevent</h3>
       <p>A logging rule in code review, the scanner in CI over test output and sample logs, short log retention, and redaction in the log pipeline.</p>
-      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/piilog">Aadhaar numbers in the log</a>, then take <a href="index.html#path/17">Level 17 · Personal data and India's DPDP Act</a>. Interactive version: <a href="index.html#fix/piiinlogs">#fix/piiinlogs</a>.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/piilog">Aadhaar numbers in the log</a>, then take <a href="index.html#path/17">Level 17 · Data hygiene: personal data in logs, files and storage</a>. Interactive version: <a href="index.html#fix/piiinlogs">#fix/piiinlogs</a>.</p>
     </section>
     <section class="card fix" id="unencryptedbackup">
       <h2>Unencrypted backups or snapshots of personal data</h2>
@@ -2505,7 +2505,7 @@ aws ec2 get-ebs-encryption-by-default</code></pre>
       </ol>
       <h3>Prevent</h3>
       <p>Encryption by default, the storage audit in a scheduled job, and backups only through the managed, encrypted path with access logging.</p>
-      <p><strong>Now learn it:</strong> take <a href="index.html#path/17">Level 17 · Personal data and India's DPDP Act</a>. Interactive version: <a href="index.html#fix/unencryptedbackup">#fix/unencryptedbackup</a>.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/17">Level 17 · Data hygiene: personal data in logs, files and storage</a>. Interactive version: <a href="index.html#fix/unencryptedbackup">#fix/unencryptedbackup</a>.</p>
     </section>
     <section class="card fix" id="noretention">
       <h2>No retention limit: personal data kept for ever</h2>
@@ -2531,7 +2531,7 @@ aws ec2 get-ebs-encryption-by-default</code></pre>
       </ol>
       <h3>Prevent</h3>
       <p>A retention period recorded for every data store when it is created, enforced by a scheduled job whose report someone reads; erasure requests handled by the same code path.</p>
-      <p><strong>Now learn it:</strong> take <a href="index.html#path/17">Level 17 · Personal data and India's DPDP Act</a>. Interactive version: <a href="index.html#fix/noretention">#fix/noretention</a>.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/17">Level 17 · Data hygiene: personal data in logs, files and storage</a>. Interactive version: <a href="index.html#fix/noretention">#fix/noretention</a>.</p>
     </section>
     <section class="card fix" id="prodtestdata">
       <h2>Production personal data copied into test or staging</h2>
@@ -2557,7 +2557,7 @@ aws ec2 get-ebs-encryption-by-default</code></pre>
       </ol>
       <h3>Prevent</h3>
       <p>A masking step in the only allowed path from production to test, the scanner in CI over fixtures, and production backups restorable only into production accounts.</p>
-      <p><strong>Now learn it:</strong> take <a href="index.html#path/17">Level 17 · Personal data and India's DPDP Act</a>. Interactive version: <a href="index.html#fix/prodtestdata">#fix/prodtestdata</a>.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/17">Level 17 · Data hygiene: personal data in logs, files and storage</a>. Interactive version: <a href="index.html#fix/prodtestdata">#fix/prodtestdata</a>.</p>
     </section>
   </main>
   <footer class="foot">

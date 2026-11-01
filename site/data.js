@@ -76,11 +76,11 @@ window.TRACK = {
       learn: ["A dry run by default, `--apply` to act, and `DryRun=True` so EC2 checks the permission first", "Waiters with a WaiterConfig, and what to do when one gives up", "Never touching what is in use: snapshots behind an AMI, instances in an Auto Scaling group"],
       lab: "Dry-run the office-hours scheduler, then the snapshot clean-up, and read what each would change.",
       cmd: ".venv/bin/python scripts/aws/ec2_scheduler.py stop --tag Schedule=office-hours --region eu-west-1 && .venv/bin/python scripts/aws/ebs_snapshot_cleanup.py --days 90 --region eu-west-1", scenarios: ["awsdryrun"] },
-    { id: "17", stage: "Privacy engineering", title: "Personal data and India's DPDP Act", topic: "Masking, retention, safeguards, breach response",
-      learn: ["What the Digital Personal Data Protection Act, 2023 asks of a Data Fiduciary: notice and consent, use only for the stated purpose, collect the minimum, keep it accurate, erase it when the purpose is served, reasonable security safeguards, and telling the Data Protection Board and each affected person about a breach",
-        "Children's data (verifiable parental consent; no tracking or targeted advertising), the rights of Data Principals (access, correction, erasure, grievance), and the extra duties of Significant Data Fiduciaries (a Data Protection Officer, an independent audit, impact assessments)",
+    { id: "17", stage: "Data hygiene", title: "Data hygiene: personal data in logs, files and storage", topic: "Find, mask, clean up and audit sensitive data",
+      learn: ["What data hygiene means for an engineer: know where personal and sensitive data lives, collect and log only what you need, mask it before it leaves a system, delete it once its purpose is served, and keep where it is stored encrypted and private",
+        "Why teams need it: leaks through logs, forgotten exports and test copies of production are among the most common incidents, and privacy laws such as India's Digital Personal Data Protection Act, 2023 expect these safeguards, including telling the regulator and the people affected after a breach",
         "How engineers deliver it: masking in logs, encryption at rest and in transit, retention jobs, access logs, deletion workflows and an incident runbook",
-        "This is practical engineering guidance, not legal advice: read the Act and the DPDP Rules with your counsel for what applies to you and when"],
+        "The law decides what applies to your organisation; this level covers the engineering that puts it into practice. It is not legal advice"],
       lab: "Scan a log directory for Indian personal data, mask a stream, and list exports past their retention period.",
       cmd: "python3 scripts/pii_scanner.py logs/ ; journalctl -u app --since today | python3 scripts/log_redactor.py | tail ; python3 scripts/pii_retention.py exports/ --days 180", scenarios: ["piilog"] }
   ],
@@ -116,13 +116,13 @@ window.TRACK = {
       usage: ["backup.sh || python3 scripts/webhook_notify.py \"backup failed on db-01\" --level error", "python3 scripts/webhook_notify.py test --dry-run"], exit: "0 sent, 1 the webhook refused it, 2 no URL configured.",
       sample: ["{", "  \"text\": \"*🔴 [ERROR] ops-01*\\nBackup failed on db-01\"", "}"] }
 ,
-    { file: "pii_scanner.py", group: "Personal data (DPDP)", title: "Personal-data scanner", what: "Finds Indian personal data in files and logs: Aadhaar (Verhoeff-checked), PAN, mobile numbers, UPI IDs, emails, bank accounts next to an IFSC, passport and voter ID numbers. Prints every match masked, with a count per file. For CI and pre-commit.",
+    { file: "pii_scanner.py", group: "Data hygiene", title: "Personal-data scanner", what: "Finds Indian personal data in files and logs: Aadhaar (Verhoeff-checked), PAN, mobile numbers, UPI IDs, emails, bank accounts next to an IFSC, passport and voter ID numbers. Prints every match masked, with a count per file. For CI and pre-commit.",
       usage: ["python3 scripts/pii_scanner.py logs/ exports/", "git diff --cached --name-only | python3 scripts/pii_scanner.py --stdin-files"], exit: "0 clean, 1 personal data found, 2 usage error.",
       sample: ["logs/app.log:1: Aadhaar number (…07)", "logs/app.log:1: PAN (…4Q)", "logs/app.log:2: Indian mobile number (…10)", "logs/app.log:2: UPI ID (…is)", "logs/app.log:2: Email address (…in)", "logs/app.log:4: Passport number (…54)", "logs/app.log:4: Voter ID (EPIC) (…67)", "logs/app.log:5: Bank account number (…89)", "     8  logs/app.log  (Aadhaar number 1, PAN 1, Indian mobile number 1, UPI ID 1, Email address 1, Passport number 1, Voter ID (EPIC) 1, Bank account number 1)", "8 item(s) of personal data in 1 file(s)."] },
-    { file: "log_redactor.py", group: "Personal data (DPDP)", title: "Log redactor", what: "Masks the same identifiers with labels such as [AADHAAR] and [PHONE]. As a filter it changes nothing on disk; given files it reports, and --apply rewrites them atomically, keeping their permissions.",
+    { file: "log_redactor.py", group: "Data hygiene", title: "Log redactor", what: "Masks the same identifiers with labels such as [AADHAAR] and [PHONE]. As a filter it changes nothing on disk; given files it reports, and --apply rewrites them atomically, keeping their permissions.",
       usage: ["journalctl -u app --since today | python3 scripts/log_redactor.py > shareable.log", "python3 scripts/log_redactor.py /var/log/app/*.log.1 --apply"], exit: "0 ok, 1 a file could not be read or rewritten, 2 usage error.",
       sample: ["$ head -2 logs/app.log | python3 scripts/log_redactor.py", "user=ravi aadhaar=[AADHAAR] pan=[PAN]", "contact: mobile [PHONE], upi [UPI], mail [EMAIL]", "", "$ python3 scripts/log_redactor.py logs/app.log logs/access.log", "logs/app.log: would mask 8 ([AADHAAR] 1, [PAN] 1, [PHONE] 1, [UPI] 1, [EMAIL] 1, [PASSPORT] 1, [VOTER_ID] 1, [BANK_ACCOUNT] 1)", "logs/access.log: would mask 0", "", "Nothing was changed. Run again with --apply to rewrite the files."] },
-    { file: "pii_retention.py", group: "Personal data (DPDP)", title: "Personal-data retention", what: "Lists files older than the retention period that hold personal data (or, with --any, every old file that matches), and deletes them with --apply. Never follows or deletes symbolic links.",
+    { file: "pii_retention.py", group: "Data hygiene", title: "Personal-data retention", what: "Lists files older than the retention period that hold personal data (or, with --any, every old file that matches), and deletes them with --apply. Never follows or deletes symbolic links.",
       usage: ["python3 scripts/pii_retention.py /srv/exports --days 180 --pattern '*.csv'", "python3 scripts/pii_retention.py /srv/exports --days 180 --pattern '*.csv' --apply --json"], exit: "0 nothing past retention (or all of it deleted), 1 files past retention remain, 2 usage error.",
       sample: ["delete   exports/orders-2026-03.csv  (214 days old; Aadhaar number 1, PAN 1, Indian mobile number 1, UPI ID 1, Email address 1, Passport number 1, Voter ID (EPIC) 1, Bank account number 1)", "", "1 file(s) past the 180-day retention period. Nothing was deleted; run again with --apply."] },
     { file: "aws/aws_inventory.py", group: "AWS with boto3", title: "AWS inventory", what: "EC2 instances, EBS volumes, RDS databases, Lambda functions and load balancers per region, plus S3 buckets. Read-only; --json for a spreadsheet.",
@@ -170,7 +170,7 @@ window.TRACK = {
     ["Databases", ["mysqldenied", "mysqlconnect", "mysqlnodb", "mysqltoomany", "mysqlgone", "pgauth", "pgconnect", "pgnodb", "pgssl", "pgtoomany", "sqlitelocked", "sqlapool", "dbdriver"]],
     ["Processes and runtime", ["calledprocess", "subprocessnotfound", "timeoutexpired", "neverawaited", "distutilsgone"]],
     ["AWS and boto3", ["awsnocreds", "awsnoregion", "awsexpired", "awsbadkey", "awsdenied", "awsthrottle", "awsendpoint", "awsparam", "dryrunop", "awspaging", "awswaiter"]],
-    ["Personal data (DPDP)", ["piiinlogs", "unencryptedbackup", "noretention", "prodtestdata"]]
+    ["Data hygiene", ["piiinlogs", "unencryptedbackup", "noretention", "prodtestdata"]]
   ],
   doctor: [
     { id: "modulenotfound", title: "ModuleNotFoundError: No module named 'requests'", error: "ModuleNotFoundError: No module named 'requests'",
