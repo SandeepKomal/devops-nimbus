@@ -17,6 +17,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
+  <script src="hub.js" defer></script>
 </head>
 <body>
   <header class="top">
@@ -42,18 +43,22 @@
           <a class="link" href="#fixes">Fix an error now ›</a>
         </div>
 
-        <ol class="stage" aria-label="Suggested order">
-          <li class="stop t-linux"><span class="dot"></span>Linux</li>
-          <li class="stop t-shell"><span class="dot"></span>Bash</li>
-          <li class="stop t-python"><span class="dot"></span>Python</li>
-          <li class="stop t-docker"><span class="dot"></span>Docker</li>
-          <li class="stop t-kubernetes"><span class="dot"></span>Kubernetes</li>
-          <li class="stop t-ansible"><span class="dot"></span>Ansible</li>
-          <li class="stop t-terraform"><span class="dot"></span>Terraform</li>
-          <li class="stop t-aws"><span class="dot"></span>AWS</li>
-          <li class="stop t-actions"><span class="dot"></span>Actions</li>
-          <li class="stop t-devsecops"><span class="dot"></span>DevSecOps</li>
-        </ol>
+        <div class="journey">
+          <ol class="stage" aria-label="Suggested order">
+            <li class="stop t-linux"><a href="#track-linux"><span class="dot"></span>Linux</a></li>
+            <li class="stop t-shell"><a href="#track-shell"><span class="dot"></span>Bash</a></li>
+            <li class="stop t-python"><a href="#track-python"><span class="dot"></span>Python</a></li>
+            <li class="stop t-docker"><a href="#track-docker"><span class="dot"></span>Docker</a></li>
+            <li class="stop t-kubernetes"><a href="#track-kubernetes"><span class="dot"></span>Kubernetes</a></li>
+            <li class="stop t-ansible"><a href="#track-ansible"><span class="dot"></span>Ansible</a></li>
+            <li class="stop t-terraform"><a href="#track-terraform"><span class="dot"></span>Terraform</a></li>
+            <li class="stop t-aws"><a href="#track-aws"><span class="dot"></span>AWS</a></li>
+            <li class="stop t-actions"><a href="#track-actions"><span class="dot"></span>Actions</a></li>
+            <li class="stop t-devsecops"><a href="#track-devsecops"><span class="dot"></span>DevSecOps</a></li>
+          </ol>
+          <span class="ring" aria-hidden="true"></span>
+          <div class="journey-detail" aria-live="polite"></div>
+        </div>
 
         <dl class="stats">
           <div><dt>10</dt><dd>tracks, basics to production</dd></div>
@@ -69,70 +74,70 @@
         <h2>Pick a track</h2>
         <p class="lead">Each one stands alone. Following them in order builds from a single server to a secure, automated cloud delivery.</p>
         <ol class="tracks">
-          <li class="card t-linux">
+          <li class="card t-linux" id="track-linux">
             <code class="cmd" aria-hidden="true"><span>$</span> df -h</code>
             <h3>Linux</h3>
             <p>Ubuntu and Rocky Linux servers that misbehave: full disks, failing services, SELinux, firewalls, boot problems.</p>
             <p class="meta">60 incidents · 89 errors explained</p>
             <a class="go" href="https://sandeepkomal.github.io/Linux/">Open Linux</a>
           </li>
-          <li class="card t-shell">
+          <li class="card t-shell" id="track-shell">
             <code class="cmd" aria-hidden="true"><span>$</span> set -euo pipefail</code>
             <h3>Bash and shell</h3>
             <p>Bash scripts that do not surprise you at 3 a.m.: quoting, exit codes, pipes, traps, cron and background jobs.</p>
             <p class="meta">66 incidents · 78 errors explained</p>
             <a class="go" href="https://sandeepkomal.github.io/Shell/">Open Bash and shell</a>
           </li>
-          <li class="card t-python">
+          <li class="card t-python" id="track-python">
             <code class="cmd" aria-hidden="true"><span>$</span> python3 -m venv .venv</code>
             <h3>Python for DevOps</h3>
             <p>Automation scripts that do not hang, leak secrets or fail silently: HTTP, subprocess, files, logging, packaging.</p>
             <p class="meta">53 incidents · 76 errors explained</p>
             <a class="go" href="https://sandeepkomal.github.io/python_scripts/">Open Python for DevOps</a>
           </li>
-          <li class="card t-docker">
+          <li class="card t-docker" id="track-docker">
             <code class="cmd" aria-hidden="true"><span>$</span> docker run</code>
             <h3>Docker</h3>
             <p>Build it small, run it safe: images and layers, networks, volumes, registries, limits and container security.</p>
             <p class="meta">46 incidents · 66 errors explained</p>
             <a class="go" href="https://sandeepkomal.github.io/Docker/">Open Docker</a>
           </li>
-          <li class="card t-kubernetes">
+          <li class="card t-kubernetes" id="track-kubernetes">
             <code class="cmd" aria-hidden="true"><span>$</span> kubectl get pods</code>
             <h3>Kubernetes</h3>
             <p>Fix a broken practice cluster: Pods that will not start, Services, Ingress, storage, scheduling, RBAC and upgrades.</p>
             <p class="meta">73 incidents · 66 errors explained</p>
             <a class="go" href="https://sandeepkomal.github.io/kubernetes-k8s/">Open Kubernetes</a>
           </li>
-          <li class="card t-ansible">
+          <li class="card t-ansible" id="track-ansible">
             <code class="cmd" aria-hidden="true"><span>$</span> ansible-playbook site.yml</code>
             <h3>Ansible</h3>
             <p>Configure a hundred servers like one: inventories, variables, roles, handlers, idempotency, vault and rolling updates.</p>
             <p class="meta">43 incidents · 68 errors explained</p>
             <a class="go" href="https://sandeepkomal.github.io/Ansible/">Open Ansible</a>
           </li>
-          <li class="card t-terraform">
+          <li class="card t-terraform" id="track-terraform">
             <code class="cmd" aria-hidden="true"><span>$</span> terraform plan</code>
             <h3>Terraform</h3>
             <p>Read the plan before it reads you: state, drift, replacements, modules, providers, locking and CI.</p>
             <p class="meta">49 incidents · 75 errors explained</p>
             <a class="go" href="https://sandeepkomal.github.io/Terraform-HashiCorp/">Open Terraform</a>
           </li>
-          <li class="card t-aws">
+          <li class="card t-aws" id="track-aws">
             <code class="cmd" aria-hidden="true"><span>$</span> aws s3 ls</code>
             <h3>AWS</h3>
             <p>The cloud without the surprise bill: IAM, VPC networking, compute, storage, databases, containers and cost traps.</p>
             <p class="meta">60 incidents · 71 errors explained</p>
             <a class="go" href="https://sandeepkomal.github.io/AWS/">Open AWS</a>
           </li>
-          <li class="card t-actions">
+          <li class="card t-actions" id="track-actions">
             <code class="cmd" aria-hidden="true">on: push</code>
             <h3>GitHub Actions</h3>
             <p>Pipelines you can trust: triggers, matrices, caching, secrets, environments, OIDC and workflow security.</p>
             <p class="meta">56 incidents · 57 errors explained</p>
             <a class="go" href="https://sandeepkomal.github.io/GitHub-Actions/">Open GitHub Actions</a>
           </li>
-          <li class="card t-devsecops">
+          <li class="card t-devsecops" id="track-devsecops">
             <code class="cmd" aria-hidden="true"><span>$</span> trivy fs .</code>
             <h3>DevSecOps</h3>
             <p>Catch it before production: leaked secrets, vulnerable dependencies, image and IaC scanning, signing and SBOMs.</p>
