@@ -63,4 +63,20 @@ assert.ok(mysql.related.length <= 3);
 assert.ok(search("cron", D).topic.length >= 3 && !search("cron", D).answer, "a tool name lists its entries");
 assert.strictEqual(search("   ", D).answer, null);
 
+// A link that carries an error: #doctor?q=<text>. The page sets the route as the new hash
+// (so the error leaves the address bar), puts the error in the search box and runs it.
+const { fromLink } = window.LQDoctorSearch;
+const linked = fromLink("#doctor?q=" + encodeURIComponent("cp: error writing 'a.tar': No space left on device"));
+assert.strictEqual(linked.route, "doctor", "the route is what comes before the ?");
+assert.strictEqual(search(linked.error, D).answer.id, "no-space-left", "the linked error is looked up");
+assert.deepStrictEqual(fromLink("#fix/no-space-left"), { route: "fix/no-space-left", error: null }, "links without a query keep working");
+assert.deepStrictEqual(fromLink("#doctor/x?ref=hub"), { route: "doctor/x", error: null }, "no q, no error");
+assert.doesNotThrow(() => fromLink("#doctor?q=%E0%A4%A"));
+assert.strictEqual(fromLink("#doctor?q=%E0%A4%A").error, "", "a broken encoding gives an empty box");
+const markup = "<img src=x onerror=alert(1)>";
+assert.strictEqual(fromLink("#doctor?q=" + encodeURIComponent(markup)).error, markup, "markup comes back as plain text");
+assert.strictEqual(search(markup, D).answer, null);
+assert.strictEqual(fromLink("#doctor?q=" + "a".repeat(5000)).error.length, 4000, "at most 4000 characters");
+assert.strictEqual(fromLink("#doctor?q=" + encodeURIComponent("why? a&b")).error, "why? a&b", "? and & inside the error survive");
+
 console.log(`doctor search ok: ${top1}/${corpus.onTopic.length} on-topic first, ${offShown}/${corpus.offTopic.length} off-topic shown, ${D.length} entries`);

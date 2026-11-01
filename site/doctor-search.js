@@ -118,5 +118,18 @@
       part.split("*").some((bit) => (bit.match(/[a-z']+/gi) || []).length >= 3));
   }
 
-  root.LQDoctorSearch = { search, clean, words, compile, distinctive, GENERIC };
+  // A link can carry an error to look up: #doctor?q=No%20space%20left%20on%20device.
+  // Returns the route before the "?" and the error, decoded and cut to 4000 characters:
+  // null when the link carries none, "" when its encoding is broken.
+  function fromLink(hash) {
+    const link = String(hash).replace(/^#/, "");
+    const at = link.indexOf("?");
+    if (at < 0) return { route: link, error: null };
+    const q = /(?:^|&)q=([^&]*)/.exec(link.slice(at + 1));
+    let error = null;
+    if (q) try { error = decodeURIComponent(q[1]).slice(0, 4000); } catch { error = ""; }
+    return { route: link.slice(0, at), error };
+  }
+
+  root.LQDoctorSearch = { search, clean, words, compile, distinctive, fromLink, GENERIC };
 })(typeof window !== "undefined" ? window : globalThis);
