@@ -15,7 +15,7 @@ require(path.join(root, "site/playground.js"));
 require(path.join(root, "site/reference.js"));
 const { render } = require(path.join(root, "tools/build-problems.js"));
 const Q = window.TRACK;
-const { route, search, find, slug } = window.KQRef;
+const { route, fromLink, search, find, slug } = window.KQRef;
 const scenarioIds = window.KQSim.SCENARIOS.map((s) => s.id);
 
 // Links: unique, safe in a URL as they are, and each opens its own item.
@@ -38,6 +38,24 @@ assert.deepStrictEqual(route("#play/nope", Q.doctor, scenarioIds), { tab: "path"
 assert.deepStrictEqual(route("#fix/nope", Q.doctor, scenarioIds), { tab: "doctor", fix: -1 });
 assert.deepStrictEqual(route("#%E0%A4%A", Q.doctor, scenarioIds), { tab: "path" });
 assert.deepStrictEqual(route("#cheats", Q.doctor, scenarioIds), { tab: "cheats" });
+
+// A link that carries an error: #doctor?q=<text>. The page sets the route as the new hash
+// (so the error leaves the address bar), puts the error in the search box and runs it.
+const crash = "Back-off restarting failed container web in pod web-5d8f9c7b6-q4w2x_default(1f0c)";
+const linked = fromLink("#doctor?q=" + encodeURIComponent(crash));
+assert.strictEqual(linked.route, "doctor", "the route is what comes before the ?");
+assert.strictEqual(Q.doctor[search(linked.error, Q.doctor)[0]].id, "crashloopbackoff", "the linked error is looked up");
+assert.deepStrictEqual(route("#doctor?q=" + encodeURIComponent(crash), Q.doctor, scenarioIds), { tab: "doctor", fix: -1 }, "the query is not part of the route");
+assert.deepStrictEqual(route("#fix?q=x", Q.doctor, scenarioIds), { tab: "doctor", fix: -1 });
+assert.deepStrictEqual(fromLink("#fix/crashloopbackoff"), { route: "fix/crashloopbackoff", error: null }, "links without a query keep working");
+assert.deepStrictEqual(fromLink("#doctor/x?ref=hub"), { route: "doctor/x", error: null }, "no q, no error");
+assert.doesNotThrow(() => fromLink("#doctor?q=%E0%A4%A"));
+assert.strictEqual(fromLink("#doctor?q=%E0%A4%A").error, "", "a broken encoding gives an empty box");
+const markup = "<img src=x onerror=alert(1)>";
+assert.strictEqual(fromLink("#doctor?q=" + encodeURIComponent(markup)).error, markup, "markup comes back as plain text");
+assert.deepStrictEqual(search(markup, Q.doctor), []);
+assert.strictEqual(fromLink("#doctor?q=" + "a".repeat(5000)).error.length, 4000, "at most 4000 characters");
+assert.strictEqual(fromLink("#doctor?q=" + encodeURIComponent("why? a&b")).error, "why? a&b", "? and & inside the error survive");
 
 // Every entry reads as a full answer, and Practise it opens real scenarios.
 const text = (v) => typeof v === "string" && v.trim().length > 0;

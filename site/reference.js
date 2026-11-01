@@ -6,10 +6,23 @@
   const TABS = ["path", "quiz", "xray", "doctor", "cheats", "arch"];
   const slug = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+  // A link can carry an error to look up: #doctor?q=No%20space%20left%20on%20device.
+  // Returns the route before the "?" and the error, decoded and cut to 4000 characters:
+  // null when the link carries none, "" when its encoding is broken.
+  function fromLink(hash) {
+    const link = String(hash).replace(/^#/, "");
+    const at = link.indexOf("?");
+    if (at < 0) return { route: link, error: null };
+    const q = /(?:^|&)q=([^&]*)/.exec(link.slice(at + 1));
+    let error = null;
+    if (q) try { error = decodeURIComponent(q[1]).slice(0, 4000); } catch { error = ""; }
+    return { route: link.slice(0, at), error };
+  }
+
   // #play/<scenario> opens a playground scenario, #fix/<entry> a Troubleshoot
   // entry; #doctor/<status slug> is the older form of #fix and still works.
   function route(hash, doctor, scenarioIds) {
-    const [want, id = ""] = hash.replace(/^#/, "").split("/");
+    const [want, id = ""] = fromLink(hash).route.split("/");
     if (want === "play") return { tab: "path", scenario: scenarioIds.includes(id) ? id : null };
     if (want === "fix" || want === "doctor") {
       // An entry renamed since keeps its old #doctor link through `formerly`.
@@ -151,5 +164,5 @@
     return strong.length ? strong : related;
   }
 
-  root.KQRef = { route, search, find, slug, normalise };
+  root.KQRef = { route, fromLink, search, find, slug, normalise };
 })(typeof window !== "undefined" ? window : globalThis);
