@@ -4,7 +4,7 @@
 (function () {
   const Q = window.TRACK;
   const $ = (sel) => document.querySelector(sel);
-  const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const { spring, resist, coast, drag, still } = window.Fluid;
   const scrollToEl = (el) => el.scrollIntoView({ block: "start", behavior: still() ? "auto" : "smooth" });
 
   // h("tag.class", {attr: value}, ...children): build DOM from elements and text nodes only.
@@ -89,9 +89,11 @@
   // --- tabs and deep links ----------------------------------------------------
 
   const tabs = ["path", "quiz", "xray", "doctor", "cheats", "arch"];
+  const FIX_TAB = $(".sw.fix").hash.slice(1);
   let current = null;
   function show() {
-    const [want, sub] = location.hash.slice(1).split("/");
+    const { route, error } = window.TQFix.fromLink(location.hash);
+    const [want, sub] = route.split("/");
     const tab = want === "play" ? "path" : want === "fix" ? "doctor" : tabs.includes(want) ? want : "path";
     if (tab !== current) {
       const page = $("#tab-" + tab);
@@ -110,17 +112,197 @@
     document.querySelectorAll(".subnav a").forEach((a) => {
       if (a.dataset.tab === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
+    modeSwitch.follow(mode);
+    underline.follow($(".subnav a[aria-current]"));
     if (want === "play" && sub && titles()[sub]) {
       if (!pg()) need("play").then(show);
       else if (pg().current() !== sub || !document.activeElement || document.activeElement.id !== "pg-input") pg().load(sub);
     }
     if (want === "fix" && sub) { const i = Q.problems.findIndex((d) => d.id === sub); if (i >= 0) renderProblem(i, true); }
+    // An error in the link is looked up as if it were pasted, then dropped from the address
+    // bar and the history so it is not kept or shared by accident.
+    if (tab === FIX_TAB && error !== null) {
+      history.replaceState(null, "", "#" + FIX_TAB);
+      $("#doctor-q").value = error;
+      renderDoctorSearch();
+    }
   }
   window.addEventListener("hashchange", () => {
     const before = current;
     show();
     if (current !== before && !/^#(play|fix)\//.test(location.hash)) window.scrollTo(0, 0);
   });
+
+  // --- header: translucent bar, the Learn | Fix switch and the tab underline ----------------
+
+  const header = $(".top");
+  const scrolled = () => header.classList.toggle("scrolled", scrollY > 4);
+  addEventListener("scroll", scrolled, { passive: true });
+  scrolled();
+
+  // A value on screen that springs to each new target from where it is and at the speed it
+  // already has, so a change mid-flight bends the motion instead of restarting it.
+  function springy(draw, response = 0.4) {
+    const value = { at: 0, speed: 0, to: null };
+    let halt = () => {};
+    const frame = (at, speed) => { value.at = at; value.speed = speed; draw(); };
+    value.go = (to, { velocity = value.speed, damping = 1, rest } = {}) => {
+      halt();
+      value.to = to;
+      halt = spring({ from: value.at, to, velocity, damping, response, frame, rest });
+    };
+    value.set = (at, speed = 0) => { halt(); frame(at, speed); };
+    value.jump = (to) => { value.to = to; value.set(to); };
+    return value;
+  }
+
+  // Width changes move things; a change of height alone must not.
+  function onWidth(el, fn) {
+    let width = el.getBoundingClientRect().width;
+    new ResizeObserver(([entry]) => {
+      if (entry.borderBoxSize[0].inlineSize === width) return;
+      width = entry.borderBoxSize[0].inlineSize;
+      fn();
+    }).observe(el);
+  }
+
+  // The switch's chip goes where the route is, follows a drag 1:1 and rubber-bands past both
+  // ends. The label it lights lets presses through to it (style.css), so it can be grabbed.
+  function segmented() {
+    const box = $(".switch");
+    const chip = box.querySelector(".sw-chip");
+    const links = { learn: box.querySelector(".sw.learn"), fix: box.querySelector(".sw.fix") };
+    let span = 0, mode = "learn", lit = null;
+    const at = (side) => (side === "fix" ? span : 0);
+    const light = (side) => { if (side !== lit) box.dataset.side = lit = side; };
+    const x = springy(() => {
+      // Speed stretches the chip slightly along its path, so a throw reads as motion.
+      const stretch = still() ? 1 : 1 + Math.min(Math.abs(x.speed) / 25000, 0.08);
+      chip.style.transform = `translateX(${x.at}px) scaleX(${stretch})`;
+      light(x.at > span / 2 ? "fix" : "learn");
+    });
+    const measure = () => {
+      span = links.fix.getBoundingClientRect().left - links.learn.getBoundingClientRect().left;
+      x.jump(at(mode));
+    };
+
+    let from = 0, moved = false, last = 0;
+    drag(chip, "clientX", {
+      start: () => { x.set(x.at); from = x.at; moved = false; last = performance.now(); return x.at; },
+      move: (want) => {
+        if (!moved && Math.abs(want - from) < 10) return x.at; // under 10 px it is still a tap
+        moved = true;
+        const to = want < 0 ? -resist(-want, span) : want > span ? span + resist(want - span, span) : want;
+        const now = performance.now(), dt = (now - last) / 1000;
+        last = now;
+        x.set(to, dt > 0 ? (x.speed + (to - x.at) / dt) / 2 : x.speed);
+        return x.at;
+      },
+      release: (velocity) => {
+        if (!moved) { links[lit].click(); x.go(at(mode)); return; }
+        const side = coast(x.at, velocity) > span / 2 ? "fix" : "learn";
+        // The tick lands on the frame the chip comes to rest on its side.
+        x.go(at(side), { velocity, damping: Math.abs(velocity) > 300 ? 0.8 : 1, rest: () => navigator.vibrate?.(10) });
+        if (side !== mode) links[side].click();
+      },
+    });
+    measure();
+    onWidth(box, measure);
+    return {
+      follow(next) {
+        const first = x.to === null;
+        mode = next;
+        if (first) x.jump(at(mode));
+        else if (x.to !== at(mode)) x.go(at(mode));
+      },
+    };
+  }
+
+  // One underline under the tab row, with its position and its width on independent springs.
+  // It lives inside the row, which scrolls sideways on phones, so it scrolls with the tabs.
+  function tabUnderline() {
+    const row = $(".subnav");
+    const bar = row.querySelector(".tab-ind");
+    let active = null;
+    const draw = () => { bar.style.transform = `translateX(${left.at}px) scaleX(${width.at})`; };
+    const left = springy(draw, 0.35), width = springy(draw, 0.35);
+    const place = (animate) => {
+      if (!active) return;
+      const tab = active.getBoundingClientRect(), pad = parseFloat(getComputedStyle(active).paddingLeft);
+      const to = [tab.left - row.getBoundingClientRect().left + row.scrollLeft + pad, tab.width - 2 * pad];
+      if (animate) { left.go(to[0]); width.go(to[1]); } else { left.jump(to[0]); width.jump(to[1]); }
+    };
+    onWidth(row, () => place(false));
+    return {
+      follow(link) {
+        if (link === active) return;
+        const animate = left.to !== null;
+        active = link;
+        place(animate);
+        if (link && row.scrollWidth > row.clientWidth) link.scrollIntoView({ block: "nearest", inline: "nearest", behavior: still() ? "auto" : "smooth" });
+      },
+    };
+  }
+
+  const modeSwitch = segmented();
+  const underline = tabUnderline();
+
+  // --- playground: the divider between the terminal and the side panel ---------------------
+
+  // Its value is the terminal's share of the playground, in percent. A drag follows the pointer
+  // and rubber-bands past the limits; a release near a snap width, or any flick, goes to the snap
+  // nearest where it was heading; otherwise it stays exactly where it was let go. Remembered.
+  function playgroundSplit() {
+    const body = $(".pg-body");
+    const bar = body.querySelector(".pg-split");
+    const GAP = 16, TERM_MIN = 420, SIDE_MIN = 240, DEFAULT = 72, SNAPS = [58, DEFAULT, 82];
+    let want = Number(store.get("pg-split", DEFAULT)) || DEFAULT;
+    const width = () => body.getBoundingClientRect().width;
+    const lo = () => TERM_MIN, hi = () => width() - GAP - SIDE_MIN;
+    const fit = (px) => Math.min(hi(), Math.max(lo(), px));
+    const px = (share) => (share / 100) * width();
+    const x = springy(() => {
+      const w = width();
+      if (!w) return; // the Path tab is hidden; measured again when it shows
+      body.style.setProperty("--term", `${((x.at / w) * 100).toFixed(2)}%`);
+      bar.setAttribute("aria-valuenow", String(Math.round((x.at / w) * 100)));
+    }, 0.35);
+    const settle = (to, options) => {
+      x.go(to, options);
+      want = +((to / width()) * 100).toFixed(1);
+      store.set("pg-split", want);
+    };
+    const measure = () => {
+      if (!width()) return;
+      bar.setAttribute("aria-valuemin", String(Math.round((lo() / width()) * 100)));
+      bar.setAttribute("aria-valuemax", String(Math.round((hi() / width()) * 100)));
+      x.jump(fit(px(want)));
+    };
+
+    drag(bar, "clientX", {
+      start: () => { x.set(x.at); return x.at; },
+      move: (to) => {
+        const min = lo(), max = hi();
+        x.set(to < min ? min - resist(min - to, width()) : to > max ? max + resist(to - max, width()) : to);
+        return x.at;
+      },
+      release: (velocity) => {
+        const aim = coast(x.at, velocity), flick = Math.abs(velocity) > 300;
+        const near = SNAPS.map((s) => fit(px(s))).reduce((a, b) => (Math.abs(b - aim) < Math.abs(a - aim) ? b : a));
+        settle(flick || Math.abs(near - aim) <= 24 ? near : fit(x.at), { velocity, damping: flick ? 0.8 : 1 });
+      },
+    });
+    bar.addEventListener("dblclick", () => settle(fit(px(DEFAULT))));
+    bar.addEventListener("keydown", (e) => {
+      const step = px(e.shiftKey ? 10 : 2);
+      const to = { ArrowLeft: x.to - step, ArrowRight: x.to + step, Home: lo(), End: hi(), Enter: px(DEFAULT) }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      settle(fit(to));
+    });
+    measure();
+    onWidth(body, measure);
+  }
 
   // --- landing ------------------------------------------------------------------
 
@@ -612,15 +794,52 @@
     if (!paletteItems.length) paletteList.append(h("li.pal-empty", null, "Nothing matches. Try a topic such as state, lock or module."));
     paletteInput.setAttribute("aria-activedescendant", paletteItems.length ? "pal-" + paletteActive : "");
   }
+  // The palette grows out of the search button and shrinks back into it. One spring, in
+  // percent because springs settle to within half a unit, drives --p from 0 to 1; the CSS
+  // turns it into scale, opacity, blur and the dimmed page.
+  const paletteButton = $("#palette-open");
+  const reveal = springy(() => palette.style.setProperty("--p", (reveal.at / 100).toFixed(3)), 0.3);
+  // On phones it is a bottom sheet instead: it rises from the bottom edge, follows a drag down
+  // and leaves the same way, and the page dims with its position. Chosen at each opening.
+  const phone = matchMedia("(max-width: 720px)");
+  let sheet = false;
+  const offscreen = () => palette.offsetHeight + 24;
+  const lift = springy(() => {
+    palette.style.setProperty("--y", `${lift.at}px`);
+    palette.style.setProperty("--p", Math.min(1, Math.max(0, 1 - lift.at / offscreen())).toFixed(3));
+  }, 0.35);
   function openPalette() {
-    if (palette.open) return;
-    warm();
-    paletteInput.value = "";
-    paletteActive = 0;
-    renderPalette();
-    palette.showModal();
-    paletteInput.focus();
+    if (!palette.open) {
+      warm();
+      paletteInput.value = "";
+      paletteActive = 0;
+      renderPalette();
+      sheet = phone.matches;
+      palette.classList.toggle("sheet", sheet);
+      reveal.jump(0);
+      palette.showModal();
+      if (sheet) lift.jump(offscreen());
+      paletteInput.focus();
+      // From the button when it is on screen; opened by keyboard without it, from the top centre.
+      const from = paletteButton.getBoundingClientRect();
+      const shown = from.width > 0 && from.bottom > 0;
+      palette.style.setProperty("--ox", `${shown ? from.left + from.width / 2 - palette.offsetLeft : palette.offsetWidth / 2}px`);
+      palette.style.setProperty("--oy", `${shown ? from.top + from.height / 2 - palette.offsetTop : 0}px`);
+    }
+    if (sheet) lift.go(0); else reveal.go(100);
   }
+  const closePalette = (velocity = 0) => (sheet
+    ? lift.go(offscreen(), { velocity: Math.max(velocity, 0), rest: () => palette.close() })
+    : reveal.go(0, { rest: () => palette.close() }));
+  // Only the grip strip drags, so the list still scrolls and the input still takes the caret.
+  drag(palette.querySelector(".palette-grip"), "clientY", {
+    start: () => { lift.set(lift.at); return lift.at; },
+    move: (want) => { lift.set(want < 0 ? -resist(-want, palette.offsetHeight) : want); return lift.at; },
+    release: (velocity) => {
+      if (coast(lift.at, velocity) > palette.offsetHeight / 2) closePalette(velocity);
+      else lift.go(0, { velocity, damping: Math.abs(velocity) > 300 ? 0.8 : 1 });
+    },
+  });
   function choose(i) { const a = paletteItems[i]; if (!a) return; palette.close(); a.run(); }
   paletteInput.addEventListener("input", () => { paletteActive = 0; renderPalette(); });
   paletteInput.addEventListener("keydown", (e) => {
@@ -633,7 +852,14 @@
       if (active) active.scrollIntoView({ block: "nearest" });
     } else if (e.key === "Enter") { e.preventDefault(); choose(paletteActive); }
   });
-  palette.addEventListener("click", (e) => { if (e.target === palette) palette.close(); });
+  // Only a click outside the panel closes it: a press that starts in the input and ends
+  // elsewhere in the panel also reaches the dialog itself.
+  palette.addEventListener("click", (e) => {
+    const r = palette.getBoundingClientRect();
+    if (e.target === palette && (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right)) closePalette();
+  });
+  palette.addEventListener("cancel", (e) => { e.preventDefault(); closePalette(); });
+  palette.addEventListener("close", () => { lift.set(lift.at); reveal.jump(0); });
   $("#palette-open").addEventListener("click", openPalette);
   if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) $("#palette-key").textContent = "⌘K";
   document.addEventListener("keydown", (e) => {
@@ -690,6 +916,7 @@
   renderFlow();
   renderXray(Q.xray.length);
   renderCheats();
+  playgroundSplit();
   $("#pg-copy").addEventListener("click", (e) => { const btn = e.currentTarget; withPg((p) => copyLink("play/" + p.current(), btn)); });
   show();
   // The first screen in one pass, once engage.js has run too, then the heavy

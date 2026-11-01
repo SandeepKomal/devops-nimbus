@@ -10,7 +10,7 @@ const assert = require("assert");
 const root = path.resolve(__dirname, "..");
 global.window = {};
 require(path.join(root, "site/data.js"));
-const { search } = require(path.join(root, "site/fixsearch.js"));
+const { search, fromLink } = require(path.join(root, "site/fixsearch.js"));
 const { onTopic, words, offTopic } = require("./fix_search_cases.js");
 const P = window.TRACK.problems;
 const ids = new Set(P.map((d) => d.id));
@@ -43,6 +43,21 @@ for (const c of offTopic) {
 // Every entry is covered by at least one pasted case.
 const covered = new Set([...onTopic, ...words].map((c) => c.expect));
 for (const d of P) if (!covered.has(d.id)) failures.push(`no corpus case for ${d.id}`);
+
+// A link that carries an error: #doctor?q=<text>. The page sets the route as the new hash
+// (so the error leaves the address bar), puts the error in the search box and runs it.
+const linked = fromLink("#doctor?q=" + encodeURIComponent("Error: Error acquiring the state lock"));
+assert.strictEqual(linked.route, "doctor", "the route is what comes before the ?");
+assert.strictEqual(search(linked.error, P).strong[0].id, "state-lock", "the linked error is looked up");
+assert.deepStrictEqual(fromLink("#fix/state-lock"), { route: "fix/state-lock", error: null }, "links without a query keep working");
+assert.deepStrictEqual(fromLink("#doctor/x?ref=hub"), { route: "doctor/x", error: null }, "no q, no error");
+assert.doesNotThrow(() => fromLink("#doctor?q=%E0%A4%A"));
+assert.strictEqual(fromLink("#doctor?q=%E0%A4%A").error, "", "a broken encoding gives an empty box");
+const markup = "<img src=x onerror=alert(1)>";
+assert.strictEqual(fromLink("#doctor?q=" + encodeURIComponent(markup)).error, markup, "markup comes back as plain text");
+assert.strictEqual(search(markup, P).strong.length, 0);
+assert.strictEqual(fromLink("#doctor?q=" + "a".repeat(5000)).error.length, 4000, "at most 4000 characters");
+assert.strictEqual(fromLink("#doctor?q=" + encodeURIComponent("why? a&b")).error, "why? a&b", "? and & inside the error survive");
 
 assert.ok(!failures.length, `${failures.length} search failures:\n  ${failures.join("\n  ")}`);
 console.log(`fix search ok: ${onTopic.length} pasted errors answered, ${words.length} word searches, ${offTopic.length} other-tool errors left unanswered`);

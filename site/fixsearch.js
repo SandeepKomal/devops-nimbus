@@ -131,7 +131,20 @@
     return { mode, strong: strong.slice(0, 3).map(({ i, id }) => ({ i, id })), related: related.map(({ i, id }) => ({ i, id })) };
   }
 
-  const api = { search, clean, words };
+  // A link can carry an error to look up: #doctor?q=Error%20acquiring%20the%20state%20lock.
+  // Returns the route before the "?" and the error, decoded and cut to 4000 characters:
+  // null when the link carries none, "" when its encoding is broken.
+  function fromLink(hash) {
+    const link = String(hash).replace(/^#/, "");
+    const at = link.indexOf("?");
+    if (at < 0) return { route: link, error: null };
+    const q = /(?:^|&)q=([^&]*)/.exec(link.slice(at + 1));
+    let error = null;
+    if (q) try { error = decodeURIComponent(q[1]).slice(0, 4000); } catch { error = ""; }
+    return { route: link.slice(0, at), error };
+  }
+
+  const api = { search, clean, words, fromLink };
   if (typeof window !== "undefined") window.TQFix = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })();
