@@ -48,5 +48,21 @@ for (const d of Q.doctor) {
 assert.strictEqual(search(Q.doctor, "").kind, "empty");
 for (const w of ["cache", "OIDC", "matrix", "artifact"]) assert.ok(search(Q.doctor, w).kind !== "none", `typing ${w} lists answers`);
 
+// A link that carries an error: #doctor?q=<text>. The page sets the route as the new hash
+// (so the error leaves the address bar), puts the error in the search box and runs it.
+const { fromLink } = window.AQFix;
+const linked = fromLink("#doctor?q=" + encodeURIComponent("Error: Resource not accessible by integration"));
+assert.strictEqual(linked.route, "doctor", "the route is what comes before the ?");
+assert.strictEqual(search(Q.doctor, linked.error).top, "not-accessible", "the linked error is looked up");
+assert.deepStrictEqual(fromLink("#fix/not-accessible"), { route: "fix/not-accessible", error: null }, "links without a query keep working");
+assert.deepStrictEqual(fromLink("#doctor/x?ref=hub"), { route: "doctor/x", error: null }, "no q, no error");
+assert.doesNotThrow(() => fromLink("#doctor?q=%E0%A4%A"));
+assert.strictEqual(fromLink("#doctor?q=%E0%A4%A").error, "", "a broken encoding gives an empty box");
+const markup = "<img src=x onerror=alert(1)>";
+assert.strictEqual(fromLink("#doctor?q=" + encodeURIComponent(markup)).error, markup, "markup comes back as plain text");
+assert.notStrictEqual(search(Q.doctor, markup).kind, "answer");
+assert.strictEqual(fromLink("#doctor?q=" + "a".repeat(5000)).error.length, 4000, "at most 4000 characters");
+assert.strictEqual(fromLink("#doctor?q=" + encodeURIComponent("why? a&b")).error, "why? a&b", "? and & inside the error survive");
+
 assert.deepStrictEqual(fails, [], fails.join("\n"));
 console.log(`fix search ok: ${right}/${corpus.on_topic.length} on-topic first, 0 wrong answers, ${corpus.off_topic.length} off-topic errors never shown as a match`);

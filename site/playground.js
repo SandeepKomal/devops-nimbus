@@ -132,6 +132,7 @@
     renderPicker();
     const b = $("pg-scenarios").querySelector('[aria-pressed="true"]');
     if (b) b.classList.add("just-solved");
+    navigator.vibrate?.(10); // one short tick, on the frame the incident is marked solved
     const goal = $("pg-goal");
     goal.className = "pg-goal done";
     const next = SCENARIOS.find((s) => !solvedIds().has(s.id));
