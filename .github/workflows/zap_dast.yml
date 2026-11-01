@@ -246,17 +246,17 @@ jobs:
           case "$ENV" in
             prod|stg)
               SCAN_TYPE="baseline"
-              PLAN_FILE=".github/workflows/zap/plan-baseline.yml"
+              PLAN_FILE="zap/plan-baseline.yml"
               echo "Scan type: BASELINE (passive only — safe for $ENV)"
               ;;
             qa)
               SCAN_TYPE="fullscan"
-              PLAN_FILE=".github/workflows/zap/plan-fullscan.yml"
+              PLAN_FILE="zap/plan-fullscan.yml"
               echo "Scan type: FULL SCAN (active — QA environment)"
               ;;
             dev|*)
               SCAN_TYPE="baseline"
-              PLAN_FILE=".github/workflows/zap/plan-baseline.yml"
+              PLAN_FILE="zap/plan-baseline.yml"
               echo "Scan type: BASELINE (fast feedback — dev environment)"
               ;;
           esac
@@ -295,9 +295,11 @@ jobs:
             --max-time 10 "$APP_URL")
           echo "✅ App is ready (HTTP $HTTP_CODE)"
 
-      # ── Fix ZAP folder permissions ────────────────────────────────────────
-      - name: Fix ZAP folder permissions
-        run: chmod -R 777 .github/workflows/zap/
+      # ── Let the ZAP container write its reports ───────────────────────────
+      # ZAP runs as its own user inside the container. Only the report folder is
+      # opened for writing, on this throwaway runner; the plans stay read-only.
+      - name: Let ZAP write its reports
+        run: chmod 0777 zap
 
       # ── Run ZAP scan — plan selected dynamically by environment ───────────
       - name: OWASP ZAP DAST Scan
@@ -311,7 +313,7 @@ jobs:
       # ── List generated reports ────────────────────────────────────────────
       - name: List generated reports
         if: always()
-        run: ls -la .github/workflows/zap/ || echo "No ZAP reports found"
+        run: ls -la zap/ || echo "No ZAP reports found"
 
       # ── Parse results and publish to GitHub Actions Summary ───────────────
       - name: Publish DAST Summary
@@ -320,7 +322,7 @@ jobs:
           python3 << 'EOF'
           import json, os, sys
 
-          report_path  = ".github/workflows/zap/report_json.json"
+          report_path  = "zap/report_json.json"
           summary_file = os.environ.get("GITHUB_STEP_SUMMARY")
           scan_type    = os.environ.get("SCAN_TYPE", "baseline")
           environment  = os.environ.get("ENVIRONMENT", "dev")
@@ -419,7 +421,7 @@ jobs:
         with:
           name: dast-reports-${{ needs.DEPLOY.outputs.environment }}
           path: |
-            .github/workflows/zap/report_html.html
-            .github/workflows/zap/report_json.json
-            .github/workflows/zap/report_md.md
+            zap/report_html.html
+            zap/report_json.json
+            zap/report_md.md
           retention-days: 30

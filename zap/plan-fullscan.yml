@@ -1,0 +1,45 @@
+# Full scan: spider, then an active scan that sends attack payloads.
+# Only for QA or other disposable environments, never production.
+# ZAP Automation Framework plan, run by zaproxy/action-af in zap_dast.yml.
+# The workspace is mounted at /zap/wrk, and TARGET_URL comes from the workflow.
+# Reports go next to this file under the names the workflow summarises and uploads.
+---
+env:
+  contexts:
+    - name: target
+      urls:
+        - ${TARGET_URL}
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    progressToStdout: true
+jobs:
+  - type: passiveScan-config
+    parameters:
+      maxAlertsPerRule: 10
+  - type: spider
+    parameters:
+      context: target
+      maxDuration: 3
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+  - type: activeScan
+    parameters:
+      context: target
+      maxScanDurationInMins: 30
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk/zap
+      reportFile: report_json.json
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: /zap/wrk/zap
+      reportFile: report_html.html
+  - type: report
+    parameters:
+      template: traditional-md
+      reportDir: /zap/wrk/zap
+      reportFile: report_md.md

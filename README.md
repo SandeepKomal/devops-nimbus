@@ -131,7 +131,7 @@ Commit / PR
 - `.github/workflows/security-scorecard.yml` — OpenSSF Scorecard
 - `.github/workflows/action-security.yml` — GitHub Actions security audit
 - `.github/workflows/cloud-security.yml` — manual AWS Prowler assessment
-- `.github/workflows/zap_dast.yml` — existing EKS deployment + OWASP ZAP DAST
+- `.github/workflows/zap_dast.yml` — existing EKS deployment + OWASP ZAP DAST, with its scan plans in `zap/` (passive baseline for staging and production, active full scan for QA)
 - `.github/workflows/dast-nikto.yml` — manual Nikto web scan
 - `.github/workflows/site-ci.yml` — tests and fuzzing for the learning site
 - `.github/workflows/pages.yml` — publishes `site/` to GitHub Pages

@@ -113,12 +113,20 @@ jobs:
           if ! printf '%s' "$TARGET_URL" | grep -Eq '^https?://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._~%/?#=&+:-]*)?$'; then
             echo "Target must be an http:// or https:// URL"; exit 1
           fi
+      # TLS is verified. For a target signed by a private CA, put the CA's PEM
+      # certificate in the TARGET_CA_CERT repository variable; never skip the check with -k.
       - name: Wait for application
         env:
           TARGET_URL: ${{ inputs.target_url }}
+          TARGET_CA_CERT: ${{ vars.TARGET_CA_CERT }}
         run: |
+          tls=()
+          if [ -n "$TARGET_CA_CERT" ]; then
+            printf '%s\n' "$TARGET_CA_CERT" > "$RUNNER_TEMP/target-ca.pem"
+            tls=(--cacert "$RUNNER_TEMP/target-ca.pem")
+          fi
           for _ in {1..18}; do
-            code=$(curl -k -L -s -o /dev/null -w '%{http_code}' --max-time 10 "$TARGET_URL" || true)
+            code=$(curl "${tls[@]}" -L -s -o /dev/null -w '%{http_code}' --max-time 10 "$TARGET_URL" || true)
             if echo "$code" | grep -qE '^[2-4][0-9][0-9]$'; then
               echo "Application ready: HTTP $code"
               exit 0
