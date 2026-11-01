@@ -9,8 +9,8 @@ const fail = (msg) => { console.error("FAIL: " + msg); process.exitCode = 1; };
 
 const csp = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'";
 if (!html.includes(`content="${csp}"`)) fail("CSP missing or changed");
-if (/<script|style=|\son[a-z]+=/i.test(html)) fail("inline script, style or handler");
-for (const m of html.matchAll(/<(?:link|img)[^>]+(?:href|src)="([^"]+)"/g)) {
+if (/<script(?![^>]*\ssrc="[^":]+")|style=|\son[a-z]+=/i.test(html)) fail("inline script, style or handler");
+for (const m of html.matchAll(/<(?:link|img|script)[^>]+(?:href|src)="([^"]+)"/g)) {
   if (/^https?:/.test(m[1]) && !m[0].includes('rel="canonical"')) fail("loads from another site: " + m[1]);
   else if (!/^https?:/.test(m[1]) && !fs.existsSync(path.join(site, m[1]))) fail("missing file: " + m[1]);
 }
