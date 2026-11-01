@@ -40,7 +40,7 @@
         <p class="sub">Ten free tracks that take you from your first Linux command to the engineer people page at 3 a.m. Learn each tool step by step, then prove it on real incidents, with real error messages, in your browser.</p>
         <div class="cta">
           <a class="btn" href="#tracks">Learn DevOps</a>
-          <a class="link" href="#fixes">Fix an error now ›</a>
+          <a class="link" href="#fixes" data-sheet>Fix an error now ›</a>
         </div>
 
         <div class="journey">
@@ -183,6 +183,20 @@
       </div>
     </section>
   </main>
+
+  <dialog class="sheet" aria-labelledby="sheet-title">
+    <div class="sheet-panel">
+      <div class="sheet-top">
+        <span class="sheet-grip" aria-hidden="true"></span>
+        <h2 id="sheet-title">Paste the error</h2>
+        <button class="sheet-close" type="button" aria-label="Close">×</button>
+      </div>
+      <p class="sheet-lead">See which track explains it. Your error stays in this browser.</p>
+      <label class="sheet-label" for="sheet-error">Error message or log</label>
+      <textarea id="sheet-error" rows="5" spellcheck="false" autocomplete="off" placeholder="Error from server (Forbidden): pods is forbidden: User &quot;dev&quot; cannot list resource &quot;pods&quot;"></textarea>
+      <ol class="sheet-results" aria-live="polite"></ol>
+    </div>
+  </dialog>
 
   <footer class="foot">
     <div class="wrap">

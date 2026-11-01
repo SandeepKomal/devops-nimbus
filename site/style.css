@@ -148,6 +148,38 @@ h2 { margin: 0; font-size: clamp(32px, 5vw, 48px); letter-spacing: -0.02em; line
 .foot .tm { font-size: 12px; }
 .foot .copy { margin-bottom: 0; }
 
+/* "Fix an error now" sheet. hub.js slides the panel and sets --shade from 0 (closed) to 1 (open). */
+html:has(.sheet[open]) { overflow: hidden; }
+.sheet { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0;
+  border: 0; background: transparent; color: var(--text); overflow: hidden; }
+.sheet[open] { display: flex; align-items: flex-end; justify-content: center; }
+.sheet::backdrop { background: rgb(0 0 0 / calc(var(--shade, 1) * .32)); }
+.sheet-panel { width: min(640px, 100% - 32px); margin-bottom: 16px; padding: 10px 24px 24px; border-radius: 22px; background: var(--surface);
+  border: 1px solid var(--line); box-shadow: 0 -8px 40px rgba(0, 0, 0, .18), 0 24px 60px -20px rgba(0, 0, 0, .35); max-height: calc(100% - 48px); overflow: auto; }
+.sheet-top { display: grid; grid-template-columns: 1fr auto; align-items: center; padding-top: 18px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; position: relative; }
+.sheet-grip { position: absolute; top: 0; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--line); }
+.sheet-top h2 { font-size: 24px; letter-spacing: -0.015em; }
+.sheet-close { width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--alt); color: var(--muted); font: 22px/1 inherit; cursor: pointer; }
+.sheet-close:active { transform: scale(.94); }
+.sheet-lead { margin: 6px 0 16px; color: var(--muted); font-size: 15px; }
+.sheet-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.sheet textarea { width: 100%; box-sizing: border-box; resize: vertical; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--alt); color: var(--text); font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.sheet textarea:focus { outline: 2px solid var(--kubernetes); outline-offset: 1px; border-color: transparent; }
+.sheet-results { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.sheet-results:empty { display: none; }
+.sheet-result { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 14px; padding: 12px 14px; border-radius: 14px;
+  border: 1px solid var(--line); border-left: 3px solid var(--cb); text-decoration: none; transition: transform .1s ease-out; }
+.sheet-result:hover { background: var(--alt); }
+.sheet-result:active { transform: scale(.98); }
+.sheet-result .cmd { grid-row: span 2; }
+.sheet-result strong { color: var(--c); }
+.sheet-result span { font-size: 13px; color: var(--muted); }
+.sheet-results li:first-child .sheet-result strong::after { content: " · best match"; font-weight: 500; color: var(--muted); }
+.sheet-results li:only-child .sheet-result strong::after { content: ""; }
+.has-results .sheet-results::after { content: "Opening a track copies your error: paste it into that track's Fix search."; font-size: 13px; color: var(--muted); }
+.sheet-none { padding: 12px 14px; border-radius: 14px; background: var(--alt); color: var(--muted); font-size: 14px; }
+
 a:focus-visible { outline: 2px solid var(--kubernetes); outline-offset: 3px; border-radius: 6px; }
 .stop a:focus-visible { outline-color: #f5f5f7; }
 
@@ -162,6 +194,7 @@ a:focus-visible { outline: 2px solid var(--kubernetes); outline-offset: 3px; bor
   .stop.on .dot { box-shadow: 0 0 0 3px var(--stage), 0 0 0 5px var(--cb); }
   .journey-detail { grid-template-columns: 1fr; text-align: center; justify-items: center; }
   .journey-detail .cmd, .journey-detail .go { grid-row: auto; grid-column: auto; }
+  .sheet-panel { width: 100%; margin-bottom: 0; border-radius: 22px 22px 0 0; border-bottom: 0; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
   .stats { grid-template-columns: 1fr 1fr; }
   .stats div:nth-child(3) { border-left: 0; }
   .stats div:nth-child(n+3) { border-top: 1px solid var(--line); }
@@ -172,7 +205,7 @@ a:focus-visible { outline: 2px solid var(--kubernetes); outline-offset: 3px; bor
   .card { transition: none; }
   .card::before { animation: none; display: none; }
   .card:hover { transform: none; }
-  .btn, .pill, .card, .ring, .top { transition: none; }
+  .btn, .pill, .card, .ring, .top, .sheet-result { transition: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .top { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
