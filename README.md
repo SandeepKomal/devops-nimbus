@@ -1,6 +1,6 @@
 # DevOps Nimbus Python
 
-**Python for DevOps, zero to on-call.** Tested automation scripts for operations, AWS and personal data, and a free site that teaches Python for DevOps from the first venv to boto3 and privacy engineering, for anyone who runs servers or pipelines.
+**Python for DevOps, zero to on-call.** Tested automation scripts for operations, AWS and data hygiene, and a free site that teaches Python for DevOps from the first venv to boto3 and data hygiene, for anyone who runs servers or pipelines.
 
 [![Learning site](https://img.shields.io/badge/learn-DevOps%20Nimbus-1d1d1f)](https://sandeepkomal.github.io/python_scripts/)
 [![CI](https://github.com/SandeepKomal/python_scripts/actions/workflows/ci.yml/badge.svg)](https://github.com/SandeepKomal/python_scripts/actions/workflows/ci.yml)
@@ -25,7 +25,7 @@
 - [Quick start](#quick-start)
 - [Scripts](#scripts)
 - [AWS automation with boto3](#aws-automation-with-boto3)
-- [Personal data and India's DPDP Act](#personal-data-and-indias-dpdp-act)
+- [Data hygiene](#data-hygiene)
 - [Repository layout](#repository-layout)
 - [Troubleshooting](#troubleshooting)
 - [Contributing](#contributing)
@@ -131,9 +131,9 @@ Every script in `scripts/aws/` shares [`awskit.py`](scripts/aws/awskit.py) (keep
 
 The tests use botocore's Stubber, so they need no network and no AWS account.
 
-## Personal data and India's DPDP Act
+## Data hygiene
 
-`pii_scanner.py`, `log_redactor.py`, `pii_retention.py` and `aws/pii_storage_audit.py` help teams handle personal data as the Digital Personal Data Protection Act, 2023 expects: find it, keep it out of logs, erase it after its retention period, and keep where it is stored encrypted and private. They never print the data they find. Level 17 on the site explains what the Act asks of a Data Fiduciary and how engineers implement it. This is practical engineering guidance, not legal advice.
+`pii_scanner.py`, `log_redactor.py`, `pii_retention.py` and `aws/pii_storage_audit.py` keep personal and sensitive data under control: find it in files and logs, mask it before logs are shared, delete it after its retention period, and check that the cloud storage holding it is encrypted and private. They never print the data they find, and nothing is changed or deleted without `--apply`. Privacy laws such as India's Digital Personal Data Protection Act, 2023 are one reason teams need this; Level 17 on the site covers the engineering. It is not legal advice.
 
 ## Repository layout
 

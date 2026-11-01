@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Audit where tagged personal data lives on AWS: S3 buckets, RDS databases and EBS volumes.
 
-For privacy engineering, for example under India's DPDP Act 2023: reasonable
-security safeguards for personal data. Resources are found by a
+For data hygiene: checks the safeguards on stored personal data, which privacy
+laws such as India's DPDP Act, 2023 expect. Resources are found by a
 classification tag (--tag, default DataClassification=personal; exact match). For each one
 it flags missing encryption, public access, and a region outside
 --expected-regions. Where personal data may be stored is your organisation's
