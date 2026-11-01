@@ -113,6 +113,7 @@
     renderPicker();
     const b = $('.pg-scn[aria-pressed="true"]');
     if (b) b.classList.add("just-solved");
+    navigator.vibrate?.(10); // one short tick, on the frame the incident is marked solved
     $("#pg-goal").textContent = "Fixed. " + scenario.goal;
     $("#pg-goal").className = "pg-goal done";
     print("");
