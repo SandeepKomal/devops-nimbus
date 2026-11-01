@@ -23,14 +23,14 @@
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.47 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", system-ui, sans-serif; letter-spacing: -.015em; -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.47 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", system-ui, sans-serif; letter-spacing: -.01em; font-optical-sizing: auto; -webkit-font-smoothing: antialiased; }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 code, pre, .mono { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0; }
 code, pre { font-size: .86em; }
 :not(pre) > code { background: var(--code-bg); padding: .12em .4em; border-radius: 6px; }
 pre { background: var(--code-bg); padding: 14px 16px; border-radius: var(--radius-sm); overflow-x: auto; margin: 0; line-height: 1.6; }
-h1, h2, h3, h4 { letter-spacing: -.03em; line-height: 1.12; }
+h1, h2, h3, h4 { letter-spacing: -.02em; line-height: 1.12; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
 button { font: inherit; }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
@@ -44,8 +44,10 @@ button { font: inherit; }
 .card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--hair); padding: 22px 24px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-/* Navigation */
-.top { position: sticky; top: 0; z-index: 20; background: var(--nav); border-bottom: 1px solid var(--hair); }
+/* Navigation: a translucent bar that content scrolls under; its hairline shows once it does. */
+.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--nav) 72%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid transparent; transition: border-color .2s; }
+.top.scrolled { border-bottom-color: var(--hair); }
 .top-inner { display: flex; align-items: center; gap: 18px; height: 52px; }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: .95rem; color: var(--text); white-space: nowrap; }
 .brand:hover { text-decoration: none; }
@@ -56,7 +58,7 @@ kbd { font: 500 .72rem/1 "SF Mono", ui-monospace, Menlo, monospace; color: var(-
 /* Hero: immersive, plain in light mode, the stage colour in dark mode. */
 .hero { padding: 88px 0 72px; }
 .eyebrow { color: var(--accent); font-weight: 600; font-size: 19px; margin: 0 0 6px; }
-.hero h1 { font-size: clamp(44px, 7vw, 80px); line-height: 1.04; letter-spacing: -.045em; font-weight: 700; margin: 0 0 18px; }
+.hero h1 { font-size: clamp(44px, 7vw, 80px); line-height: 1.04; letter-spacing: -.02em; font-weight: 700; margin: 0 0 18px; }
 .hero .sub { font-size: clamp(19px, 2.2vw, 24px); color: var(--muted); line-height: 1.35; max-width: 660px; margin: 0 0 30px; }
 .actions { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
 .btn { border-radius: 99px; padding: 12px 22px; font-size: 17px; background: var(--accent-fill); color: var(--on-fill); }
@@ -98,7 +100,7 @@ kbd { font: 500 .72rem/1 "SF Mono", ui-monospace, Menlo, monospace; color: var(-
   .stats div { background: #161618; }
 }
 
-.section-title { font-size: clamp(30px, 4.2vw, 44px); letter-spacing: -.035em; font-weight: 700; margin: 80px 0 10px; max-width: 800px; }
+.section-title { font-size: clamp(30px, 4.2vw, 44px); letter-spacing: -.02em; font-weight: 700; margin: 80px 0 10px; max-width: 800px; }
 .small-title { font-size: 1.6rem; margin-top: 48px; }
 .section-sub { color: var(--muted); font-size: 1.1rem; margin: 0 0 24px; max-width: 720px; }
 .bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; margin-top: 32px; }
@@ -158,6 +160,15 @@ kbd { font: 500 .72rem/1 "SF Mono", ui-monospace, Menlo, monospace; color: var(-
 #pg-code { flex: 1; min-width: 0; resize: none; border: 0; outline: none; background: transparent; color: var(--term-text); caret-color: var(--stage-accent); padding: 12px 14px 12px 6px; font: 13px/1.6 "SF Mono", ui-monospace, Menlo, Consolas, monospace; white-space: pre; overflow: auto; tab-size: 4; }
 .pg-editor:focus-within { border-color: var(--accent); }
 .pg-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+/* Side by side, the editor takes --split of the row (set by app.js) and a divider resizes it. */
+.pg-split { display: none; }
+@media (min-width: 901px) {
+  .pg-body { grid-template-columns: minmax(0, var(--split, 72%)) 16px minmax(0, 1fr); column-gap: 0; }
+  .pg-split { align-self: stretch; display: flex; justify-content: center; cursor: col-resize; touch-action: none; outline: none; }
+  .pg-split::before { content: ""; width: 1px; border-radius: 2px; background: var(--line); transition: width .15s ease-out, background-color .15s ease-out; }
+  .pg-split:is(:hover, :focus-visible, :active)::before { width: 3px; background: var(--accent-fill); }
+  .pg-code-wrap { min-height: clamp(460px, 62vh, 720px); }
+}
 .pg-out { overflow: auto; padding: 12px 16px; height: 300px; font: 12.5px/1.55 "SF Mono", ui-monospace, Menlo, Consolas, monospace; }
 .pg-line { white-space: pre-wrap; word-break: break-word; min-height: 1.55em; }
 .pg-line.cmd { color: #79c0ff; }
@@ -335,14 +346,32 @@ pre.err-text { color: var(--bad); background: var(--bad-soft); white-space: pre-
 .stdlib-card pre { font-size: .76rem; white-space: pre-wrap; word-break: break-word; margin-bottom: 10px; }
 
 /* Palette */
-.palette { width: min(600px, calc(100vw - 32px)); margin: 12vh auto auto; padding: 0; border: 1px solid var(--hair); border-radius: var(--radius); background: var(--surface); color: var(--text); box-shadow: 0 24px 64px rgba(0, 0, 0, .2); }
-.palette::backdrop { background: rgba(0, 0, 0, .3); }
+/* The palette is a material: --p (0 to 1, set by app.js) scales it out of the search button
+   and brings in its opacity, its blur and the dimming behind it together. */
+.palette { --p: 1; width: min(600px, calc(100vw - 32px)); margin: 12vh auto auto; padding: 0; border: 1px solid var(--hair); border-radius: var(--radius); color: var(--text);
+  background: color-mix(in srgb, var(--surface) 92%, transparent); box-shadow: 0 32px 80px rgba(0, 0, 0, .22), 0 2px 8px rgba(0, 0, 0, .06);
+  -webkit-backdrop-filter: saturate(calc(1 + .8 * var(--p))) blur(calc(30px * var(--p))); backdrop-filter: saturate(calc(1 + .8 * var(--p))) blur(calc(30px * var(--p)));
+  opacity: var(--p); transform: scale(calc(.92 + .08 * var(--p))); transform-origin: var(--ox, 50%) var(--oy, 0); }
+.palette::backdrop { background: rgb(0 0 0 / calc(var(--p, 1) * .3)); }
 #palette-input { width: 100%; font: inherit; font-size: 1.1rem; color: var(--text); background: transparent; border: 0; border-bottom: 1px solid var(--hair); padding: 18px 20px; outline: none; }
 #palette-list { list-style: none; margin: 0; padding: 8px; max-height: 50vh; overflow-y: auto; }
 #palette-list li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 12px; border-radius: 10px; cursor: pointer; }
 #palette-list li[aria-selected="true"] { background: var(--accent-soft); }
 .pal-kind { color: var(--muted); font-size: .78rem; flex: none; }
 .palette-foot { font-size: .76rem; margin: 0; padding: 10px 20px 14px; border-top: 1px solid var(--hair); }
+/* On phones the palette is a bottom sheet: app.js moves it by --y and dims the page by --p.
+   It covers most of the screen, so it is solid: through it the page would only show as ghosts.
+   ::after carries the surface below it when it is pulled up. Its grip is a 40x5 bar that
+   takes presses in the strip around it. */
+.palette-grip { display: none; }
+.palette.sheet { width: 100%; max-width: none; max-height: 80vh; margin: auto 0 0; overflow: visible; border-width: 1px 0 0; border-radius: 22px 22px 0 0;
+  background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; opacity: 1; transform: translateY(var(--y, 0)); }
+.palette.sheet::after { content: ""; position: absolute; top: 100%; left: 0; right: 0; height: 120px; background: inherit; }
+.palette.sheet[open] { display: flex; flex-direction: column; }
+.palette.sheet .palette-grip { display: block; flex: none; align-self: center; padding: 10px 60px 4px; cursor: grab; touch-action: none; }
+.palette-grip::before { content: ""; display: block; width: 40px; height: 5px; border-radius: 3px; background: var(--line); }
+.palette.sheet #palette-list { flex: 1; min-height: 0; max-height: none; }
+.palette.sheet .palette-foot { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
 
 /* Footer */
 main { min-height: 70vh; padding-bottom: 40px; }
@@ -365,6 +394,8 @@ main { min-height: 70vh; padding-bottom: 40px; }
 .tab.tab-in { animation: in .24s var(--ease) both; }
 .pg-goal.done, .feedback.ok, .feedback.bad { animation: in .24s var(--ease) both; }
 .pg-scn.just-solved .pg-scn-done, .pg-group-count.bump { display: inline-block; animation: pop .5s var(--ease) both; }
+/* Press feedback lands on pointer-down. */
+:is(.btn, .pill, .kbd-btn, .copy, .toggle, .chip, .pg-scn, .tile, .sw):active { transform: scale(.97); transition: transform .1s ease-out; }
 
 @media (max-width: 900px) {
   .pg-body, .xray { grid-template-columns: minmax(0, 1fr); }
@@ -482,15 +513,21 @@ main { min-height: 70vh; padding-bottom: 40px; }
 .top { padding-bottom: 0; }
 .top-inner { justify-content: space-between; }
 .switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 99px; background: var(--code-bg); flex: none; }
-.switch::before { content: ""; position: absolute; inset: 3px auto 3px 3px; width: calc(50% - 3px); border-radius: 99px; background: var(--surface); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); transition: transform .28s var(--ease, ease), background-color .28s; }
-[data-mode="fix"] .switch::before { transform: translateX(100%); background: var(--oncall); }
+/* The chip is moved by app.js and sits under the labels. data-side is the side it is nearer:
+   that label takes the highlight and lets presses through, so the chip itself can be dragged. */
+.switch { isolation: isolate; }
+.sw-chip { position: absolute; z-index: -1; inset: 3px auto 3px 3px; width: calc(50% - 3px); border-radius: 99px; background: var(--surface); box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+  cursor: grab; touch-action: none; transition: background-color .2s, scale .1s ease-out; }
+.sw-chip:active { cursor: grabbing; scale: .97; }
+.switch[data-side="fix"] .sw-chip { background: var(--oncall); }
+.switch[data-side="learn"] .sw.learn, .switch[data-side="fix"] .sw.fix { pointer-events: none; }
 .sw { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 96px; padding: 6px 16px; border-radius: 99px; font-size: .86rem; font-weight: 600; color: var(--muted); text-decoration: none; transition: color .28s; }
 .sw:hover { text-decoration: none; color: var(--text); }
-.sw.learn[aria-current] { color: var(--accent); }
-.sw.fix[aria-current] { color: var(--on-oncall); }
+.switch[data-side="learn"] .sw.learn { color: var(--accent); }
+.switch[data-side="fix"] .sw.fix { color: var(--on-oncall); }
 .sub-row { box-shadow: 0 -1px 0 var(--hair); max-width: none; }
 .sub-row > .subnav { max-width: 1080px; margin: 0 auto; }
-.subnav { display: flex; justify-content: center; }
+.subnav { position: relative; display: flex; justify-content: center; }
 .subnav .mode { display: flex; align-items: center; gap: 4px; }
 .subnav .mode.fix, [data-mode="fix"] .subnav .mode.learn { display: none; }
 [data-mode="fix"] .subnav .mode.fix { display: flex; }
@@ -498,8 +535,10 @@ main { min-height: 70vh; padding-bottom: 40px; }
 .subnav a { position: relative; padding: 11px 12px; font-size: .84rem; color: var(--text); opacity: .75; text-decoration: none; white-space: nowrap; }
 .subnav a:hover { opacity: 1; text-decoration: none; }
 .subnav a[aria-current="page"] { opacity: 1; font-weight: 600; }
-.subnav a[aria-current="page"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--accent-fill); }
-[data-mode="fix"] .subnav a[aria-current="page"]::after { background: var(--oncall); }
+/* One underline for the row, 1px wide and scaled to the active tab by app.js. */
+.tab-ind { display: none; position: absolute; left: 0; bottom: 0; width: 1px; height: 2px; background: var(--accent-fill); transform-origin: 0 0; pointer-events: none; }
+[data-mode] .tab-ind { display: block; }
+[data-mode="fix"] .tab-ind { background: var(--oncall); }
 @media (max-width: 720px) {
   .top-inner { flex-wrap: wrap; height: auto; gap: 8px 10px; padding-top: 8px; padding-bottom: 8px; }
   .brand { flex: 1; }
@@ -508,9 +547,16 @@ main { min-height: 70vh; padding-bottom: 40px; }
   .subnav { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
   .sw { min-width: 0; padding: 6px 12px; }
   .subnav a { padding: 11px 8px; font-size: .8rem; }
-  .subnav a[aria-current="page"]::after { left: 8px; right: 8px; }
 }
-@media (prefers-reduced-motion: reduce) { .switch::before, .sw { transition: none; } }
+@media (prefers-reduced-transparency: reduce) {
+  .top { background: var(--nav); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .palette { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  .top, .top.scrolled { background: var(--nav); -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom-color: var(--text); }
+  .palette { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; border-color: var(--text); }
+  .sw-chip { box-shadow: 0 0 0 1px var(--text); }
+}
 .door.fix .pill { background: var(--on-oncall); color: var(--oncall); border-color: transparent; font-weight: 600; }
 .door.fix .pill:hover { background: color-mix(in srgb, var(--on-oncall) 88%, var(--oncall)); }
 .door.fix input[type="search"] { border-color: transparent; }

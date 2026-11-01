@@ -49,5 +49,21 @@ for (const t of ["error: access denied for this user, connection failed", "ERROR
 }
 assert.strictEqual(fixSearch.search("   ", Q.doctor), null, "empty input shows the full list");
 
+// A link that carries an error: #fix?q=<text>. The page sets the route as the new hash
+// (so the error leaves the address bar), puts the error in the search box and runs it.
+const { fromLink } = fixSearch;
+const linked = fromLink("#fix?q=" + encodeURIComponent("error: externally-managed-environment"));
+assert.strictEqual(linked.route, "fix", "the route is what comes before the ?");
+assert.strictEqual(answer(linked.error), "pep668", "the linked error is looked up");
+assert.deepStrictEqual(fromLink("#fix/pep668"), { route: "fix/pep668", error: null }, "links without a query keep working");
+assert.deepStrictEqual(fromLink("#fix/x?ref=hub"), { route: "fix/x", error: null }, "no q, no error");
+assert.doesNotThrow(() => fromLink("#fix?q=%E0%A4%A"));
+assert.strictEqual(fromLink("#fix?q=%E0%A4%A").error, "", "a broken encoding gives an empty box");
+const markup = "<img src=x onerror=alert(1)>";
+assert.strictEqual(fromLink("#fix?q=" + encodeURIComponent(markup)).error, markup, "markup comes back as plain text");
+assert.notStrictEqual(fixSearch.search(markup, Q.doctor).mode, "answer");
+assert.strictEqual(fromLink("#fix?q=" + "a".repeat(5000)).error.length, 4000, "at most 4000 characters");
+assert.strictEqual(fromLink("#fix?q=" + encodeURIComponent("why? a&b")).error, "why? a&b", "? and & inside the error survive");
+
 assert.deepStrictEqual(failures, [], `\n${failures.join("\n")}`);
 console.log(`fix search ok: ${corpus.on.length} real errors give the right answer (or none), ${corpus.off.length} from other tools open nothing; ${Q.doctor.length} entries find their own example`);

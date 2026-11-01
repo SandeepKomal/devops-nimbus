@@ -383,6 +383,7 @@
       store.set("solved", [...new Set([...store.get("solved", []), scenario.id])]);
       document.dispatchEvent(new CustomEvent("dq:solved", { detail: scenario.id }));
       renderPicker(true);
+      navigator.vibrate?.(10); // one short tick, on the frame the incident is marked solved
       $("pg-goal").textContent = "Fixed. " + scenario.lesson;
       $("pg-goal").className = "pg-goal done";
       const next = SCENARIOS.find((s) => !store.get("solved", []).includes(s.id));
