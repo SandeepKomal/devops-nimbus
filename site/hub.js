@@ -195,18 +195,14 @@
       const card = document.getElementById(`track-${track}`);
       const link = document.createElement("a");
       link.className = `sheet-result t-${track}`;
-      link.href = `${card.querySelector(".go").href}#${tab}`;
+      // The error travels in the fragment, which browsers never send to a server; the track site
+      // fills its Fix search from it and then removes it from the address bar.
+      link.href = `${card.querySelector(".go").href}#${tab}?q=${encodeURIComponent(input.value.trim().slice(0, 4000))}`;
       const name = document.createElement("strong");
       name.textContent = card.querySelector("h3").textContent;
       const reason = document.createElement("span");
       reason.textContent = `Mentions ${why.join(", ")}`;
       link.append(card.querySelector(".cmd").cloneNode(true), name, reason);
-      // Copying is a convenience: without a clipboard, or if it is refused, open the track anyway.
-      link.addEventListener("click", (event) => {
-        event.preventDefault();
-        const copied = navigator.clipboard?.writeText(input.value) ?? Promise.resolve();
-        copied.catch(() => {}).finally(() => location.assign(link.href));
-      });
       const item = document.createElement("li");
       item.append(link);
       return item;
