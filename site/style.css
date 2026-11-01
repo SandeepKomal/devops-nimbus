@@ -177,7 +177,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 .sheet-result span { font-size: 13px; color: var(--muted); }
 .sheet-results li:first-child .sheet-result strong::after { content: " · best match"; font-weight: 500; color: var(--muted); }
 .sheet-results li:only-child .sheet-result strong::after { content: ""; }
-.has-results .sheet-results::after { content: "Opening a track copies your error: paste it into that track's Fix search."; font-size: 13px; color: var(--muted); }
+.has-results .sheet-results::after { content: "Opening a track searches its Fix answers for your error."; font-size: 13px; color: var(--muted); }
 .sheet-none { padding: 12px 14px; border-radius: 14px; background: var(--alt); color: var(--muted); font-size: 14px; }
 
 a:focus-visible { outline: 2px solid var(--kubernetes); outline-offset: 3px; border-radius: 6px; }
