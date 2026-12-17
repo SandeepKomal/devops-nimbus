@@ -1,0 +1,99 @@
+name: tracks
+
+# The ten tracks' own checks, run from each track's folder. They are the checks each track's
+# repository ran before the tracks moved here; tracks/<track>/.github keeps the originals.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read # check out the code to run the tests
+
+jobs:
+  site:
+    name: ${{ matrix.track }} site
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        track: [linux, shell, python, docker, kubernetes, ansible, terraform, aws, github-actions, devsecops]
+    defaults:
+      run:
+        working-directory: tracks/${{ matrix.track }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+      - name: Every script parses
+        run: for f in site/*.js tools/*.js scripts/*.js tests/*.js site-tests/*.js; do [ -f "$f" ] || continue; node --check "$f"; done
+      - name: Site, simulator, X-ray, search and problems-page tests
+        run: for f in tests/*.js site-tests/*.js; do [ -f "$f" ] || continue; echo "== $f"; node "$f"; done
+
+  shell:
+    name: shell scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tracks/shell
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: ShellCheck (the production scripts and their tests)
+        run: shellcheck scripts/retry.sh scripts/wait_for.sh scripts/ssl_cert_expiry.sh scripts/backup_rotate.sh scripts/release_deploy.sh scripts/incident_snapshot.sh scripts/deleted_open_files.sh scripts/user_access_audit.sh scripts/git_prune_branches.sh scripts/preflight_check.sh scripts/ec2_by_tag.sh scripts/s3_backup_sync.sh scripts/ecr_cleanup.sh scripts/pg_backup.sh scripts/mysql_backup.sh scripts/k8s_rollout.sh scripts/k8s_node_drain.sh scripts/k8s_collect_logs.sh scripts/with_lock.sh scripts/multi_host_run.sh scripts/patch_report.sh scripts/nginx_safe_reload.sh scripts/journal_errors.sh scripts/terraform_drift_check.sh scripts/pii_scan.sh scripts/pii_redact.sh scripts/retention_cleanup.sh scripts/breach_evidence.sh tests/test_scripts.sh
+      - name: Run the scripts against throwaway directories
+        run: tests/test_scripts.sh
+      - name: No personal data in the track (synthetic test values are allowlisted in .piiallow)
+        run: scripts/pii_scan.sh -c -a .piiallow .
+
+  python:
+    name: python scripts (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        python: ["3.10", "3.15"] # oldest and newest supported
+    defaults:
+      run:
+        working-directory: tracks/python
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Compile
+        run: python -m py_compile scripts/*.py scripts/aws/*.py
+      - name: Unit tests (standard library only; the AWS tests skip)
+        run: python -m unittest discover -s tests -v
+      - name: Install the AWS SDK for scripts/aws, pinned with hashes
+        run: python -m pip install --require-hashes -r requirements-aws.txt
+      - name: AWS script tests (botocore Stubber, no network)
+        run: python -m unittest discover -s tests -p "test_aws.py" -v
+      - name: No secrets committed
+        run: python scripts/secret_scanner.py .
+
+  kubernetes:
+    name: kubernetes labs and dashboard
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tracks/kubernetes
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: ShellCheck
+        run: shellcheck -x nimbus labs/lib.sh labs/*/*.sh tests/*.sh .devcontainer/*.sh
+      - name: Dashboard server tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Every internal link resolves
+        run: python3 tests/check_links.py

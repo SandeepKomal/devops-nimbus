@@ -3,7 +3,7 @@ name: pages
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/pages.yml"]
+    paths: ["site/**", "tracks/*/site/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions: {}
@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   deploy:
-    name: Deploy the hub to GitHub Pages
+    name: Deploy the hub and the ten tracks to GitHub Pages
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -29,8 +29,16 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Put the hub and the tracks together, each track under its own folder
+        run: |
+          mkdir _site
+          cp -R site/. _site/
+          for track in tracks/*/; do
+            track=${track%/}
+            cp -R "$track/site" "_site/${track#tracks/}"
+          done
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: site
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
