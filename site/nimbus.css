@@ -1,0 +1,56 @@
+/* Nimbus, shared by the hub and every track. Colours come from the page's own tokens, so it follows light and dark. */
+.nimbus-open { position: relative; flex: none; display: grid; place-items: center; width: 40px; height: 32px; padding: 0;
+  border: 1px solid var(--line, #d2d2d7); border-radius: 980px; background: var(--surface, #fff); color: var(--text, #1d1d1f); cursor: pointer; }
+.nimbus-open:hover { border-color: var(--muted, #6e6e73); }
+.nimbus-open:focus-visible, .nimbus button:focus-visible, .nimbus a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.nimbus-open.has-news::after { content: ""; position: absolute; top: -2px; right: -2px; width: 9px; height: 9px; border-radius: 50%;
+  background: #0071e3; box-shadow: 0 0 0 2px var(--surface, #fff); }
+.nimbus-face { width: 26px; height: 20px; overflow: visible; }
+.nimbus-face path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.nimbus-face ellipse { fill: currentColor; transform-box: fill-box; transform-origin: center; animation: nimbus-blink 6s infinite; }
+.nimbus-eyes { transition: transform .25s ease-out; }
+@keyframes nimbus-blink { 0%, 96%, 100% { transform: none; } 98% { transform: scaleY(.1); } }
+.top-row .nimbus-open + .theme { margin-left: 0; }
+@media (max-width: 760px) { .top-row .nimbus-open { margin-left: auto; } }
+
+html:has(.nimbus[open]) { overflow: hidden; }
+.nimbus { width: min(420px, calc(100% - 32px)); max-height: min(620px, calc(100dvh - 96px)); margin: 72px 24px auto auto; padding: 0;
+  border: 1px solid var(--line, #d2d2d7); border-radius: 22px; background: var(--surface, #fff); color: var(--text, #1d1d1f);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .18); overflow: hidden; }
+.nimbus[open] { display: flex; flex-direction: column; animation: nimbus-in .28s cubic-bezier(.2, .8, .2, 1); }
+.nimbus::backdrop { background: rgba(0, 0, 0, .2); }
+@keyframes nimbus-in { from { opacity: 0; transform: translateY(-8px) scale(.98); } }
+.nimbus-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line, #d2d2d7); }
+.nimbus-head strong { font-size: 16px; }
+.nimbus-close { margin-left: auto; width: 30px; height: 30px; border: 0; border-radius: 50%; background: transparent; color: var(--muted, #6e6e73); font-size: 22px; line-height: 1; cursor: pointer; }
+.nimbus-close:hover { color: var(--text, #1d1d1f); }
+.nimbus-log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.nimbus-msg { max-width: 88%; padding: 11px 14px; border-radius: 16px; background: var(--alt, var(--code-bg, #f5f5f7)); font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
+.nimbus-msg.mine { align-self: flex-end; background: var(--text, #1d1d1f); color: var(--surface, #fff); }
+.nimbus-msg p { margin: 0; }
+.nimbus-msg.thinking { padding: 8px 12px; color: var(--muted, #6e6e73); }
+.nimbus-orb { display: block; color: inherit; }
+.nimbus-links, .nimbus-badges { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.nimbus-links a, .nimbus-cta { font-weight: 600; color: inherit; }
+.nimbus-links span { color: var(--muted, #6e6e73); font-size: 13.5px; }
+.nimbus-badges li { display: grid; padding: 8px 10px; border: 1px solid var(--line, #d2d2d7); border-radius: 12px; opacity: .5; }
+.nimbus-badges li.got { opacity: 1; border-color: currentColor; }
+.nimbus-badges li.got strong::before { content: "✓ "; }
+.nimbus-badges span { font-size: 13px; color: var(--muted, #6e6e73); }
+.nimbus-forget { margin-top: 10px; padding: 0; border: 0; background: none; color: var(--muted, #6e6e73); font: inherit; font-size: 13.5px; text-decoration: underline; cursor: pointer; }
+.nimbus-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 12px; }
+.nimbus-chips button { padding: 6px 12px; border: 1px solid var(--line, #d2d2d7); border-radius: 980px; background: transparent; color: inherit; font: inherit; font-size: 13.5px; cursor: pointer; }
+.nimbus-chips button:hover { border-color: var(--muted, #6e6e73); }
+.nimbus-form { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 12px; border-top: 1px solid var(--line, #d2d2d7); }
+.nimbus-form textarea { min-width: 0; resize: none; padding: 10px 14px; border: 1px solid var(--line, #d2d2d7); border-radius: 18px;
+  background: var(--bg, #fff); color: inherit; font: inherit; font-size: 16px; }
+.nimbus-form { align-items: end; }
+.nimbus-form button { height: 44px; padding: 0 18px; border: 0; border-radius: 980px; background: var(--text, #1d1d1f); color: var(--surface, #fff); font: inherit; font-weight: 600; cursor: pointer; }
+@media (max-width: 760px) {
+  .nimbus { width: 100%; max-width: none; max-height: 78dvh; margin: auto 0 0; border-radius: 22px 22px 0 0; border-width: 1px 0 0; }
+  .nimbus-form { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nimbus[open], .nimbus-face ellipse { animation: none; }
+  .nimbus-eyes { transition: none; }
+}

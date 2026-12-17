@@ -7,6 +7,8 @@ const path = require("path");
 const assert = require("assert");
 
 const root = path.resolve(__dirname, "..");
+// A page's file, as published: "../" reaches the hub's site/, which every track shares (Nimbus).
+const site = (ref) => (ref.startsWith("../") ? path.join(root, "../../site", ref.slice(3)) : path.join(root, "site", ref));
 global.window = {};
 require(path.join(root, "site/data.js"));
 require(path.join(root, "site/quiz-bank.js"));
@@ -99,7 +101,7 @@ assert.doesNotMatch(problems, /<script/, "problems.html needs no JavaScript");
 for (const d of Q.doctor) assert.ok(problems.includes(`id="${d.id}"`), `problems.html has a section for ${d.id}`);
 assert.match(html, /<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">/);
 assert.doesNotMatch(html, /\sstyle=|\son[a-z]+=|<script>(?!<\/script>)|https?:\/\/(?!github\.com|sandeepkomal\.github\.io|docs\.github\.com\/en\/site-policy\/)/i, "no inline styles, handlers, scripts or third-party loads");
-for (const src of html.match(/src="[^"]+"/g)) assert.ok(fs.existsSync(path.join(root, "site", src.slice(5, -1))), `${src} exists`);
+for (const src of html.match(/src="[^"]+"/g)) assert.ok(fs.existsSync(site(src.slice(5, -1))), `${src} exists`);
 assert.match(html, /© 2024–2026 Sandeep Komal Pothu and contributors\./);
 assert.match(html, /Docker® is a registered trademark of Docker, Inc\. This project is independent and not affiliated with Docker, Inc\./);
 for (const f of fs.readdirSync(path.join(root, "site")).filter((x) => x.endsWith(".js"))) {

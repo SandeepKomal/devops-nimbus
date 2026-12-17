@@ -8,6 +8,8 @@ const path = require("path");
 const assert = require("assert");
 
 const root = path.resolve(__dirname, "..");
+// A page's file, as published: "../" reaches the hub's site/, which every track shares (Nimbus).
+const site = (ref) => (ref.startsWith("../") ? path.join(root, "../../site", ref.slice(3)) : path.join(root, "site", ref));
 global.window = {};
 for (const f of ["data", "quiz-bank", "bash", "builtins", "coreutils", "scenarios", "xray", "search"]) require(path.join(root, `site/${f}.js`));
 const Q = window.TRACK;
@@ -179,7 +181,7 @@ for (const [name, page] of [["index.html", html], ["problems.html", problems]]) 
   assert.match(page, /<meta property="og:title"/, `${name}: Open Graph tags`);
   assert.match(page, /Bash is a GNU project of the Free Software Foundation\. This project is independent and not affiliated with the FSF or the GNU project\./, `${name}: trademark line`);
 }
-for (const src of html.match(/(src|href)="[^"#:]+"/g)) assert.ok(fs.existsSync(path.join(root, "site", src.split('"')[1])), `${src} exists`);
+for (const src of html.match(/(src|href)="[^"#:]+"/g)) assert.ok(fs.existsSync(site(src.split('"')[1])), `${src} exists`);
 assert.match(html, /<title>Bash and shell · DevOps Nimbus<\/title>/);
 assert.ok(html.includes(`${SCENARIOS.length} incidents in a bash playground`), "the meta description has the real scenario count");
 assert.match(html, /© 2024–2026 Sandeep Komal Pothu and contributors\./);

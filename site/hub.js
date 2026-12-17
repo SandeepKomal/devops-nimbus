@@ -151,37 +151,7 @@
     select(0);
   };
 
-  // What gives a pasted error away, per track: [pattern, weight, what to call it].
-  // A track is suggested at a weight of 3 or more, so one generic word never decides.
-  const signals = {
-    linux: ["doctor", [[/\b(systemctl|journalctl|systemd)\b|\.service\b/i, 3, "systemd"], [/\bselinux\b|avc: +denied/i, 3, "SELinux"],
-      [/\b(apt-get|apt|dnf|yum|dpkg|rpm)\b/, 2, "packages"], [/No space left on device|Read-only file system|inodes?\b/i, 2, "disk"], [/\b(sshd|nginx|crond?|fstab|mount)\b/, 1, "a system service"]]],
-    shell: ["doctor", [[/\b(ba)?sh: |line \d+: /, 3, "a shell message"], [/command not found|unbound variable|unexpected token|bad substitution|ambiguous redirect/, 3, "a shell error"],
-      [/\bset -[euox]+\b|pipefail|\$\{?\w+\}?/, 1, "shell syntax"]]],
-    python: ["fix", [[/Traceback \(most recent call last\)/, 4, "a Python traceback"], [/\b(ModuleNotFound|Import|Key|Type|Value|Attribute|Name|Indentation|Unicode\w*)Error\b/, 3, "a Python exception"],
-      [/\b(pymysql|psycopg2?|sqlalchemy|boto3|botocore|django|flask|pip install|venv)\b/i, 3, "a Python library"], [/\.py\b/, 1, "a .py file"]]],
-    docker: ["doctor", [[/\bdocker(-compose)?\b|\bDockerfile\b/i, 3, "Docker"], [/Error response from daemon|failed to solve|buildkit/i, 3, "the Docker daemon"],
-      [/\b(container|image|registry|layer)s?\b/i, 1, "containers"]]],
-    kubernetes: ["doctor", [[/\b(kubectl|helm|kubelet)\b/i, 3, "kubectl"], [/CrashLoopBackOff|ImagePullBackOff|ErrImagePull|OOMKilled|FailedScheduling|CreateContainerConfigError/, 3, "a Pod status"],
-      [/\b(pods?|deployments?|namespaces?|ingress|pvc|nodes?)\b/i, 1, "Kubernetes objects"]]],
-    ansible: ["doctor", [[/\bansible(-playbook)?\b/i, 3, "Ansible"], [/UNREACHABLE!|FAILED! =>|fatal: \[/, 3, "an Ansible task"], [/\b(playbook|inventory|become|vault)\b/i, 1, "a playbook"]]],
-    terraform: ["doctor", [[/\b(terraform|tofu)\b/i, 3, "Terraform"], [/^\s*│ Error:|Error acquiring the state lock|\.tf line \d+/m, 3, "a Terraform error"],
-      [/\b(tfstate|backend|provider|module)s?\b/i, 1, "state or providers"]]],
-    aws: ["doctor", [[/\baws (s3|ec2|iam|sts|rds|lambda|eks|ecr)\b|\bbotocore\b|arn:aws:/i, 3, "AWS"], [/AccessDenied|UnauthorizedOperation|ExpiredToken|InvalidClientTokenId|NoCredentialsError|Throttling/, 3, "an AWS error"],
-      [/\b(s3|ec2|iam|rds|lambda|vpc|cloudformation)\b/i, 1, "an AWS service"]]],
-    actions: ["doctor", [[/##\[error\]|Process completed with exit code|github-actions\[bot\]|GITHUB_TOKEN/, 3, "a workflow run"], [/\bruns-on\b|\buses: |actions\/\w+/i, 2, "a workflow file"],
-      [/\b(runner|workflow|job|step)s?\b/i, 1, "a pipeline"]]],
-    devsecops: ["doctor", [[/\b(trivy|gitleaks|checkov|semgrep|codeql|zizmor|cosign|grype|syft|kubescape)\b/i, 3, "a scanner"], [/\bCVE-\d{4}-\d+|CKV2?_[A-Z]+_\d+|GHSA-[\w-]+/, 3, "a finding id"],
-      [/\b(vulnerabilit(y|ies)|leaked|secret|sbom)\b/i, 1, "security"]]],
-  };
-  const suggest = (text) => Object.entries(signals)
-    .map(([track, [tab, rules]]) => {
-      const hits = rules.filter(([pattern]) => pattern.test(text));
-      return { track, tab, score: hits.reduce((sum, [, weight]) => sum + weight, 0), why: hits.map(([, , label]) => label) };
-    })
-    .filter(({ score }) => score >= 3)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 3);
+  const { suggest, fixLink } = window.Nimbus;
 
   // "Fix an error now": a sheet that rises from the bottom edge and leaves the same way.
   // Drag it down or flick it to dismiss; it resists being pulled up past its open position.
@@ -208,9 +178,7 @@
       const card = document.getElementById(`track-${track}`);
       const link = document.createElement("a");
       link.className = `sheet-result t-${track}`;
-      // The error travels in the fragment, which browsers never send to a server; the track site
-      // fills its Fix search from it and then removes it from the address bar.
-      link.href = `${card.querySelector(".go").href}#${tab}?q=${encodeURIComponent(input.value.trim().slice(0, 4000))}`;
+      link.href = fixLink(track, tab, input.value);
       const name = document.createElement("strong");
       name.textContent = card.querySelector("h3").textContent;
       const reason = document.createElement("span");

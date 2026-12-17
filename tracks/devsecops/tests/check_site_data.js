@@ -8,6 +8,8 @@ const path = require("path");
 const assert = require("assert");
 
 const root = path.resolve(__dirname, "..");
+// A page's file, as published: "../" reaches the hub's site/, which every track shares (Nimbus).
+const site = (ref) => (ref.startsWith("../") ? path.join(root, "../../site", ref.slice(3)) : path.join(root, "site", ref));
 global.window = {};
 for (const f of ["data", "quiz-bank", "rules", "repo", "sim", "shell", "scenarios"]) require(path.join(root, `site/${f}.js`));
 const Q = window.TRACK;
@@ -99,7 +101,7 @@ for (const f of fs.readdirSync(path.join(root, "site")).filter((x) => x.endsWith
   assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|new Function/.test(src), `${f}: no HTML injection or eval`);
   assert.ok(!/fetch\(|XMLHttpRequest|WebSocket|sendBeacon/.test(src), `${f}: no network requests`);
   assert.ok(!/TODO|FIXME/.test(src), `${f}: no TODOs`);
-  for (const ref of html.match(/src="([^"]+)"/g) || []) assert.ok(fs.existsSync(path.join(root, "site", ref.slice(5, -1))), `${ref} exists`);
+  for (const ref of html.match(/src="([^"]+)"/g) || []) assert.ok(fs.existsSync(site(ref.slice(5, -1))), `${ref} exists`);
 }
 for (const f of ["robots.txt", "sitemap.xml", "problems.html"]) assert.ok(fs.existsSync(path.join(root, "site", f)), `site/${f}`);
 
