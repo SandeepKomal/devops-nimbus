@@ -12,14 +12,22 @@
   --radius: 18px; --radius-sm: 12px; --ease: cubic-bezier(.22, .8, .2, 1);
   color-scheme: light dark;
 }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     --bg: #000; --surface: #1c1c1e; --surface-2: #161617; --text: #f5f5f7; --muted: #a1a1a6; --line: #424245; --hair: rgba(255, 255, 255, .1);
     --accent: #9c9aff; --accent-fill: #9c9aff; --accent-fill-hover: #aba9ff; --on-fill: #000000; --accent-hover: #b0aeff; --accent-2: #9c9aff; --accent-soft: #2e2e42; --on-accent: #000;
     --ok: #30d158; --ok-soft: #0f2e18; --bad: #ff6961; --bad-soft: #3a1414; --warn: #ffb340; --warn-text: #ffcc80; --warn-soft: #3a2a0c;
     --code-bg: #2c2c2e; --nav: #161617; --shadow: none;
   }
 }
+:root[data-theme="dark"] {
+    --bg: #000; --surface: #1c1c1e; --surface-2: #161617; --text: #f5f5f7; --muted: #a1a1a6; --line: #424245; --hair: rgba(255, 255, 255, .1);
+    --accent: #9c9aff; --accent-fill: #9c9aff; --accent-fill-hover: #aba9ff; --on-fill: #000000; --accent-hover: #b0aeff; --accent-2: #9c9aff; --accent-soft: #2e2e42; --on-accent: #000;
+    --ok: #30d158; --ok-soft: #0f2e18; --bad: #ff6961; --bad-soft: #3a1414; --warn: #ffb340; --warn-text: #ffcc80; --warn-soft: #3a2a0c;
+    --code-bg: #2c2c2e; --nav: #161617; --shadow: none;
+  }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; }
@@ -95,10 +103,13 @@ kbd { font: 500 .72rem/1 "SF Mono", ui-monospace, Menlo, monospace; color: var(-
 .stats b { display: block; font-size: 40px; letter-spacing: -.04em; line-height: 1.1; }
 .stats span { color: var(--muted); font-size: 15px; }
 @media (prefers-color-scheme: dark) {
-  .hero { background: var(--stage); }
-  .stats { background: var(--stage-line); }
-  .stats div { background: #161618; }
+  :root:not([data-theme]) .hero { background: var(--stage); }
+  :root:not([data-theme]) .stats { background: var(--stage-line); }
+  :root:not([data-theme]) .stats div { background: #161618; }
 }
+:root[data-theme="dark"] .hero { background: var(--stage); }
+:root[data-theme="dark"] .stats { background: var(--stage-line); }
+:root[data-theme="dark"] .stats div { background: #161618; }
 
 .section-title { font-size: clamp(30px, 4.2vw, 44px); letter-spacing: -.02em; font-weight: 700; margin: 80px 0 10px; max-width: 800px; }
 .small-title { font-size: 1.6rem; margin-top: 48px; }
@@ -509,7 +520,10 @@ main { min-height: 70vh; padding-bottom: 40px; }
 
 /* Header: a Learn | Fix switch, then the current mode's pages. Learn is light; Fix is "on-call dark". */
 :root { --oncall: #1d1d1f; --on-oncall: #ffffff; }
-@media (prefers-color-scheme: dark) { :root { --oncall: #f5f5f7; --on-oncall: #000000; } }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) { --oncall: #f5f5f7; --on-oncall: #000000; }
+}
+:root[data-theme="dark"] { --oncall: #f5f5f7; --on-oncall: #000000; }
 .top { padding-bottom: 0; }
 .top-inner { justify-content: space-between; }
 .switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 99px; background: var(--code-bg); flex: none; }
@@ -607,19 +621,47 @@ main { min-height: 70vh; padding-bottom: 40px; }
 .eyebrow:has(.eyebrow-cmd) { display: block; }
 .eyebrow-cmd { display: inline-block; margin-right: 8px; vertical-align: .12em; }
 
-/* A short light in the track colour travels round the edge of the home cards, each at its own point.
-   On white it uses a deeper shade so it still shows; in dark mode the bright track colour. */
-:root { --accent-edge: #8380ff; }
-@media (prefers-color-scheme: dark) { :root { --accent-edge: var(--accent-fill); } }
+/* Home cards: a border painted with the track's gradient and a short light running round it, each card
+   at its own point. In dark mode the gradient is also blurred behind the card as a glow; in light mode,
+   where a glow only washes out, the card takes a soft tint of the gradient and a thin edge instead.
+   The cards rise in as they come into view. The same design as the track cards on the home page. */
+:root { --g: linear-gradient(137deg, #605DFF 0%, #CFCEFF 45%, #F2B33D 100%); --glow: 0; --edge-w: 2px;
+  --tinted: linear-gradient(rgb(255 255 255 / .86), rgb(255 255 255 / .86)) padding-box, var(--g) padding-box; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) { --glow: .5; --edge-w: 6px; --tinted: linear-gradient(var(--surface), var(--surface)) padding-box; }
+}
+:root[data-theme="dark"] { --glow: .5; --edge-w: 6px; --tinted: linear-gradient(var(--surface), var(--surface)) padding-box; }
 @property --edge { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-.door, .tile, .stage-card { position: relative; }
-.door::before, .tile::before, .stage-card::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 2.5px; pointer-events: none;
-  background: conic-gradient(from var(--edge), transparent 0 64%, color-mix(in srgb, var(--accent-edge) 55%, transparent) 80%, var(--accent-edge) 90%, var(--accent-edge) 97%, transparent 100%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+.door, .tile, .stage-card { --bw: 6px; --face: var(--tinted); position: relative; isolation: isolate; background: transparent; border: var(--bw) solid transparent; }
+.door.fix, .stage-card { --face: linear-gradient(var(--card-bg), var(--card-bg)) padding-box; }
+.door, .tile, .stage-card { --card-bg: var(--surface); }
+.stage-card { --bw: 3px; --edge-w: 3px; }
+.door.fix { --card-bg: var(--oncall); background: transparent; }
+:is(.door, .tile, .stage-card)::after { content: ""; position: absolute; inset: calc(var(--bw) * -1); z-index: -1; border-radius: inherit; border: var(--edge-w) solid transparent; pointer-events: none;
+  background: var(--face),
+    conic-gradient(from var(--edge), transparent 0 78%, rgb(255 255 255 / .85) 90%, transparent 100%) border-box, var(--g) border-box;
   animation: edge 7s linear infinite; animation-delay: calc(var(--i, 0) * -1.3s); }
+:is(.door, .tile)::before { content: ""; position: absolute; inset: calc(var(--bw) * -1); z-index: -2; border-radius: inherit; background: var(--g); filter: blur(40px); opacity: var(--glow); pointer-events: none; transition: opacity .3s ease; }
+:is(.door, .tile):hover::before { opacity: calc(var(--glow) + .15); }
 @keyframes edge { to { --edge: 360deg; } }
+@keyframes rise { from { opacity: 0; transform: translateY(30px); } }
+.door { animation: rise .8s ease-out both; animation-delay: calc(.1s + var(--i, 0) * .1s); }
+@supports (animation-timeline: view()) { .tile, .stage-card { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 80%; } }
 :is(.door, .tile, .stage-card):nth-child(2) { --i: 1; } :is(.door, .tile, .stage-card):nth-child(3) { --i: 2; }
 :is(.door, .tile, .stage-card):nth-child(4) { --i: 3; } :is(.door, .tile, .stage-card):nth-child(5) { --i: 4; }
 :is(.door, .tile, .stage-card):nth-child(6) { --i: 5; } :is(.door, .tile, .stage-card):nth-child(7) { --i: 6; }
-@media (prefers-reduced-motion: reduce) { .door::before, .tile::before, .stage-card::before { display: none; } }
+@media (prefers-reduced-motion: reduce) { .door, .tile, .stage-card, :is(.door, .tile, .stage-card)::after { animation: none; } :is(.door, .tile)::before { transition: none; } }
+
+/* The light/dark switch in the header: a track with a sliding knob, the sun on one side and the moon
+   on the other. The same switch, and the same saved choice, as every DevOps Nimbus page. */
+.top-tools { display: flex; align-items: center; gap: 10px; }
+.theme { position: relative; flex: none; width: 60px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 99px; background: var(--code-bg); color: var(--muted); cursor: pointer; }
+.theme svg { position: absolute; top: 7px; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.theme .sun { left: 8px; } .theme .moon { right: 8px; }
+.theme::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .3s cubic-bezier(.3, 1.4, .5, 1); }
+.theme[aria-checked="true"]::after { transform: translateX(28px); background: var(--text); }
+.theme[aria-checked="false"] .sun, .theme[aria-checked="true"] .moon { color: var(--text); }
+.theme:hover { border-color: var(--muted); }
+.theme:focus-visible { outline: 2px solid var(--accent-fill); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .theme::after { transition: none; } }
