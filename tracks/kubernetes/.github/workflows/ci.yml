@@ -1,0 +1,210 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint scripts and manifests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: shellcheck
+        run: shellcheck -x nimbus labs/lib.sh labs/*/*.sh tests/*.sh .devcontainer/*.sh
+
+      - name: Install kubeconform
+        run: |
+          curl -fsSLo "$RUNNER_TEMP/kubeconform.tar.gz" https://github.com/yannh/kubeconform/releases/download/v0.7.0/kubeconform-linux-amd64.tar.gz
+          echo "c31518ddd122663b3f3aa874cfe8178cb0988de944f29c74a0b9260920d115d3  $RUNNER_TEMP/kubeconform.tar.gz" | sha256sum -c -
+          tar xzf "$RUNNER_TEMP/kubeconform.tar.gz" -C /usr/local/bin kubeconform
+
+      - name: Validate every manifest against the Kubernetes schema
+        run: |
+          # Kustomize inputs (partial patches) are validated after rendering, below.
+          find reference labs -type f \( -name '*.yaml' -o -name '*.yml' \) -not -name kind.yaml -not -path '*/app/*' -print0 |
+            xargs -0 kubeconform -strict -summary -ignore-missing-schemas -kubernetes-version 1.33.0
+
+      - name: Validate rendered Kustomize output
+        run: |
+          for dir in examples/production-app/overlays/dev examples/production-app/overlays/prod labs/18-kustomize-overlays/app/base; do
+            echo "== $dir"
+            kubectl kustomize "$dir" | kubeconform -strict -summary -kubernetes-version 1.33.0 -
+          done
+
+      - name: Validate YAML embedded in solutions
+        run: |
+          for f in labs/*/solution.sh; do
+            awk "/<<'YAML'/{f=1;next} /^YAML\$/{f=0} f" "$f"; echo ---
+          done | kubeconform -strict -summary -ignore-missing-schemas -kubernetes-version 1.33.0 -
+
+      - name: Every level has the files it needs
+        run: |
+          for d in labs/[0-9][0-9]-*/; do
+            for f in README.md hints.txt check.sh solution.sh; do
+              test -f "$d$f" || { echo "missing $d$f"; exit 1; }
+            done
+            test -x "${d}solution.sh" || { echo "${d}solution.sh is not executable"; exit 1; }
+          done
+
+      - name: Dashboard server tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Every internal link resolves
+        run: python3 tests/check_links.py
+
+      - name: Site data is complete and well formed
+        run: node tests/check_site_data.js
+
+      - name: Playground simulator
+        run: node tests/check_playground.js
+
+      - name: YAML X-ray explainer
+        run: node tests/check_xray.js
+
+      - name: Deep links, Troubleshoot search and problems.html
+        run: node tests/check_reference.js
+
+      - name: Troubleshoot opens only answers it can stand behind
+        run: node tests/check_fix_search.js
+
+      - name: Site and dashboard scripts parse
+        run: |
+          node --check site/fluid.js && node --check site/app.js && node --check site/data.js && node --check site/quiz-bank.js && node --check site/playground.js && node --check site/reference.js && node --check site/xray-explain.js && node --check labs/ui/app.js
+          python3 -m py_compile labs/ui/server.py
+          python3 -c "import json; json.load(open('.devcontainer/devcontainer.json'))"
+
+  levels:
+    name: Level ${{ matrix.level }} on kind
+    needs: lint
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        level: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14",
+                "15", "16", "17", "18", "19", "20", "21"]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Install kind
+        run: |
+          curl -fsSLo "$RUNNER_TEMP/kind" https://github.com/kubernetes-sigs/kind/releases/download/v0.30.0/kind-linux-amd64
+          echo "517ab7fc89ddeed5fa65abf71530d90648d9638ef0c4cde22c2c11f8097b8889  $RUNNER_TEMP/kind" | sha256sum -c -
+          sudo install -m 0755 "$RUNNER_TEMP/kind" /usr/local/bin/kind
+          kind version
+
+      - name: Create the practice cluster
+        run: ./nimbus up
+
+      - name: Start broken, fail, solve, pass
+        run: tests/run-level.sh ${{ matrix.level }}
+
+      - name: Cluster state on failure
+        if: failure()
+        run: |
+          kubectl get all,events -n "nimbus-$(printf '%02d' ${{ matrix.level }})" || true
+          kubectl get nodes -o wide || true
+
+  example:
+    name: Example app on kind
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Install kind
+        run: |
+          curl -fsSLo "$RUNNER_TEMP/kind" https://github.com/kubernetes-sigs/kind/releases/download/v0.30.0/kind-linux-amd64
+          echo "517ab7fc89ddeed5fa65abf71530d90648d9638ef0c4cde22c2c11f8097b8889  $RUNNER_TEMP/kind" | sha256sum -c -
+          sudo install -m 0755 "$RUNNER_TEMP/kind" /usr/local/bin/kind
+
+      - name: Create the practice cluster
+        run: ./nimbus up
+
+      - name: Deploy both overlays
+        run: |
+          for env in dev prod; do
+            kubectl apply -k "examples/production-app/overlays/$env"
+            kubectl -n "shop-$env" rollout status deployment/web-api --timeout=180s
+          done
+
+      - name: The NetworkPolicy lets the product in and keeps others out
+        run: |
+          # The namespace enforces the restricted standard, so probes must comply too.
+          probe() {
+            kubectl -n shop-prod run "$1" --image=busybox:1.36 --restart=Never \
+              --labels="app.kubernetes.io/part-of=$2" --overrides='{"spec":{
+                "securityContext":{"runAsNonRoot":true,"runAsUser":65534,"seccompProfile":{"type":"RuntimeDefault"}},
+                "containers":[{"name":"probe","image":"busybox:1.36","command":["wget","-qO-","-T","5","http://web-api"],
+                  "securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]}}}]}}'
+          }
+          probe allowed shop
+          probe blocked other
+          kubectl -n shop-prod wait --for=jsonpath='{.status.phase}'=Succeeded pod/allowed --timeout=90s
+          kubectl -n shop-prod wait --for=jsonpath='{.status.phase}'=Failed pod/blocked --timeout=90s
+
+      - name: The scheduling examples run on a fresh cluster
+        run: |
+          kubectl create namespace scheduling-demo
+          kubectl -n scheduling-demo apply -f reference/manifests/scheduling/node-affinity.yaml \
+            -f reference/manifests/scheduling/pod-affinity.yaml \
+            -f reference/manifests/scheduling/pod-anti-affinity.yaml \
+            -f reference/manifests/scheduling/taints-and-tolerations.yaml
+          for d in web cache web-spread batch-worker; do
+            kubectl -n scheduling-demo rollout status "deployment/$d" --timeout=180s
+          done
+
+      - name: The DaemonSet examples run on a fresh cluster
+        run: |
+          kubectl create namespace daemonset-demo
+          kubectl -n daemonset-demo apply -f reference/manifests/daemonsets/
+          kubectl -n daemonset-demo rollout status daemonset/node-log-agent --timeout=180s
+          # node-heartbeat only runs on nodes labelled monitoring=enabled.
+          node=$(kubectl get nodes -o name | tail -n1)
+          kubectl label "$node" monitoring=enabled
+          kubectl -n daemonset-demo rollout status daemonset/node-heartbeat --timeout=120s
+          test "$(kubectl -n daemonset-demo get ds node-heartbeat -o jsonpath='{.status.numberReady}')" = 1
+
+      - name: The StatefulSet example keeps its data across restarts
+        run: |
+          kubectl create namespace statefulset-demo
+          kubectl -n statefulset-demo apply -f reference/manifests/statefulsets/statefulset.yaml
+          kubectl -n statefulset-demo rollout status statefulset/records --timeout=180s
+          kubectl -n statefulset-demo delete pod records-0
+          kubectl -n statefulset-demo wait --for=condition=Ready pod/records-0 --timeout=120s
+          # Two lines: one from the first start, one from the restart.
+          test "$(kubectl -n statefulset-demo exec records-0 -- wc -l /data/starts.log | awk '{print $1}')" -ge 2
+
+      - name: The RBAC examples grant exactly what they say
+        run: |
+          kubectl create namespace team-a
+          kubectl apply -f reference/manifests/rbac/
+          sa=system:serviceaccount:team-a:ci-reader
+          test "$(kubectl auth can-i list pods -n team-a --as=$sa)" = yes
+          test "$(kubectl auth can-i get pods --subresource=log -n team-a --as=$sa)" = yes
+          test "$(kubectl auth can-i delete pods -n team-a --as=$sa)" = no
+          test "$(kubectl auth can-i get secrets -n team-a --as=$sa)" = no
+          test "$(kubectl auth can-i delete pods -n team-a --as=someone --as-group=team-a-operators)" = yes
+          test "$(kubectl auth can-i get secrets -n team-a --as=someone --as-group=team-a-operators)" = no
+
+      - name: The Job and autoscaling examples run
+        run: |
+          kubectl create namespace jobs-demo
+          kubectl -n jobs-demo apply -f reference/manifests/jobs/job-hello.yaml -f reference/manifests/jobs/job-parallel.yaml
+          kubectl -n jobs-demo wait --for=condition=Complete job/hello job/process-batches --timeout=180s
+          test "$(kubectl -n jobs-demo get job process-batches -o jsonpath='{.status.succeeded}')" = 6
+          kubectl -n jobs-demo apply -f reference/manifests/autoscaling/web-deployment.yaml
+          kubectl -n jobs-demo rollout status deployment/web --timeout=120s
+
+      - name: Cluster state on failure
+        if: failure()
+        run: |
+          kubectl get all,events -n shop-prod || true
+          kubectl get all,events -n jobs-demo || true
+          kubectl get all,pvc,events -n statefulset-demo || true
+          kubectl get all,events -n scheduling-demo || true

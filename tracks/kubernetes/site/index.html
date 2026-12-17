@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Learn Kubernetes by fixing a broken practice cluster: 22 hands-on levels, a browser playground of real incidents, quizzes, a YAML X-ray, a searchable reference of Kubernetes errors and fixes, and a kubectl cheat sheet.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DevOps Nimbus">
+  <meta property="og:title" content="Kubernetes, zero to on-call · DevOps Nimbus">
+  <meta property="og:description" content="Free hands-on Kubernetes course: fix real incidents in a browser playground, and look up any Kubernetes error with its cause, fix and the commands that confirm it.">
+  <meta property="og:url" content="https://sandeepkomal.github.io/kubernetes-k8s/">
+  <link rel="canonical" href="https://sandeepkomal.github.io/kubernetes-k8s/">
+  <title>Kubernetes · DevOps Nimbus</title>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="data.js" as="script">
+  <link rel="preload" href="engage.js" as="script">
+  <link rel="preload" href="app.js" as="script">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <div class="brand">
+        <a class="brand-hub" href="https://sandeepkomal.github.io/devops-nimbus/" title="Back to all DevOps Nimbus tracks"><span class="brand-back" aria-hidden="true"><svg viewBox="0 0 8 14" width="7" height="12"><path d="M6.5 1.5 1.5 7l5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><img class="mark" src="nimbus.svg" alt="" width="37" height="22"><span>DevOps Nimbus</span><span class="sr-only">: back to all tracks</span></a>
+        <a class="brand-track" href="#path">Kubernetes</a>
+      </div>
+      <nav class="switch" aria-label="Mode">
+        <a class="sw learn" href="#path"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2.5 3.2c1.8-.6 3.6-.4 5.5.8 1.9-1.2 3.7-1.4 5.5-.8v9c-1.8-.6-3.6-.4-5.5.8-1.9-1.2-3.7-1.4-5.5-.8zM8 4v9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Learn</a>
+        <a class="sw fix" href="#doctor"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M10.2 2.4a3.3 3.3 0 0 0-3.9 4.3L2.6 10.4a1.4 1.4 0 0 0 2 2l3.7-3.7a3.3 3.3 0 0 0 4.3-3.9l-2 2-1.7-.4-.4-1.7z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Fix</a>
+        <span class="sw-chip" aria-hidden="true"></span>
+      </nav>
+      <div class="top-tools"><button class="theme" type="button" role="switch" aria-checked="false" aria-label="Dark mode"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button><button type="button" class="kbd-btn" id="palette-open" aria-label="Search the site (Ctrl+K)"><span>Search</span><kbd id="palette-key">Ctrl K</kbd></button></div>
+    </div>
+    <div class="wrap sub-row">
+      <nav class="subnav" aria-label="Sections">
+        <div class="mode learn" role="group" aria-label="Learn">
+          <span class="mode-k">Step by step, basics to production</span>
+          <a href="#path" data-tab="path">Path</a>
+          <a href="#quiz" data-tab="quiz">Quiz</a>
+          <a href="#xray" data-tab="xray">YAML X-ray</a>
+          <a href="#arch" data-tab="arch">K8s arch</a>
+        </div>
+        <div class="mode fix" role="group" aria-label="Fix">
+          <span class="mode-k">Something broken? Find the cause and the fix</span>
+          <a href="#doctor" data-tab="doctor">Troubleshoot</a>
+          <a href="#cheats" data-tab="cheats">Cheat sheet</a>
+        </div>
+        <span class="tab-ind" aria-hidden="true"></span>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section id="tab-path" class="tab">
+      <div class="hero">
+        <p class="eyebrow"><code class="eyebrow-cmd" aria-hidden="true"><span>$</span> kubectl get pods</code>Kubernetes · zero to on-call</p>
+        <h1>Learn Kubernetes<br>by fixing it.</h1>
+        <p class="sub">Twenty-two hands-on levels on your own practice cluster. Every level starts broken. You fix it, and the cluster tells you when you are right.</p>
+        <div class="doors">
+          <div class="door learn">
+            <p class="door-k">Learning Kubernetes?</p>
+            <h2>Start from zero, step by step.</h2>
+            <p>Levels in order, each a broken cluster you fix, with a quiz to check you know why.</p>
+            <div class="ctas"><a class="pill primary" id="cta-start" href="#">Get started</a><a class="pill" href="#quiz">Take the quiz</a></div>
+          </div>
+          <div class="door fix">
+            <p class="door-k">Something broken right now?</p>
+            <h2>Paste the error, get the fix.</h2>
+            <p>The cause, the commands to confirm it and the fix, for every common Kubernetes error.</p>
+            <div class="door-search"><input id="door-q" type="search" placeholder="Paste an error, e.g. Back-off restarting failed container" aria-label="Paste an error" autocomplete="off" spellcheck="false"><button type="button" class="pill" id="door-go">Find the fix</button></div>
+          </div>
+        </div>
+        <section class="engage" id="engage" aria-label="Your learning"></section>
+      </div>
+
+      <section class="playground" aria-labelledby="pg-title">
+        <div class="pg-head">
+          <div>
+            <h2 id="pg-title" class="section-title">Fix a broken cluster. Right here.</h2>
+            <p class="section-sub">Seventy-three real incidents, real kubectl commands. No install, no account.</p>
+          </div>
+          <div class="pg-meta">
+            <p id="pg-goal" class="pg-goal" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="guide-slot" data-guide="playground"></div>
+        <div class="pg-scenarios" id="pg-scenarios" role="group" aria-label="Scenario"></div>
+        <div class="pg-body">
+          <div class="pg-term" id="pg-term">
+            <div class="pg-bar" aria-hidden="true"><span></span><span></span><span></span><em>kitchen · kubectl</em></div>
+            <div class="pg-out" id="pg-out" role="log" aria-live="polite" aria-label="Terminal output"></div>
+            <form class="pg-form" id="pg-form" autocomplete="off">
+              <span aria-hidden="true">$</span>
+              <input id="pg-input" type="text" spellcheck="false" autocapitalize="off" aria-label="Type a kubectl command" placeholder="kubectl get pods">
+            </form>
+          </div>
+          <div class="pg-split" role="separator" aria-orientation="vertical" aria-label="Resize the terminal" aria-controls="pg-term" tabindex="0" aria-valuemin="43" aria-valuemax="74" aria-valuenow="72"></div>
+          <div class="pg-side">
+            <div class="pg-map" id="pg-map" aria-label="Cluster map"></div>
+            <div class="pg-try" id="pg-try"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="flow-block" aria-labelledby="flow-title">
+        <h2 id="flow-title" class="section-title">What happens when you run <code>kubectl apply</code></h2>
+        <p class="section-sub">Select a step to see what it does, or play the whole request.</p>
+        <ol id="flow" class="flow" aria-label="Request flow"></ol>
+        <div class="flow-detail card" id="flow-detail" aria-live="polite"></div>
+        <div class="flow-controls">
+          <button type="button" class="pill small-pill" id="flow-play">Play the flow</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="start-title" class="start-block">
+        <h2 id="start-title" class="section-title">Start in two minutes</h2>
+        <div class="start-grid">
+          <div class="card">
+            <h3>On your machine</h3>
+            <p class="muted">Needs Docker, kind and kubectl. Free.</p>
+            <pre class="start"><code><span class="cm"># 1. Get the course</span>
+git clone https://github.com/SandeepKomal/kubernetes-k8s.git
+cd kubernetes-k8s
+
+<span class="cm"># 2. Check Docker, kind and kubectl</span>
+./nimbus doctor
+
+<span class="cm"># 3. Create the cluster (1-2 minutes)</span>
+./nimbus up
+
+<span class="cm"># 4. Open the practice dashboard</span>
+./nimbus ui
+
+<span class="cm"># 5. Done? Delete the cluster to free</span>
+<span class="cm">#    memory. Your progress is kept.</span>
+./nimbus down</code></pre>
+          </div>
+          <div class="card">
+            <h3>In your browser</h3>
+            <p class="muted">Nothing to install. Uses your own free GitHub Codespaces hours.</p>
+            <a class="pill primary" id="cta-codespaces" href="#">Open in Codespaces</a>
+            <p class="start-note"><strong>When you finish,</strong> stop the codespace (Codespaces menu, Stop current codespace) so it stops using your free hours. Delete it at github.com/codespaces when you no longer need it, to free its storage.</p>
+          </div>
+        </div>
+      </section>
+
+      <h2 class="section-title" id="path-title">Your path</h2>
+      <div class="guide-slot" data-guide="path"></div>
+      <div class="stages" id="stages" role="list"></div>
+      <div class="progress-row">
+        <div class="bar" role="progressbar" aria-label="Levels complete" aria-valuemin="0" aria-valuemax="22" id="bar"><span id="bar-fill"></span></div>
+        <span id="bar-text"></span>
+      </div>
+      <div id="levels"></div>
+      <p class="note">Progress is saved in this browser only. Tick a level when <code>./nimbus check</code> passes.</p>
+    </section>
+
+    <section id="tab-quiz" class="tab" hidden>
+      <h2>Quiz</h2>
+      <p class="lede">Scenario-based questions for every level, from first Pod to production. You see right or wrong as soon as you answer, with the reasoning, which is where the learning is.</p>
+      <div class="guide-slot" data-guide="quiz"></div>
+      <label class="field">Practise
+        <select id="quiz-level"></select>
+      </label>
+      <button type="button" class="pill small-pill quiz-again" id="quiz-again">Start again with new order</button>
+      <div id="quiz-list"></div>
+    </section>
+
+    <section id="tab-xray" class="tab" hidden>
+      <h2>YAML X-ray</h2>
+      <p class="lede">Select any line to see what it does and the mistake people make with it. Or paste your own manifest.</p>
+      <div class="guide-slot" data-guide="xray"></div>
+      <div class="seg" id="xray-pick" role="tablist" aria-label="Manifest"></div>
+      <div class="xray-paste card" id="xray-paste" hidden>
+        <div id="xray-edit">
+          <label for="xray-input" class="xray-paste-label">Paste a manifest</label>
+          <textarea id="xray-input" rows="10" spellcheck="false" autocapitalize="off" placeholder="apiVersion: apps/v1&#10;kind: Deployment&#10;..."></textarea>
+          <p id="xray-error" class="xray-warn" hidden></p>
+          <div class="xray-paste-actions">
+            <button type="button" class="pill primary small-pill" id="xray-go">Explain</button>
+            <button type="button" class="pill small-pill" id="xray-example">Load an example</button>
+            <button type="button" class="pill small-pill" id="xray-clear">Clear</button>
+            <span class="note">Ctrl+Enter explains. Everything stays in your browser; do not paste real secrets.</span>
+          </div>
+        </div>
+        <div id="xray-result" hidden>
+          <div class="xray-result-bar">
+            <div>
+              <p class="xray-result-title" id="xray-summary"></p>
+              <p class="note">Select any line to see what it does. Lines marked in amber are worth a second look.</p>
+            </div>
+            <div class="xray-result-actions">
+              <button type="button" class="pill small-pill" id="xray-edit-btn">Edit YAML</button>
+              <button type="button" class="pill small-pill" id="xray-clear-2">Clear</button>
+            </div>
+          </div>
+          <div id="xray-review" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="xray" id="xray-view">
+        <ol id="xray-lines" class="code" aria-label="Manifest lines"></ol>
+        <aside id="xray-note" class="card" aria-live="polite"><p class="muted">Pick a line on the left.</p></aside>
+      </div>
+    </section>
+
+    <section id="tab-doctor" class="tab" hidden>
+      <p class="mode-banner"><strong>Fix mode.</strong> For when something is broken right now. Learning Kubernetes instead? <a href="#path">Start the path</a>.</p>
+      <h2>Stuck on an error?</h2>
+      <p class="lede">Paste the error you see, or pick a symptom. Each entry explains why it happens, how to confirm it and how to fix and prevent it, then gives you a safe scenario to break and fix it yourself, so you recognise it next time. Also as a <a href="problems.html">single page of every problem</a>.</p>
+      <div class="guide-slot" data-guide="doctor"></div>
+      <label class="field">Search, or paste an error
+        <input id="doctor-q" type="search" placeholder="Back-off restarting failed container, 403, OOMKilled, hpa..." autocomplete="off" spellcheck="false">
+      </label>
+      <div id="doctor-list" class="doctor-groups"></div>
+      <div id="doctor-out"></div>
+    </section>
+
+    <section id="tab-cheats" class="tab" hidden>
+      <h2>Cheat sheet</h2>
+      <p class="lede">Type your own names once and every command fills in, ready to copy. Try runs a command in the playground, opening the scenario it needs. Lab marks the few that need a real cluster: the free local one from the course.</p>
+      <div class="guide-slot" data-guide="cheats"></div>
+      <div class="cheat-tools">
+        <label class="field">Search
+          <input id="cheat-q" type="search" placeholder="rollout, logs, node..." autocomplete="off">
+        </label>
+        <details class="cheat-fill-box" id="cheat-fill-box">
+          <summary>Fill in your own names</summary>
+          <div class="cheat-fill" id="cheat-fill"></div>
+        </details>
+      </div>
+      <div id="cheat-out"></div>
+    </section>
+
+    <section id="tab-arch" class="tab" hidden>
+      <h2>Kubernetes architecture</h2>
+      <p class="lede">What runs where in a cluster, what each part does, and how you can tell when it breaks. Point at a component, or tab to it, to read about it.</p>
+      <div class="arch" id="arch"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="#path">
+          <img class="mark" src="nimbus.svg" alt="" width="47" height="28">
+          DevOps Nimbus <span class="brand-track">Kubernetes</span>
+        </a>
+        <p>Learn Kubernetes by fixing a broken practice cluster: hands-on levels, a playground, quizzes and references, free for everyone.</p>
+        <a class="pill small-pill foot-gh" data-repo="" href="#">GitHub source code</a>
+      </div>
+      <nav class="foot-col" aria-label="Learn">
+        <h2>Learn</h2>
+        <a href="#path">Path and playground</a>
+        <a href="#quiz">Quiz</a>
+        <a href="#xray">YAML X-ray</a>
+        <a href="#doctor">Troubleshoot</a>
+        <a href="#cheats">Cheat sheet</a>
+        <a href="#arch">K8s arch</a>
+      </nav>
+      <nav class="foot-col" aria-label="Project">
+        <h2>Project</h2>
+        <a href="https://sandeepkomal.github.io/devops-nimbus/">All DevOps Nimbus tracks</a>
+        <a data-repo="#installation" href="#">Install the course</a>
+        <a data-repo="/blob/main/CONTRIBUTING.md" href="#">Contributing</a>
+        <a data-repo="/issues/new/choose" href="#">Report an issue</a>
+        <a data-repo="/blob/main/SECURITY.md" href="#">Security and privacy</a>
+        <a data-repo="/blob/main/CODE_OF_CONDUCT.md" href="#">Code of conduct</a>
+        <a data-repo="/blob/main/LICENSE" href="#">MIT License</a>
+      </nav>
+    </div>
+    <div class="wrap foot-base">
+      <p>© 2024–2026 Sandeep Komal Pothu and contributors.</p>
+      <p>Open source under the <a data-repo="/blob/main/LICENSE" href="#">MIT License</a>. Built with no trackers, no cookies and nothing loaded from other sites.</p>
+      <p>Your progress (levels, quiz scores, solved scenarios, score, activity days, cheat sheet names) stays in this browser and is never sent anywhere. <button type="button" class="link-btn" id="forget">Clear it</button></p>
+      <p>We collect no personal data. This site is hosted on GitHub Pages, which may log visitors’ IP addresses for security under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>. Privacy questions, including under India’s DPDP Act, 2023: <a href="https://github.com/SandeepKomal">@SandeepKomal on GitHub</a>.</p>
+      <p class="foot-tm">Kubernetes® is a registered trademark of The Linux Foundation. This project is independent and not affiliated with the CNCF.</p>
+    </div>
+  </footer>
+
+  <dialog id="palette" class="palette" aria-label="Search">
+    <span class="palette-grip" aria-hidden="true"></span>
+    <input id="palette-input" type="text" placeholder="Jump to a level, quiz or section" autocomplete="off" aria-controls="palette-list">
+    <ul id="palette-list" role="listbox"></ul>
+    <p class="palette-foot muted"><kbd>↑</kbd> <kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+  </dialog>
+
+  <script src="data.js"></script>
+  <script src="reference.js"></script>
+  <script src="engage.js"></script>
+  <script src="fluid.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

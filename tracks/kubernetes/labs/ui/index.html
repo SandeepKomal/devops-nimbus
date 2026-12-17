@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DevOps Nimbus Kubernetes · Practice</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="logo.svg" alt="" width="22" height="22">
+      DevOps Nimbus Kubernetes <span class="muted">· practice</span>
+    </div>
+    <div id="context" class="context" title="Current kubectl context"></div>
+  </header>
+
+  <div id="token-missing" class="banner" hidden>
+    Open this page with the full link that <code>./nimbus ui</code> printed in your terminal (it ends in <code>#token=…</code>).
+  </div>
+
+  <div class="layout">
+    <nav class="levels" aria-label="Levels">
+      <ol id="level-list"></ol>
+      <p id="progress" class="muted small"></p>
+    </nav>
+
+    <main id="mission" class="mission" tabindex="-1" aria-live="polite">
+      <p class="muted">Choose a level.</p>
+    </main>
+
+    <aside class="panel" aria-label="Practice controls">
+      <div class="actions">
+        <button id="btn-start" type="button" class="primary">Start level</button>
+        <button id="btn-check" type="button">Check</button>
+        <button id="btn-hint" type="button">Hint</button>
+        <button id="btn-solution" type="button" class="quiet">Solution</button>
+      </div>
+      <p class="muted small">Start resets the level to its broken state. Fix it in your terminal or with the Console and YAML editor below, then press Check.</p>
+
+      <section>
+        <h2>Checks</h2>
+        <ul id="checks" class="checks"><li class="muted">Not checked yet.</li></ul>
+        <p id="check-summary" class="summary" aria-live="polite"></p>
+      </section>
+
+      <section id="hint-box" hidden>
+        <h2>Hint</h2>
+        <pre id="hint" class="out"></pre>
+      </section>
+
+      <section class="work">
+        <div class="tabs" role="tablist" aria-label="Workspace">
+          <button type="button" role="tab" id="tab-state" aria-controls="pane-state" aria-selected="true">Namespace</button>
+          <button type="button" role="tab" id="tab-console" aria-controls="pane-console" aria-selected="false">Console</button>
+          <button type="button" role="tab" id="tab-yaml" aria-controls="pane-yaml" aria-selected="false">YAML editor</button>
+        </div>
+
+        <div id="pane-state" role="tabpanel" aria-labelledby="tab-state">
+          <label class="small refresh"><input id="auto" type="checkbox" checked> Refresh every 5s</label>
+          <pre id="state" class="out state">Start a level to see its resources.</pre>
+        </div>
+
+        <div id="pane-console" role="tabpanel" aria-labelledby="tab-console" hidden>
+          <p class="muted small">Runs <code>kubectl</code> against the practice cluster, in this level's namespace. Use ↑ and ↓ for history.</p>
+          <div class="chips" id="quick"></div>
+          <form id="console-form" class="console-line" autocomplete="off">
+            <span class="prompt" aria-hidden="true">kubectl</span>
+            <input id="console-input" type="text" spellcheck="false" aria-label="kubectl command" placeholder="get pods -o wide">
+            <button type="submit">Run</button>
+          </form>
+          <pre id="console-out" class="out console-out" aria-live="polite"></pre>
+        </div>
+
+        <div id="pane-yaml" role="tabpanel" aria-labelledby="tab-yaml" hidden>
+          <p class="muted small">Load an object, change it, then dry-run or apply it. This is the browser version of <code>kubectl edit</code>.</p>
+          <form id="load-form" class="console-line" autocomplete="off">
+            <input id="load-input" type="text" spellcheck="false" aria-label="Object to load" placeholder="deployment/web">
+            <button type="submit">Load</button>
+          </form>
+          <textarea id="yaml" spellcheck="false" aria-label="YAML to apply" placeholder="Paste or write YAML here"></textarea>
+          <div class="row-buttons">
+            <button id="btn-dry" type="button">Dry run</button>
+            <button id="btn-apply" type="button" class="primary">Apply</button>
+          </div>
+          <pre id="yaml-out" class="out" aria-live="polite"></pre>
+        </div>
+      </section>
+
+      <section id="log-box" hidden>
+        <h2>Output</h2>
+        <pre id="log" class="out"></pre>
+      </section>
+    </aside>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
