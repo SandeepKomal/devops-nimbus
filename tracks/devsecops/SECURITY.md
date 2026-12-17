@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please do not open a public issue for a security problem. Report it privately through [GitHub private vulnerability reporting](https://github.com/SandeepKomal/DevSecOps/security/advisories/new).
+Please do not open a public issue for a security problem. Report it privately through [GitHub private vulnerability reporting](https://github.com/SandeepKomal/devops-nimbus/security/advisories/new).
 
 Include what you found, where (file, workflow or page), how to reproduce it and the impact you expect. You will get an answer as soon as possible; this is a free project maintained in spare time, so please allow a few days.
 

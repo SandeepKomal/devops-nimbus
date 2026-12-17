@@ -2,8 +2,8 @@
 "use strict";
 
 window.TRACK = {
-  repo: "https://github.com/SandeepKomal/Docker",
-  site: "https://sandeepkomal.github.io/Docker/",
+  repo: "https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/docker",
+  site: "https://sandeepkomal.github.io/devops-nimbus/docker/",
 
   // The hero's signature: the playground's shop image before and after the "1.6 GB image" fix, in MB.
   signature: {

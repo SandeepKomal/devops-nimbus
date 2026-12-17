@@ -132,6 +132,6 @@ for (const f of fs.readdirSync(path.join(root, "site")).filter((x) => x.endsWith
   assert.doesNotMatch(src, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|new Function|fetch\(|XMLHttpRequest|WebSocket|sendBeacon/, `${f}: no HTML injection or network calls`);
   assert.doesNotMatch(src, /localStorage\.(get|set|remove)Item\("(?!dq-aws:)/, `${f}: storage keys use the dq-aws: prefix`);
 }
-assert.match(fs.readFileSync(path.join(root, "site/robots.txt"), "utf8"), /Sitemap: https:\/\/sandeepkomal\.github\.io\/AWS\/sitemap\.xml/);
+assert.match(fs.readFileSync(path.join(root, "site/robots.txt"), "utf8"), /Sitemap: https:\/\/sandeepkomal\.github\.io\/devops-nimbus\/aws\/sitemap\.xml/);
 
 console.log(`site data ok: ${Q.levels.length} levels, ${total} quiz questions, ${Q.doctor.length} troubleshooting entries, ${Q.cheats.length} cheat sheet commands (${tries} Try), ${Q.architecture.components.length} components`);

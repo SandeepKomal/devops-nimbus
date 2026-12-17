@@ -2,19 +2,19 @@
 
 **AWS, zero to on-call.** Hands-on AWS examples, CloudFormation templates and CLI notes, with a free learning site where you fix 60 incidents in a simulated AWS account and follow a 22-level path, for cloud and DevOps engineers.
 
-[![Learning site](https://img.shields.io/badge/learn-DevOps%20Nimbus-1d1d1f)](https://sandeepkomal.github.io/AWS/)
-[![CI](https://github.com/SandeepKomal/AWS/actions/workflows/ci.yml/badge.svg)](https://github.com/SandeepKomal/AWS/actions/workflows/ci.yml)
-[![Pages](https://github.com/SandeepKomal/AWS/actions/workflows/pages.yml/badge.svg)](https://github.com/SandeepKomal/AWS/actions/workflows/pages.yml)
+[![Learning site](https://img.shields.io/badge/learn-DevOps%20Nimbus-1d1d1f)](https://sandeepkomal.github.io/devops-nimbus/aws/)
+[![CI](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml/badge.svg)](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml)
+[![Pages](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml/badge.svg)](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml)
 [![AWS](https://img.shields.io/badge/AWS-cloud-FF9900)](https://docs.aws.amazon.com/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![No trackers](https://img.shields.io/badge/site-no%20trackers%20%C2%B7%20no%20cookies-2ea44f)
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-brightgreen)](CONTRIBUTING.md)
 ![Last commit](https://img.shields.io/github/last-commit/SandeepKomal/AWS)
-[![GitHub stars](https://img.shields.io/github/stars/SandeepKomal/AWS?style=social)](https://github.com/SandeepKomal/AWS/stargazers)
-[![GitHub forks](https://img.shields.io/github/forks/SandeepKomal/AWS?style=social)](https://github.com/SandeepKomal/AWS/network/members)
+[![GitHub stars](https://img.shields.io/github/stars/SandeepKomal/AWS?style=social)](https://github.com/SandeepKomal/devops-nimbus/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/SandeepKomal/AWS?style=social)](https://github.com/SandeepKomal/devops-nimbus/network/members)
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/SandeepKomal/AWS)
 
-**[Open the learning site](https://sandeepkomal.github.io/AWS/)** · [Troubleshoot an error](https://sandeepkomal.github.io/AWS/#doctor) · [Every error on one page](https://sandeepkomal.github.io/AWS/problems.html) · [All DevOps Nimbus tracks](https://sandeepkomal.github.io/devops-nimbus/)
+**[Open the learning site](https://sandeepkomal.github.io/devops-nimbus/aws/)** · [Troubleshoot an error](https://sandeepkomal.github.io/devops-nimbus/aws/#doctor) · [Every error on one page](https://sandeepkomal.github.io/devops-nimbus/aws/problems.html) · [All DevOps Nimbus tracks](https://sandeepkomal.github.io/devops-nimbus/)
 
 ## Contents
 
@@ -34,12 +34,12 @@
 
 ## Learn it in your browser
 
-**[sandeepkomal.github.io/AWS](https://sandeepkomal.github.io/AWS/)** is a free site built from this repository:
+**[sandeepkomal.github.io/AWS](https://sandeepkomal.github.io/devops-nimbus/aws/)** is a free site built from this repository:
 
 - **Playground**: a simulated AWS account in your browser with 60 incidents to fix using real `aws` CLI commands and real error messages: AccessDenied, explicit denies, trust policies, NAT, routing and peering, ALB 502/503/504, CloudFront certificates and caching, ECS image pulls, EKS access, secret rotation, DynamoDB and SQS, CORS, public buckets, KMS key policies, IMDSv1, leaked keys, throttling and runaway costs. It never touches a real account.
 - **Path**: 22 levels from your first `aws sts get-caller-identity` to CI/CD with GitHub OIDC, each linked to the notes in this repository.
 - **Policy X-ray**: paste an IAM, trust, bucket or key policy and read every statement in plain words, with risky patterns flagged.
-- **Troubleshoot**: paste an AWS error to find what it means, its likely causes (most likely first, each with a read-only check that proves it and the fix for that cause) and how to prevent it. It names an answer only when the error's own line or code matches, and says plainly when it has none. Every entry is also on one plain page, [problems.html](https://sandeepkomal.github.io/AWS/problems.html).
+- **Troubleshoot**: paste an AWS error to find what it means, its likely causes (most likely first, each with a read-only check that proves it and the fix for that cause) and how to prevent it. It names an answer only when the error's own line or code matches, and says plainly when it has none. Every entry is also on one plain page, [problems.html](https://sandeepkomal.github.io/devops-nimbus/aws/problems.html).
 - **Quiz**, **cheat sheet** and an interactive **architecture** page.
 - **Scoreboard**: a score with ranks, a skill radar, learning uptime and on-call shifts against the clock, with Download and Load progress to move it between browsers.
 
@@ -205,8 +205,8 @@ tools/       build-problems.js: generates site/problems.html and site/sitemap.xm
 
 ## Troubleshooting
 
-- Paste an AWS error into [Troubleshoot](https://sandeepkomal.github.io/AWS/#doctor) on the learning site for what it means, each likely cause with a check and its fix.
-- Every error is also on one plain page: [problems.html](https://sandeepkomal.github.io/AWS/problems.html).
+- Paste an AWS error into [Troubleshoot](https://sandeepkomal.github.io/devops-nimbus/aws/#doctor) on the learning site for what it means, each likely cause with a check and its fix.
+- Every error is also on one plain page: [problems.html](https://sandeepkomal.github.io/devops-nimbus/aws/problems.html).
 
 ### Practical AWS troubleshooting flow
 
@@ -279,6 +279,6 @@ Amazon Web Services, AWS and related marks are trademarks of Amazon.com, Inc. or
 
 Cloud / DevOps Engineer focused on AWS, Kubernetes, Terraform, CI/CD, automation and DevSecOps.
 
-Built and maintained with [DevopsNimbus](https://github.com/DevopsNimbus). See everyone who has contributed in the [contributors graph](https://github.com/SandeepKomal/AWS/graphs/contributors).
+Built and maintained with [DevopsNimbus](https://github.com/DevopsNimbus). See everyone who has contributed in the [contributors graph](https://github.com/SandeepKomal/devops-nimbus/graphs/contributors).
 
 If this helped you, a ⭐ on the repository helps others find it.

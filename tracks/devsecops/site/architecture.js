@@ -30,7 +30,7 @@
       h("h4", null, "Tools"), h("p", null, c.tools),
       h("h4", null, "How it fails"), h("p", null, c.fails),
       h("h4", null, "Standard"), h("p", null, c.std),
-      ...(c.workflow ? [h("h4", null, "In this repository"), h("p", null, h("a", { href: `${repo}/blob/main/.github/workflows/${c.workflow}` }, c.workflow), " ", window.TRACK.workflows[c.workflow] || "")] : []),
+      ...(c.workflow ? [h("h4", null, "In this repository"), h("p", null, h("a", { href: `${repo.replace("/tree/", "/blob/")}/.github/workflows/${c.workflow}` }, c.workflow), " ", window.TRACK.workflows[c.workflow] || "")] : []),
       ...(c.scenarios.length ? [h("div.fix-actions", null, h("span.muted.small", null, "Practise it:"), c.scenarios.map((s) => h("a.chip", { href: "#play/" + s }, titleOf[s])))] : []));
   }
 

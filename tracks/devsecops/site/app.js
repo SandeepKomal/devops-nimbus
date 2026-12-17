@@ -346,7 +346,7 @@
           h("a.copy", { href: "#quiz", onclick: () => { $("#quiz-level").value = lv.id; renderQuiz(); } }, score != null ? `Quiz ${score}%` : "Quiz")),
         h("div.level-body", null,
           h("div", null, h("h4", null, "What you learn"), h("ul", null, lv.learn.map((t) => h("li", null, ...rich(t)))),
-            lv.workflows.length ? [h("h4", null, "In this repository"), ...lv.workflows.map((w) => h("p.wf.small", null, h("a", { href: `${Q.repo}/blob/main/.github/workflows/${w}` }, w), " ", h("span.muted", null, Q.workflows[w])))] : null),
+            lv.workflows.length ? [h("h4", null, "In this repository"), ...lv.workflows.map((w) => h("p.wf.small", null, h("a", { href: `${Q.repo.replace("/tree/", "/blob/")}/.github/workflows/${w}` }, w), " ", h("span.muted", null, Q.workflows[w])))] : null),
           h("div", null, h("h4", null, "Hands-on lab"), h("p.small", null, lv.lab), lv.cmds.length ? window.DQEngage.order(lv, h("pre", null, h("code", null, lv.cmds.join("\n")))) : null,
             h("h4", null, "Practise in the playground"), h("div.level-links", null, lv.scenarios.map((id) => h("a.chip", { href: "#play/" + id }, titleOf[id]))))))));
     }

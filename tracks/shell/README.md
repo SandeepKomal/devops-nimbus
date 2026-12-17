@@ -2,20 +2,20 @@
 
 **Bash and shell, zero to on-call.** Practical Bash scripts for Linux, DevOps, cloud, Kubernetes and personal data, and a free site that teaches bash by fixing scripts that break the way real ones do, for anyone who writes scripts that run in production.
 
-[![Learning site](https://img.shields.io/badge/learn-DevOps%20Nimbus-1d1d1f)](https://sandeepkomal.github.io/Shell/)
-[![CI](https://github.com/SandeepKomal/Shell/actions/workflows/ci.yml/badge.svg)](https://github.com/SandeepKomal/Shell/actions/workflows/ci.yml)
-[![Pages](https://github.com/SandeepKomal/Shell/actions/workflows/pages.yml/badge.svg)](https://github.com/SandeepKomal/Shell/actions/workflows/pages.yml)
+[![Learning site](https://img.shields.io/badge/learn-DevOps%20Nimbus-1d1d1f)](https://sandeepkomal.github.io/devops-nimbus/shell/)
+[![CI](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml/badge.svg)](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml)
+[![Pages](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml/badge.svg)](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml)
 [![Bash](https://img.shields.io/badge/Bash-scripts-4EAA25?logo=gnubash&logoColor=white)](https://www.gnu.org/software/bash/manual/)
 ![Security](https://img.shields.io/badge/security-ShellCheck%20%C2%B7%20personal--data%20scan-2ea44f)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![No trackers](https://img.shields.io/badge/site-no%20trackers%20%C2%B7%20no%20cookies-2ea44f)
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-brightgreen)](CONTRIBUTING.md)
 ![Last commit](https://img.shields.io/github/last-commit/SandeepKomal/Shell)
-[![GitHub stars](https://img.shields.io/github/stars/SandeepKomal/Shell?style=social)](https://github.com/SandeepKomal/Shell/stargazers)
-[![GitHub forks](https://img.shields.io/github/forks/SandeepKomal/Shell?style=social)](https://github.com/SandeepKomal/Shell/network/members)
+[![GitHub stars](https://img.shields.io/github/stars/SandeepKomal/Shell?style=social)](https://github.com/SandeepKomal/devops-nimbus/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/SandeepKomal/Shell?style=social)](https://github.com/SandeepKomal/devops-nimbus/network/members)
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/SandeepKomal/Shell)
 
-**[Open the learning site](https://sandeepkomal.github.io/Shell/)** · [Troubleshoot an error](https://sandeepkomal.github.io/Shell/#doctor) · [Every error on one page](https://sandeepkomal.github.io/Shell/problems.html) · [All DevOps Nimbus tracks](https://sandeepkomal.github.io/devops-nimbus/)
+**[Open the learning site](https://sandeepkomal.github.io/devops-nimbus/shell/)** · [Troubleshoot an error](https://sandeepkomal.github.io/devops-nimbus/shell/#doctor) · [Every error on one page](https://sandeepkomal.github.io/devops-nimbus/shell/problems.html) · [All DevOps Nimbus tracks](https://sandeepkomal.github.io/devops-nimbus/)
 
 ## Contents
 
@@ -38,12 +38,12 @@
 
 ## Learn it in your browser
 
-[DevOps Nimbus Bash and shell](https://sandeepkomal.github.io/Shell/) teaches bash scripting by fixing scripts that break the way real ones do. It is free, needs no account and sends nothing anywhere.
+[DevOps Nimbus Bash and shell](https://sandeepkomal.github.io/devops-nimbus/shell/) teaches bash scripting by fixing scripts that break the way real ones do. It is free, needs no account and sends nothing anywhere.
 
 - **Playground**: a bash shell over a small simulated server, with incidents from quoting and exit codes to cron, background jobs, locks, retries and secrets. Run the script, read the real error, edit it, run it again.
 - **Path**: levels from a first script to production incidents, each with a lab that uses the scripts in this repository.
 - **Script X-ray**: paste a script to see every line explained and risky lines flagged.
-- **Troubleshoot**: every common bash error with its cause, how to confirm it, the fix and how to prevent it; also as one plain page, [problems.html](https://sandeepkomal.github.io/Shell/problems.html).
+- **Troubleshoot**: every common bash error with its cause, how to confirm it, the fix and how to prevent it; also as one plain page, [problems.html](https://sandeepkomal.github.io/devops-nimbus/shell/problems.html).
 - **Quiz**, **Cheat sheet** and **How bash runs** (how bash runs a command line).
 - **Scripts**: a catalogue of every script in `scripts/`, with its usage, sample output and exit codes.
 - **Your learning**: a score, a skill radar, a learning-uptime page and on-call shifts against the clock, kept in your browser; **Download my progress** and **Load my progress** move it between browsers.
@@ -85,8 +85,8 @@ The repository also contains examples for:
 ## Quick start
 
 ```bash
-git clone https://github.com/SandeepKomal/Shell.git
-cd Shell
+git clone https://github.com/SandeepKomal/devops-nimbus.git
+cd devops-nimbus/tracks/shell
 chmod +x scripts/check_disk_usage.sh
 ./scripts/check_disk_usage.sh 80
 ```
@@ -296,7 +296,7 @@ Shell/
 
 ## Troubleshooting
 
-Look up an error in the site's [Troubleshoot](https://sandeepkomal.github.io/Shell/#doctor) page, or read every entry on [one plain page](https://sandeepkomal.github.io/Shell/problems.html): bash errors, and the AWS, database, Kubernetes, fleet and personal-data errors the scripts above run into, each with how to confirm, fix and prevent it. Every script answers `-h` with its usage and exit codes.
+Look up an error in the site's [Troubleshoot](https://sandeepkomal.github.io/devops-nimbus/shell/#doctor) page, or read every entry on [one plain page](https://sandeepkomal.github.io/devops-nimbus/shell/problems.html): bash errors, and the AWS, database, Kubernetes, fleet and personal-data errors the scripts above run into, each with how to confirm, fix and prevent it. Every script answers `-h` with its usage and exit codes.
 
 ## Contributing
 
@@ -351,7 +351,7 @@ Bash is a GNU project of the Free Software Foundation. This project is independe
 
 Cloud / DevOps Engineer focused on AWS, Kubernetes, Terraform, CI/CD, automation, and DevSecOps.
 
-Built and maintained with [DevopsNimbus](https://github.com/DevopsNimbus). See everyone who has contributed in the [contributors graph](https://github.com/SandeepKomal/Shell/graphs/contributors).
+Built and maintained with [DevopsNimbus](https://github.com/DevopsNimbus). See everyone who has contributed in the [contributors graph](https://github.com/SandeepKomal/devops-nimbus/graphs/contributors).
 
 If these scripts save you time or help with your DevOps/DevSecOps work, consider giving the repository a star. It helps other engineers discover the toolkit.
 

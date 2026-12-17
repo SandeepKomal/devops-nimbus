@@ -38,7 +38,7 @@
     location.reload();
   }
 
-  const repoUrl = (p) => `${Q.repo}/blob/main/${p.split("/").map(encodeURIComponent).join("/")}`;
+  const repoUrl = (p) => `${Q.repo.replace("/tree/", "/blob/")}/${p.split("/").map(encodeURIComponent).join("/")}`;
   const pageUrl = (hash) => location.href.split("#")[0] + "#" + hash;
   function copyButton(text, label = "Copy", done = "Copied") {
     return h("button.copy", {

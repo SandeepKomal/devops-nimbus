@@ -2,8 +2,8 @@
 "use strict";
 
 window.TRACK = {
-  repo: "https://github.com/SandeepKomal/DevSecOps",
-  site: "https://sandeepkomal.github.io/DevSecOps/",
+  repo: "https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/devsecops",
+  site: "https://sandeepkomal.github.io/devops-nimbus/devsecops/",
 
   // Standards the site refers to, with their official pages.
   standards: [
@@ -20,7 +20,7 @@ window.TRACK = {
   levels: [
     { id: "00", title: "What DevSecOps changes", topic: "Shift left, shared ownership", stage: "Foundations",
       learn: ["Why a finding costs less the earlier it is found", "Who owns security in a pipeline: everyone, with the security team setting the gates", "How this repository's workflows map to the stages of delivery"],
-      lab: "Read the pipeline map in the README, then open each workflow under .github/workflows and name the stage it guards.", cmds: ["git clone https://github.com/SandeepKomal/DevSecOps.git", "ls .github/workflows"], workflows: [], scenarios: ["silent-gate"] },
+      lab: "Read the pipeline map in the README, then open each workflow under .github/workflows and name the stage it guards.", cmds: ["git clone https://github.com/SandeepKomal/devops-nimbus.git", "ls .github/workflows"], workflows: [], scenarios: ["silent-gate"] },
     { id: "01", title: "Threat modelling", topic: "STRIDE, data flows, abuse cases", stage: "Foundations",
       learn: ["Draw a data-flow diagram and mark trust boundaries", "Walk it with STRIDE: spoofing, tampering, repudiation, information disclosure, denial of service, elevation of privilege", "Turn threats into tests and pipeline checks"],
       lab: "Model the practice orders API: browser, API, database, S3 bucket, CI. List one threat per STRIDE letter and the control that answers it.", cmds: [], workflows: [], scenarios: ["cmd-injection"] },

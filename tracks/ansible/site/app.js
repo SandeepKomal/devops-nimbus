@@ -76,7 +76,7 @@
   const need = (...names) => load(names.flatMap((n) => LAZY[n]));
   const needAll = () => need("quiz", "xray", "arch", "play");
   const scenarioTitle = Object.fromEntries(SCN.map((s) => [s.id, s.title]));
-  const repoFile = (p) => `${Q.repo}/blob/main/${p.split("/").map(encodeURIComponent).join("/")}`;
+  const repoFile = (p) => `${Q.repo.replace("/tree/", "/blob/")}/${p.split("/").map(encodeURIComponent).join("/")}`;
 
   document.querySelectorAll("[data-repo]").forEach((a) => { a.href = Q.repo + a.dataset.repo; });
 

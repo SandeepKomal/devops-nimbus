@@ -17,5 +17,5 @@ for (const d of window.TRACK.doctor) {
   assert.ok(html.includes(`id="${d.id}"`), `problems.html has a section for ${d.id}`);
   assert.ok(html.includes(d.error.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")), `problems.html shows the error text of ${d.id}`);
 }
-assert.match(fs.readFileSync(path.join(root, "site/robots.txt"), "utf8"), /Sitemap: https:\/\/sandeepkomal\.github\.io\/Linux\/sitemap\.xml/);
+assert.match(fs.readFileSync(path.join(root, "site/robots.txt"), "utf8"), /Sitemap: https:\/\/sandeepkomal\.github\.io\/devops-nimbus\/linux\/sitemap\.xml/);
 console.log(`problems ok: ${window.TRACK.doctor.length} entries in problems.html, sitemap and scenario index in sync`);

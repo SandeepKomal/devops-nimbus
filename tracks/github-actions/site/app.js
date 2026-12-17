@@ -312,7 +312,7 @@
           h("div.level-body", null,
             h("h4", null, "What you learn"), h("ul", null, lv.learn.map((t) => h("li", null, ...rich(t)))),
             h("h4", null, "Lab, in your fork"), window.DQEngage.order(lv, h("ol", null, lv.lab.map((t) => h("li", null, ...rich(t))))),
-            h("p.note", null, "Files: ", ...lv.files.flatMap((f, i) => [i ? ", " : "", h("a", { href: `${Q.repo}/blob/main/${f}` }, f)])),
+            h("p.note", null, "Files: ", ...lv.files.flatMap((f, i) => [i ? ", " : "", h("a", { href: `${Q.repo.replace("/tree/", "/blob/")}/${f}` }, f)])),
             scn.length ? h("div.doctor-practise", null, h("span.muted.small", null, "Practise:"), scn.map((s) => h("a.chip", { href: "#play/" + s.id }, s.title))) : null)),
         h("span.actions", null, h("a.small", { href: "#quiz", onclick: () => { $("#quiz-level").value = lv.id; renderQuiz(); } }, lv.id in scores ? `Quiz ${scores[lv.id]}%` : "Quiz"))));
     }

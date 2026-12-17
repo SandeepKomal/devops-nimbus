@@ -6,7 +6,7 @@ It is not legal advice.
 
 ## What we collect
 
-**Nothing.** The learning site ([sandeepkomal.github.io/GitHub-Actions](https://sandeepkomal.github.io/GitHub-Actions/)) has no accounts, sign-up, forms, cookies, analytics, ads or
+**Nothing.** The learning site ([sandeepkomal.github.io/GitHub-Actions](https://sandeepkomal.github.io/devops-nimbus/github-actions/)) has no accounts, sign-up, forms, cookies, analytics, ads or
 trackers, and loads nothing from other sites. Its security policy blocks it from sending data
 anywhere.
 

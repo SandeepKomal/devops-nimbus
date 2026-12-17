@@ -2,21 +2,21 @@
 
 **Python for DevOps, zero to on-call.** Tested automation scripts for operations, AWS and data hygiene, and a free site that teaches Python for DevOps from the first venv to boto3 and data hygiene, for anyone who runs servers or pipelines.
 
-[![Learning site](https://img.shields.io/badge/learn-DevOps%20Nimbus-1d1d1f)](https://sandeepkomal.github.io/python_scripts/)
-[![CI](https://github.com/SandeepKomal/python_scripts/actions/workflows/ci.yml/badge.svg)](https://github.com/SandeepKomal/python_scripts/actions/workflows/ci.yml)
-[![Pages](https://github.com/SandeepKomal/python_scripts/actions/workflows/pages.yml/badge.svg)](https://github.com/SandeepKomal/python_scripts/actions/workflows/pages.yml)
+[![Learning site](https://img.shields.io/badge/learn-DevOps%20Nimbus-1d1d1f)](https://sandeepkomal.github.io/devops-nimbus/python/)
+[![CI](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml/badge.svg)](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml)
+[![Pages](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml/badge.svg)](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://docs.python.org/3/)
 [![AWS](https://img.shields.io/badge/AWS-boto3-FF9900)](https://boto3.amazonaws.com/v1/documentation/api/latest/index.html)
 ![Security](https://img.shields.io/badge/security-secret%20scan-2ea44f)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![No trackers](https://img.shields.io/badge/site-no%20trackers%20%C2%B7%20no%20cookies-2ea44f)
-[![Contributions welcome](https://img.shields.io/badge/contributions-welcome-brightgreen)](https://github.com/SandeepKomal/python_scripts/issues)
+[![Contributions welcome](https://img.shields.io/badge/contributions-welcome-brightgreen)](https://github.com/SandeepKomal/devops-nimbus/issues)
 ![Last commit](https://img.shields.io/github/last-commit/SandeepKomal/python_scripts)
-[![GitHub stars](https://img.shields.io/github/stars/SandeepKomal/python_scripts?style=social)](https://github.com/SandeepKomal/python_scripts/stargazers)
-[![GitHub forks](https://img.shields.io/github/forks/SandeepKomal/python_scripts?style=social)](https://github.com/SandeepKomal/python_scripts/network/members)
+[![GitHub stars](https://img.shields.io/github/stars/SandeepKomal/python_scripts?style=social)](https://github.com/SandeepKomal/devops-nimbus/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/SandeepKomal/python_scripts?style=social)](https://github.com/SandeepKomal/devops-nimbus/network/members)
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/SandeepKomal/python_scripts)
 
-**[Open the learning site](https://sandeepkomal.github.io/python_scripts/)** · [Troubleshoot an error](https://sandeepkomal.github.io/python_scripts/#fix) · [Every error on one page](https://sandeepkomal.github.io/python_scripts/problems.html) · [All DevOps Nimbus tracks](https://sandeepkomal.github.io/devops-nimbus/)
+**[Open the learning site](https://sandeepkomal.github.io/devops-nimbus/python/)** · [Troubleshoot an error](https://sandeepkomal.github.io/devops-nimbus/python/#fix) · [Every error on one page](https://sandeepkomal.github.io/devops-nimbus/python/problems.html) · [All DevOps Nimbus tracks](https://sandeepkomal.github.io/devops-nimbus/)
 
 ## Contents
 
@@ -62,7 +62,7 @@ The one exception is [`scripts/aws/`](scripts/aws): AWS automation that needs bo
 ## Quick start
 
 ```bash
-git clone https://github.com/SandeepKomal/python_scripts.git && cd python_scripts
+git clone https://github.com/SandeepKomal/devops-nimbus.git && cd devops-nimbus/tracks/python
 python3 scripts/log_analyzer.py --help
 python3 -m venv .venv && .venv/bin/pip install --require-hashes -r requirements-aws.txt    # only for scripts/aws/
 .venv/bin/python scripts/aws/aws_inventory.py --region eu-west-1
@@ -150,11 +150,11 @@ The tests use botocore's Stubber, so they need no network and no AWS account.
 
 ## Troubleshooting
 
-The site's [Troubleshoot](https://sandeepkomal.github.io/python_scripts/#fix) tab explains what each error means, then lists its causes, most likely first, each with a read-only check that tells it apart and the fix for that cause, and how to prevent it, for common Python, database (MySQL, PostgreSQL, SQLite, SQLAlchemy), boto3 and personal-data errors; [`problems.html`](https://sandeepkomal.github.io/python_scripts/problems.html) has every entry on one page. Paste a whole traceback: it opens an answer only when the error's own line, code or wording matches an entry, and otherwise says it has no exact answer yet rather than guessing. [`site-tests/fix_corpus.json`](site-tests/fix_corpus.json) holds the real errors it is tested against; add yours there with a new entry.
+The site's [Troubleshoot](https://sandeepkomal.github.io/devops-nimbus/python/#fix) tab explains what each error means, then lists its causes, most likely first, each with a read-only check that tells it apart and the fix for that cause, and how to prevent it, for common Python, database (MySQL, PostgreSQL, SQLite, SQLAlchemy), boto3 and personal-data errors; [`problems.html`](https://sandeepkomal.github.io/devops-nimbus/python/problems.html) has every entry on one page. Paste a whole traceback: it opens an answer only when the error's own line, code or wording matches an entry, and otherwise says it has no exact answer yet rather than guessing. [`site-tests/fix_corpus.json`](site-tests/fix_corpus.json) holds the real errors it is tested against; add yours there with a new entry.
 
 ## Contributing
 
-Issues and pull requests are welcome in the [issue tracker](https://github.com/SandeepKomal/python_scripts/issues). Run the same checks as CI before you open one:
+Issues and pull requests are welcome in the [issue tracker](https://github.com/SandeepKomal/devops-nimbus/issues). Run the same checks as CI before you open one:
 
 ```bash
 python3 -m unittest discover -s tests -v
@@ -186,6 +186,6 @@ Python® is a registered trademark of the Python Software Foundation. Amazon Web
 
 **Sandeep Komal** · [github.com/SandeepKomal](https://github.com/SandeepKomal)
 
-Built and maintained with [DevopsNimbus](https://github.com/DevopsNimbus). See everyone who has contributed in the [contributors graph](https://github.com/SandeepKomal/python_scripts/graphs/contributors).
+Built and maintained with [DevopsNimbus](https://github.com/DevopsNimbus). See everyone who has contributed in the [contributors graph](https://github.com/SandeepKomal/devops-nimbus/graphs/contributors).
 
 If this helped you, a ⭐ on the repository helps others find it.

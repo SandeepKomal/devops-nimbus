@@ -2,22 +2,22 @@
 
 **DevSecOps, zero to on-call.** A defense-in-depth security pipeline built with GitHub Actions, and a free site that teaches DevSecOps by fixing leaked secrets, vulnerable dependencies and risky pipelines in the browser, for developers, DevOps engineers and security learners.
 
-[![Learning site](https://img.shields.io/badge/learn-DevOps%20Nimbus-1d1d1f)](https://sandeepkomal.github.io/DevSecOps/)
-[![CI](https://github.com/SandeepKomal/DevSecOps/actions/workflows/ci.yml/badge.svg)](https://github.com/SandeepKomal/DevSecOps/actions/workflows/ci.yml)
-[![Pages](https://github.com/SandeepKomal/DevSecOps/actions/workflows/pages.yml/badge.svg)](https://github.com/SandeepKomal/DevSecOps/actions/workflows/pages.yml)
+[![Learning site](https://img.shields.io/badge/learn-DevOps%20Nimbus-1d1d1f)](https://sandeepkomal.github.io/devops-nimbus/devsecops/)
+[![CI](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml/badge.svg)](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml)
+[![Pages](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml/badge.svg)](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml)
 [![DevSecOps](https://img.shields.io/badge/DevSecOps-shift%20left-000000?logo=owasp&logoColor=white)](https://owasp.org/www-project-devsecops-guideline/)
 [![Trivy](https://img.shields.io/badge/Trivy-scanning-1904DA?logo=trivy&logoColor=white)](https://trivy.dev/)
 [![CodeQL](https://img.shields.io/badge/CodeQL-SAST-2F363D?logo=github&logoColor=white)](https://codeql.github.com/docs/)
-[![Security](https://img.shields.io/badge/security-CodeQL%20%C2%B7%20Semgrep%20%C2%B7%20gitleaks%20%C2%B7%20Trivy%20%C2%B7%20Checkov%20%C2%B7%20zizmor%20%C2%B7%20Scorecard-2ea44f)](https://github.com/SandeepKomal/DevSecOps/security)
+[![Security](https://img.shields.io/badge/security-CodeQL%20%C2%B7%20Semgrep%20%C2%B7%20gitleaks%20%C2%B7%20Trivy%20%C2%B7%20Checkov%20%C2%B7%20zizmor%20%C2%B7%20Scorecard-2ea44f)](https://github.com/SandeepKomal/devops-nimbus/security)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![No trackers](https://img.shields.io/badge/site-no%20trackers%20%C2%B7%20no%20cookies-2ea44f)
-[![Contributions welcome](https://img.shields.io/badge/contributions-welcome-brightgreen)](https://github.com/SandeepKomal/DevSecOps/issues)
+[![Contributions welcome](https://img.shields.io/badge/contributions-welcome-brightgreen)](https://github.com/SandeepKomal/devops-nimbus/issues)
 ![Last commit](https://img.shields.io/github/last-commit/SandeepKomal/DevSecOps)
-[![GitHub stars](https://img.shields.io/github/stars/SandeepKomal/DevSecOps?style=social)](https://github.com/SandeepKomal/DevSecOps/stargazers)
-[![GitHub forks](https://img.shields.io/github/forks/SandeepKomal/DevSecOps?style=social)](https://github.com/SandeepKomal/DevSecOps/network/members)
+[![GitHub stars](https://img.shields.io/github/stars/SandeepKomal/DevSecOps?style=social)](https://github.com/SandeepKomal/devops-nimbus/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/SandeepKomal/DevSecOps?style=social)](https://github.com/SandeepKomal/devops-nimbus/network/members)
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/SandeepKomal/DevSecOps)
 
-**[Open the learning site](https://sandeepkomal.github.io/DevSecOps/)** · [Troubleshoot an error](https://sandeepkomal.github.io/DevSecOps/#doctor) · [Every error on one page](https://sandeepkomal.github.io/DevSecOps/problems.html) · [All DevOps Nimbus tracks](https://sandeepkomal.github.io/devops-nimbus/)
+**[Open the learning site](https://sandeepkomal.github.io/devops-nimbus/devsecops/)** · [Troubleshoot an error](https://sandeepkomal.github.io/devops-nimbus/devsecops/#doctor) · [Every error on one page](https://sandeepkomal.github.io/devops-nimbus/devsecops/problems.html) · [All DevOps Nimbus tracks](https://sandeepkomal.github.io/devops-nimbus/)
 
 ## Contents
 
@@ -63,15 +63,15 @@ node scripts/build-scenario-index.js  # after adding or renaming a scenario, qui
 ## What's in this repository
 
 A practical defense-in-depth DevSecOps reference repository built with GitHub Actions,
-and **DevOps Nimbus DevSecOps**, a free learning site built from it: https://sandeepkomal.github.io/DevSecOps/
+and **DevOps Nimbus DevSecOps**, a free learning site built from it: https://sandeepkomal.github.io/devops-nimbus/devsecops/
 
 ## Quick start
 
 Clone the repository and run the learning site's checks (Node.js, no install needed):
 
 ```bash
-git clone https://github.com/SandeepKomal/DevSecOps.git
-cd DevSecOps
+git clone https://github.com/SandeepKomal/devops-nimbus.git
+cd devops-nimbus/tracks/devsecops
 node tests/check_site_data.js && node tests/check_playground.js
 ```
 
@@ -172,15 +172,15 @@ Some workflows are conditional/manual because this is a security lab and may not
 
 ## Troubleshooting
 
-Paste a scanner finding or error message into [Troubleshoot](https://sandeepkomal.github.io/DevSecOps/#doctor) on the site, or search [every error on one page](https://sandeepkomal.github.io/DevSecOps/problems.html). Each entry says what the error means, then lists its causes, most likely first, each with a read-only check that proves it and the fix for that cause, and how to prevent it. Log prefixes, timestamps and names are ignored; an error from another tool gets "No exact answer for this error yet" rather than a guess. `tests/fix_search_corpus.js` holds the real-world errors the search is tested against.
+Paste a scanner finding or error message into [Troubleshoot](https://sandeepkomal.github.io/devops-nimbus/devsecops/#doctor) on the site, or search [every error on one page](https://sandeepkomal.github.io/devops-nimbus/devsecops/problems.html). Each entry says what the error means, then lists its causes, most likely first, each with a read-only check that proves it and the fix for that cause, and how to prevent it. Log prefixes, timestamps and names are ignored; an error from another tool gets "No exact answer for this error yet" rather than a guess. `tests/fix_search_corpus.js` holds the real-world errors the search is tested against.
 
 ## Contributing
 
-Contributions are welcome: open an [issue](https://github.com/SandeepKomal/DevSecOps/issues) or a pull request. Before you open one, run the site's checks from [Learn it in your browser](#learn-it-in-your-browser). Every pull request also runs the security workflows above, and they must stay green. Never commit real secrets; practice values must contain `PRACTICE`.
+Contributions are welcome: open an [issue](https://github.com/SandeepKomal/devops-nimbus/issues) or a pull request. Before you open one, run the site's checks from [Learn it in your browser](#learn-it-in-your-browser). Every pull request also runs the security workflows above, and they must stay green. Never commit real secrets; practice values must contain `PRACTICE`.
 
 ## Security
 
-To report a vulnerability, use [private vulnerability reporting](https://github.com/SandeepKomal/DevSecOps/security/advisories/new) rather than a public issue. The automated scanners listed under [Security coverage](#security-coverage) run in GitHub Actions (DAST and the AWS assessment are started by hand), and their SARIF results appear in the repository's Security tab. See [SECURITY.md](SECURITY.md).
+To report a vulnerability, use [private vulnerability reporting](https://github.com/SandeepKomal/devops-nimbus/security/advisories/new) rather than a public issue. The automated scanners listed under [Security coverage](#security-coverage) run in GitHub Actions (DAST and the AWS assessment are started by hand), and their SARIF results appear in the repository's Security tab. See [SECURITY.md](SECURITY.md).
 
 ## Privacy and cost
 
@@ -196,6 +196,6 @@ Product names are trademarks of their respective owners. This project is indepen
 
 **Sandeep Komal** · [github.com/SandeepKomal](https://github.com/SandeepKomal)
 
-Built and maintained with [DevopsNimbus](https://github.com/DevopsNimbus). See everyone who has contributed in the [contributors graph](https://github.com/SandeepKomal/DevSecOps/graphs/contributors).
+Built and maintained with [DevopsNimbus](https://github.com/DevopsNimbus). See everyone who has contributed in the [contributors graph](https://github.com/SandeepKomal/devops-nimbus/graphs/contributors).
 
 If this helped you, a ⭐ on the repository helps others find it.

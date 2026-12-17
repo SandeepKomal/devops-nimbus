@@ -3,7 +3,7 @@
 The commands you use every week, grouped by task. Add `-n <namespace>` to
 any of them, or set a default with
 `kubectl config set-context --current --namespace=<namespace>`.
-The [companion site](https://sandeepkomal.github.io/kubernetes-k8s/#cheats)
+The [companion site](https://sandeepkomal.github.io/devops-nimbus/kubernetes/#cheats)
 has a searchable version with copy buttons.
 
 ## Where am I?

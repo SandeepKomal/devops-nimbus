@@ -2,8 +2,8 @@
 "use strict";
 
 window.TRACK = {
-  repo: "https://github.com/SandeepKomal/Linux",
-  site: "https://sandeepkomal.github.io/Linux/",
+  repo: "https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/linux",
+  site: "https://sandeepkomal.github.io/devops-nimbus/linux/",
 
   // Each level: what you learn, a lab for a real Linux machine, the guide in
   // this repository that goes with it, and the playground scenarios that practise it.

@@ -2,21 +2,21 @@
 
 **Ansible, zero to on-call.** Practical playbooks and a free learning site with a simulated fleet, 43 incidents to fix and a 14-level path, for DevOps engineers learning to automate Linux hosts.
 
-[![Learning site](https://img.shields.io/badge/learn-DevOps%20Nimbus-1d1d1f)](https://sandeepkomal.github.io/Ansible/)
-[![CI](https://github.com/SandeepKomal/Ansible/actions/workflows/ci.yml/badge.svg)](https://github.com/SandeepKomal/Ansible/actions/workflows/ci.yml)
-[![Validation](https://github.com/SandeepKomal/Ansible/actions/workflows/ansible-validation.yml/badge.svg)](https://github.com/SandeepKomal/Ansible/actions/workflows/ansible-validation.yml)
-[![Pages](https://github.com/SandeepKomal/Ansible/actions/workflows/pages.yml/badge.svg)](https://github.com/SandeepKomal/Ansible/actions/workflows/pages.yml)
+[![Learning site](https://img.shields.io/badge/learn-DevOps%20Nimbus-1d1d1f)](https://sandeepkomal.github.io/devops-nimbus/ansible/)
+[![CI](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml/badge.svg)](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml)
+[![Validation](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml/badge.svg)](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml)
+[![Pages](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml/badge.svg)](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml)
 [![Ansible](https://img.shields.io/badge/Ansible-automation-EE0000?logo=ansible&logoColor=white)](https://docs.ansible.com/)
 [![YAML](https://img.shields.io/badge/YAML-configuration-CB171E?logo=yaml&logoColor=white)](https://yaml.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![No trackers](https://img.shields.io/badge/site-no%20trackers%20%C2%B7%20no%20cookies-2ea44f)
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-brightgreen)](CONTRIBUTING.md)
 ![Last commit](https://img.shields.io/github/last-commit/SandeepKomal/Ansible)
-[![GitHub stars](https://img.shields.io/github/stars/SandeepKomal/Ansible?style=social)](https://github.com/SandeepKomal/Ansible/stargazers)
-[![GitHub forks](https://img.shields.io/github/forks/SandeepKomal/Ansible?style=social)](https://github.com/SandeepKomal/Ansible/network/members)
+[![GitHub stars](https://img.shields.io/github/stars/SandeepKomal/Ansible?style=social)](https://github.com/SandeepKomal/devops-nimbus/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/SandeepKomal/Ansible?style=social)](https://github.com/SandeepKomal/devops-nimbus/network/members)
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/SandeepKomal/Ansible)
 
-**[Open the learning site](https://sandeepkomal.github.io/Ansible/)** · [Troubleshoot an error](https://sandeepkomal.github.io/Ansible/#doctor) · [Every error on one page](https://sandeepkomal.github.io/Ansible/problems.html) · [All DevOps Nimbus tracks](https://sandeepkomal.github.io/devops-nimbus/)
+**[Open the learning site](https://sandeepkomal.github.io/devops-nimbus/ansible/)** · [Troubleshoot an error](https://sandeepkomal.github.io/devops-nimbus/ansible/#doctor) · [Every error on one page](https://sandeepkomal.github.io/devops-nimbus/ansible/problems.html) · [All DevOps Nimbus tracks](https://sandeepkomal.github.io/devops-nimbus/)
 
 ## Contents
 
@@ -37,7 +37,7 @@
 
 ## Learn it in your browser
 
-The [DevOps Nimbus Ansible site](https://sandeepkomal.github.io/Ansible/) turns this repository into a free course:
+The [DevOps Nimbus Ansible site](https://sandeepkomal.github.io/devops-nimbus/ansible/) turns this repository into a free course:
 
 - **Playground:** 43 real incidents (UNREACHABLE hosts, missing sudo passwords, undefined variables, Vault, handlers that never fire, rolling updates that take every host down) on a simulated fleet, with real `ansible` and `ansible-playbook` output.
 - **Path:** 14 levels from the first ping to production, each with a lab that uses the playbooks in this repository.
@@ -185,8 +185,8 @@ Detailed guides are in [docs/](docs/).
 
 ## Troubleshooting
 
-- Paste an Ansible error into [Troubleshoot](https://sandeepkomal.github.io/Ansible/#doctor) on the learning site for its cause, how to confirm it, the fix and how to prevent it.
-- Every error is also on one plain page: [problems.html](https://sandeepkomal.github.io/Ansible/problems.html) (source: [site/problems.html](site/problems.html)).
+- Paste an Ansible error into [Troubleshoot](https://sandeepkomal.github.io/devops-nimbus/ansible/#doctor) on the learning site for its cause, how to confirm it, the fix and how to prevent it.
+- Every error is also on one plain page: [problems.html](https://sandeepkomal.github.io/devops-nimbus/ansible/problems.html) (source: [site/problems.html](site/problems.html)).
 - Setup and connection problems are covered in [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).
 
 ## Contributing
@@ -229,6 +229,6 @@ Ansible® is a registered trademark of Red Hat, Inc. This project is independent
 
 **Sandeep Komal** · [github.com/SandeepKomal](https://github.com/SandeepKomal)
 
-Built and maintained with [DevopsNimbus](https://github.com/DevopsNimbus). See everyone who has contributed in the [contributors graph](https://github.com/SandeepKomal/Ansible/graphs/contributors).
+Built and maintained with [DevopsNimbus](https://github.com/DevopsNimbus). See everyone who has contributed in the [contributors graph](https://github.com/SandeepKomal/devops-nimbus/graphs/contributors).
 
 If this helped you, a ⭐ on the repository helps others find it.

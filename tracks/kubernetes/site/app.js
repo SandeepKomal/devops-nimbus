@@ -72,7 +72,7 @@
   // Open a scenario in the playground, from anywhere on the site.
   function practise(id) { location.hash = "path"; show(); need("play").then(() => window.KQPlayground.load(id), () => {}); }
 
-  const levelUrl = (lv) => `${Q.repo}/tree/main/labs/${lv.slug}`;
+  const levelUrl = (lv) => `${Q.repo}/labs/${lv.slug}`;
   document.querySelectorAll("[data-repo]").forEach((a) => { a.href = Q.repo + a.dataset.repo; });
   $("#cta-start").href = Q.repo + "#installation";
   $("#cta-codespaces").href = "https://codespaces.new/SandeepKomal/kubernetes-k8s?quickstart=1";

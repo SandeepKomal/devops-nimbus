@@ -2,8 +2,8 @@
 "use strict";
 
 window.TRACK = {
-  repo: "https://github.com/SandeepKomal/AWS",
-  site: "https://sandeepkomal.github.io/AWS/",
+  repo: "https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/aws",
+  site: "https://sandeepkomal.github.io/devops-nimbus/aws/",
 
   // Each level: what you learn, a lab for a real (sandbox) account, the
   // repository notes that go with it, and the playground scenarios that practise it.

@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://sandeepkomal.github.io/python_scripts/sitemap.xml
+Sitemap: https://sandeepkomal.github.io/devops-nimbus/python/sitemap.xml

@@ -421,7 +421,7 @@
   function renderScripts() {
     const groups = [...new Set(Q.scripts.map((s) => s.group || "Standard library"))];
     $("#scripts-list").replaceChildren(...groups.flatMap((g) => [h("h3.stage-name.script-group", null, g), ...Q.scripts.filter((s) => (s.group || "Standard library") === g).map((s) => h("article.card.script", { id: "script-" + s.file.replace(".py", "").replace(/\W/g, "-") },
-      h("div.script-head", null, h("h3", null, s.title), h("a.mono.small", { href: `${Q.repo}/blob/main/scripts/${s.file}` }, "scripts/" + s.file)),
+      h("div.script-head", null, h("h3", null, s.title), h("a.mono.small", { href: `${Q.repo.replace("/tree/", "/blob/")}/scripts/${s.file}` }, "scripts/" + s.file)),
       h("p", null, s.what),
       h("h4", null, "Usage"),
       ...s.usage.map((u) => h("div.lab-cmd", null, h("code", null, u), copyButton(u))),

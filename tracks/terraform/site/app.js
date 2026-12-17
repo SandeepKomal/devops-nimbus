@@ -75,7 +75,7 @@
   const practise = (id) => {
     if (location.hash === "#play/" + id) { show(); withPg((p) => p.load(id)); } else location.hash = "play/" + id;
   };
-  const exampleUrl = (lv) => (lv.example ? `${Q.repo}/tree/main/${lv.example}` : null);
+  const exampleUrl = (lv) => (lv.example ? `${Q.repo}/${lv.example}` : null);
 
   document.querySelectorAll("[data-repo]").forEach((a) => { a.href = Q.repo + a.dataset.repo; });
 

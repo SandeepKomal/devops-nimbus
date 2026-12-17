@@ -2,10 +2,10 @@
 
 **Terraform, zero to on-call.** AWS infrastructure examples in Terraform and a free learning site with a `terraform` playground, 49 incidents and a 16-level path, for engineers learning infrastructure as code.
 
-[![Learning site](https://img.shields.io/badge/learn-DevOps%20Nimbus-1d1d1f)](https://sandeepkomal.github.io/Terraform-HashiCorp/)
-[![CI](https://github.com/SandeepKomal/Terraform-HashiCorp/actions/workflows/ci.yml/badge.svg)](https://github.com/SandeepKomal/Terraform-HashiCorp/actions/workflows/ci.yml)
-[![Terraform Checks](https://github.com/SandeepKomal/Terraform-HashiCorp/actions/workflows/terraform-checks.yml/badge.svg)](https://github.com/SandeepKomal/Terraform-HashiCorp/actions/workflows/terraform-checks.yml)
-[![Pages](https://github.com/SandeepKomal/Terraform-HashiCorp/actions/workflows/pages.yml/badge.svg)](https://github.com/SandeepKomal/Terraform-HashiCorp/actions/workflows/pages.yml)
+[![Learning site](https://img.shields.io/badge/learn-DevOps%20Nimbus-1d1d1f)](https://sandeepkomal.github.io/devops-nimbus/terraform/)
+[![CI](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml/badge.svg)](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml)
+[![Terraform Checks](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml/badge.svg)](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml)
+[![Pages](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml/badge.svg)](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml)
 [![Terraform](https://img.shields.io/badge/Terraform-IaC-844FBA?logo=terraform&logoColor=white)](https://developer.hashicorp.com/terraform/docs)
 [![AWS](https://img.shields.io/badge/AWS-provider-FF9900)](https://registry.terraform.io/providers/hashicorp/aws/latest/docs)
 [![Security](https://img.shields.io/badge/security-Trivy%20IaC%20scan-2ea44f)](.github/workflows/terraform-checks.yml)
@@ -13,11 +13,11 @@
 ![No trackers](https://img.shields.io/badge/site-no%20trackers%20%C2%B7%20no%20cookies-2ea44f)
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-brightgreen)](CONTRIBUTING.md)
 ![Last commit](https://img.shields.io/github/last-commit/SandeepKomal/Terraform-HashiCorp)
-[![GitHub stars](https://img.shields.io/github/stars/SandeepKomal/Terraform-HashiCorp?style=social)](https://github.com/SandeepKomal/Terraform-HashiCorp/stargazers)
-[![GitHub forks](https://img.shields.io/github/forks/SandeepKomal/Terraform-HashiCorp?style=social)](https://github.com/SandeepKomal/Terraform-HashiCorp/network/members)
+[![GitHub stars](https://img.shields.io/github/stars/SandeepKomal/Terraform-HashiCorp?style=social)](https://github.com/SandeepKomal/devops-nimbus/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/SandeepKomal/Terraform-HashiCorp?style=social)](https://github.com/SandeepKomal/devops-nimbus/network/members)
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/SandeepKomal/Terraform-HashiCorp)
 
-**[Open the learning site](https://sandeepkomal.github.io/Terraform-HashiCorp/)** · [Troubleshoot an error](https://sandeepkomal.github.io/Terraform-HashiCorp/#doctor) · [Every error on one page](https://sandeepkomal.github.io/Terraform-HashiCorp/problems.html) · [All DevOps Nimbus tracks](https://sandeepkomal.github.io/devops-nimbus/)
+**[Open the learning site](https://sandeepkomal.github.io/devops-nimbus/terraform/)** · [Troubleshoot an error](https://sandeepkomal.github.io/devops-nimbus/terraform/#doctor) · [Every error on one page](https://sandeepkomal.github.io/devops-nimbus/terraform/problems.html) · [All DevOps Nimbus tracks](https://sandeepkomal.github.io/devops-nimbus/)
 
 ## Contents
 
@@ -36,7 +36,7 @@
 
 ## Learn it in your browser
 
-**[DevOps Nimbus Terraform](https://sandeepkomal.github.io/Terraform-HashiCorp/)** is the free learning site for this repository, built from `site/`:
+**[DevOps Nimbus Terraform](https://sandeepkomal.github.io/devops-nimbus/terraform/)** is the free learning site for this repository, built from `site/`:
 
 - a **playground**: a `terraform` CLI in the browser over a modelled configuration, state and AWS account, with 49 incidents (state locks and recovery, drift, replacements, imports, modules, provider upgrades, API limits, tests, CI and security), each with hints and wrong moves that do not fix it;
 - an **HCL X-ray** that explains every line of a `.tf` file and flags risky settings;
@@ -129,8 +129,8 @@ For examples with required variables, create a local `terraform.tfvars` file. It
 
 ## Troubleshooting
 
-- Paste a Terraform error into [Troubleshoot](https://sandeepkomal.github.io/Terraform-HashiCorp/#doctor) on the learning site for its cause, how to confirm it and the fix.
-- Every error is also on one plain page: [problems.html](https://sandeepkomal.github.io/Terraform-HashiCorp/problems.html) (source: [site/problems.html](site/problems.html)).
+- Paste a Terraform error into [Troubleshoot](https://sandeepkomal.github.io/devops-nimbus/terraform/#doctor) on the learning site for its cause, how to confirm it and the fix.
+- Every error is also on one plain page: [problems.html](https://sandeepkomal.github.io/devops-nimbus/terraform/problems.html) (source: [site/problems.html](site/problems.html)).
 
 ## Contributing
 
@@ -182,6 +182,6 @@ Terraform® and HashiCorp® are trademarks of HashiCorp, Inc. This project is in
 
 **Sandeep Komal** · [github.com/SandeepKomal](https://github.com/SandeepKomal)
 
-Built and maintained with [DevopsNimbus](https://github.com/DevopsNimbus). See everyone who has contributed in the [contributors graph](https://github.com/SandeepKomal/Terraform-HashiCorp/graphs/contributors).
+Built and maintained with [DevopsNimbus](https://github.com/DevopsNimbus). See everyone who has contributed in the [contributors graph](https://github.com/SandeepKomal/devops-nimbus/graphs/contributors).
 
 If this helped you, a ⭐ on the repository helps others find it.

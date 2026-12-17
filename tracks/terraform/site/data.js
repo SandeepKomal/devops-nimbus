@@ -2,8 +2,8 @@
 "use strict";
 
 window.TRACK = {
-  repo: "https://github.com/SandeepKomal/Terraform-HashiCorp",
-  site: "https://sandeepkomal.github.io/Terraform-HashiCorp/",
+  repo: "https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/terraform",
+  site: "https://sandeepkomal.github.io/devops-nimbus/terraform/",
 
   // Each level: what you learn, then a lab in the playground and, where the
   // repository has one, an AWS example to run for real.

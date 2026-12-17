@@ -2,19 +2,19 @@
 
 **Docker, zero to on-call.** Practical Docker commands, Dockerfiles and Compose examples, plus a free browser site with a playground of real container incidents, for DevOps and cloud engineers learning containers.
 
-[![Learning site](https://img.shields.io/badge/learn-DevOps%20Nimbus-1d1d1f)](https://sandeepkomal.github.io/Docker/)
-[![CI](https://github.com/SandeepKomal/Docker/actions/workflows/ci.yml/badge.svg)](https://github.com/SandeepKomal/Docker/actions/workflows/ci.yml)
-[![Pages](https://github.com/SandeepKomal/Docker/actions/workflows/pages.yml/badge.svg)](https://github.com/SandeepKomal/Docker/actions/workflows/pages.yml)
+[![Learning site](https://img.shields.io/badge/learn-DevOps%20Nimbus-1d1d1f)](https://sandeepkomal.github.io/devops-nimbus/docker/)
+[![CI](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml/badge.svg)](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml)
+[![Pages](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml/badge.svg)](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml)
 [![Docker](https://img.shields.io/badge/Docker-containers-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![No trackers](https://img.shields.io/badge/site-no%20trackers%20%C2%B7%20no%20cookies-2ea44f)
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-brightgreen)](CONTRIBUTING.md)
 ![Last commit](https://img.shields.io/github/last-commit/SandeepKomal/Docker)
-[![GitHub stars](https://img.shields.io/github/stars/SandeepKomal/Docker?style=social)](https://github.com/SandeepKomal/Docker/stargazers)
-[![GitHub forks](https://img.shields.io/github/forks/SandeepKomal/Docker?style=social)](https://github.com/SandeepKomal/Docker/network/members)
+[![GitHub stars](https://img.shields.io/github/stars/SandeepKomal/Docker?style=social)](https://github.com/SandeepKomal/devops-nimbus/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/SandeepKomal/Docker?style=social)](https://github.com/SandeepKomal/devops-nimbus/network/members)
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/SandeepKomal/Docker)
 
-**[Open the learning site](https://sandeepkomal.github.io/Docker/)** · [Troubleshoot an error](https://sandeepkomal.github.io/Docker/#doctor) · [Every error on one page](https://sandeepkomal.github.io/Docker/problems.html) · [All DevOps Nimbus tracks](https://sandeepkomal.github.io/devops-nimbus/)
+**[Open the learning site](https://sandeepkomal.github.io/devops-nimbus/docker/)** · [Troubleshoot an error](https://sandeepkomal.github.io/devops-nimbus/docker/#doctor) · [Every error on one page](https://sandeepkomal.github.io/devops-nimbus/docker/problems.html) · [All DevOps Nimbus tracks](https://sandeepkomal.github.io/devops-nimbus/)
 
 ## Contents
 
@@ -40,10 +40,10 @@
 
 ## Learn it in your browser
 
-The [DevOps Nimbus Docker site](https://sandeepkomal.github.io/Docker/) (source in [`site/`](./site/)) turns this repository into a hands-on course:
+The [DevOps Nimbus Docker site](https://sandeepkomal.github.io/devops-nimbus/docker/) (source in [`site/`](./site/)) turns this repository into a hands-on course:
 
 - **Playground**: a `docker` CLI over a modelled engine with 46 real incidents, from a container that exits at once to OOM kills, Compose start order, registry limits and security hardening. Every scenario has its own link (`#play/<id>`).
-- **Troubleshoot**: paste an error message and get what it means, how to confirm it, the fix and how to prevent it. Every problem has its own link (`#fix/<id>`), and all of them are on one plain page, [problems.html](https://sandeepkomal.github.io/Docker/problems.html).
+- **Troubleshoot**: paste an error message and get what it means, how to confirm it, the fix and how to prevent it. Every problem has its own link (`#fix/<id>`), and all of them are on one plain page, [problems.html](https://sandeepkomal.github.io/devops-nimbus/docker/problems.html).
 - **Dockerfile X-ray**, a **quiz** for each of the 17 levels, a **cheat sheet** whose commands run in the playground, and an **architecture** diagram.
 - **Scoreboard**: a score, a skill radar, learning uptime and on-call shifts against the clock; **Download my progress** and **Load my progress** move it to another device.
 
@@ -235,7 +235,7 @@ Docker basics
 
 ## Troubleshooting
 
-- Paste an error into the site's [Troubleshoot](https://sandeepkomal.github.io/Docker/#doctor) tab, or browse [every error on one page](https://sandeepkomal.github.io/Docker/problems.html).
+- Paste an error into the site's [Troubleshoot](https://sandeepkomal.github.io/devops-nimbus/docker/#doctor) tab, or browse [every error on one page](https://sandeepkomal.github.io/devops-nimbus/docker/problems.html).
 - For diagnosing real containers, see [docs/troubleshooting.md](./docs/troubleshooting.md).
 
 ## Contributing
@@ -272,6 +272,6 @@ MIT. See [LICENSE](./LICENSE). Docker® is a trademark of Docker, Inc. This proj
 
 Cloud / DevOps Engineer focused on AWS, Kubernetes, Terraform, CI/CD, automation, and DevSecOps.
 
-Built and maintained with [DevopsNimbus](https://github.com/DevopsNimbus). See everyone who has contributed in the [contributors graph](https://github.com/SandeepKomal/Docker/graphs/contributors).
+Built and maintained with [DevopsNimbus](https://github.com/DevopsNimbus). See everyone who has contributed in the [contributors graph](https://github.com/SandeepKomal/devops-nimbus/graphs/contributors).
 
 If this repository helps you learn Docker or solve a containerization problem, consider giving it a **star**. It helps other engineers discover the material and motivates continued improvements.

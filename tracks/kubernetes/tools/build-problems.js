@@ -51,7 +51,7 @@ ${d.causes.map((c) => `          <li class="cause">
         ${list("ul", d.prevent, rich)}
         <p class="note"><strong>Now learn it:</strong> ${d.scenarios.length
           ? `break and fix it yourself in ${d.scenarios.map((id) => `<a href="./#play/${id}">${esc(titles[id])}</a>`).join(" · ")}`
-          : `paste the manifest into <a href="./#xray">YAML X-ray</a>, which explains each line and marks the fields it does not know`}, then take <a href="${Q.repo}/tree/main/labs/${lv.slug}">Level ${lv.id} · ${esc(lv.title)}</a> on a real cluster. <a href="./#fix/${d.id}">Open this in the interactive reference</a>.</p>
+          : `paste the manifest into <a href="./#xray">YAML X-ray</a>, which explains each line and marks the fields it does not know`}, then take <a href="${Q.repo}/labs/${lv.slug}">Level ${lv.id} · ${esc(lv.title)}</a> on a real cluster. <a href="./#fix/${d.id}">Open this in the interactive reference</a>.</p>
       </article>`;
   };
 
@@ -124,7 +124,7 @@ ${Q.doctorGroups.map(([name, statuses]) => `
   <footer class="foot">
     <div class="wrap foot-base">
       <p>© 2024–2026 Sandeep Komal Pothu and contributors.</p>
-      <p>Open source under the <a href="${Q.repo}/blob/main/LICENSE">MIT License</a>. Built with no trackers, no cookies and nothing loaded from other sites.</p>
+      <p>Open source under the <a href="${Q.repo.replace("/tree/", "/blob/")}/LICENSE">MIT License</a>. Built with no trackers, no cookies and nothing loaded from other sites.</p>
       <p class="foot-tm">Kubernetes® is a registered trademark of The Linux Foundation. This project is independent and not affiliated with the CNCF.</p>
     </div>
   </footer>

@@ -102,7 +102,7 @@ for (const page of [html, problems]) {
   assert.match(page, /default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'/);
 }
 assert.match(fs.readFileSync(path.join(root, "site/sitemap.xml"), "utf8"), new RegExp(Q.site.replace(/[./]/g, "\\$&") + "problems\\.html"));
-assert.match(fs.readFileSync(path.join(root, "site/robots.txt"), "utf8"), /Sitemap: https:\/\/sandeepkomal\.github\.io\/GitHub-Actions\/sitemap\.xml/);
+assert.match(fs.readFileSync(path.join(root, "site/robots.txt"), "utf8"), /Sitemap: https:\/\/sandeepkomal\.github\.io\/devops-nimbus\/github-actions\/sitemap\.xml/);
 // Nothing in the site reaches another origin or writes HTML from strings.
 for (const f of fs.readdirSync(path.join(root, "site")).filter((x) => /\.js$/.test(x))) {
   const src = fs.readFileSync(path.join(root, "site", f), "utf8");

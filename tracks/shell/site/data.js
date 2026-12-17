@@ -2,8 +2,8 @@
 "use strict";
 
 window.TRACK = {
-  repo: "https://github.com/SandeepKomal/Shell",
-  site: "https://sandeepkomal.github.io/Shell/",
+  repo: "https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/shell",
+  site: "https://sandeepkomal.github.io/devops-nimbus/shell/",
 
   // The hero: deploy.sh under the X-ray. [line, fixed line or null, "kind:note" or null]
   signature: [

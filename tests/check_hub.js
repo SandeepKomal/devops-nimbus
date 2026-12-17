@@ -15,11 +15,13 @@ for (const m of html.matchAll(/<(?:link|img|script)[^>]+(?:href|src)="([^"]+)"/g
   else if (!/^https?:/.test(m[1]) && !fs.existsSync(path.join(site, m[1]))) fail("missing file: " + m[1]);
 }
 
-const tracks = { linux: "Linux", shell: "Shell", python: "python_scripts", docker: "Docker",
-  kubernetes: "kubernetes-k8s", ansible: "Ansible", terraform: "Terraform-HashiCorp", aws: "AWS",
-  actions: "GitHub-Actions", devsecops: "DevSecOps" };
-for (const [id, repo] of Object.entries(tracks)) {
-  const base = `https://sandeepkomal.github.io/${repo}/`;
+// Card id -> the track's folder under tracks/, which is also its path on the site.
+const tracks = { linux: "linux", shell: "shell", python: "python", docker: "docker",
+  kubernetes: "kubernetes", ansible: "ansible", terraform: "terraform", aws: "aws",
+  actions: "github-actions", devsecops: "devsecops" };
+for (const [id, folder] of Object.entries(tracks)) {
+  const base = `https://sandeepkomal.github.io/devops-nimbus/${folder}/`;
+  if (!fs.existsSync(path.join(__dirname, "..", "tracks", folder, "site", "index.html"))) fail(`no site for ${id} in tracks/${folder}`);
   if (!html.includes(`class="card t-${id}"`)) fail(`no card for ${id}`);
   if (!html.includes(`href="${base}"`)) fail(`no link to ${base}`);
   if (!html.includes(`href="${base}problems.html"`)) fail(`no problems link for ${id}`);

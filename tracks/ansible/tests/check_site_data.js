@@ -77,7 +77,7 @@ assert.ok(html.includes(`with ${SCN.length} scenarios`), "index.html's descripti
 for (const tag of ['name="description"', 'property="og:title"', 'property="og:description"', 'rel="canonical"']) assert.ok(html.includes(tag), `index.html has ${tag}`);
 assert.ok(!/style="|\son[a-z]+="|<script>/.test(html), "no inline styles, handlers or scripts");
 const robots = fs.readFileSync(path.join(root, "site/robots.txt"), "utf8");
-assert.match(robots, /Sitemap: https:\/\/sandeepkomal\.github\.io\/Ansible\/sitemap\.xml/);
+assert.match(robots, /Sitemap: https:\/\/sandeepkomal\.github\.io\/devops-nimbus\/ansible\/sitemap\.xml/);
 assert.match(fs.readFileSync(path.join(root, "site/sitemap.xml"), "utf8"), /problems\.html/);
 
 // problems.html is generated; it must match the data.

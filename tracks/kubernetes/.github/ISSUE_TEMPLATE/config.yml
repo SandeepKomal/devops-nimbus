@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
   - name: Ask a question
-    url: https://github.com/SandeepKomal/kubernetes-k8s/discussions
+    url: https://github.com/SandeepKomal/devops-nimbus/discussions
     about: Stuck on a level or a Kubernetes concept? Ask in Discussions.

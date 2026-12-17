@@ -2,8 +2,8 @@
 "use strict";
 
 window.TRACK = {
-  repo: "https://github.com/SandeepKomal/GitHub-Actions",
-  site: "https://sandeepkomal.github.io/GitHub-Actions/",
+  repo: "https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/github-actions",
+  site: "https://sandeepkomal.github.io/devops-nimbus/github-actions/",
 
   // Each level: what you learn, and a lab in your own fork of this repository.
   levels: [

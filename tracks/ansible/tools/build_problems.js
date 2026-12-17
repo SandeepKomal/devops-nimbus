@@ -96,7 +96,7 @@ ${entries}
   </main>
   <footer class="foot">
     <div class="wrap foot-base">
-      <p>© 2024–2026 Sandeep Komal Pothu and contributors. Open source under the <a href="${Q.repo}/blob/main/LICENSE">MIT License</a>.</p>
+      <p>© 2024–2026 Sandeep Komal Pothu and contributors. Open source under the <a href="${Q.repo.replace("/tree/", "/blob/")}/LICENSE">MIT License</a>.</p>
       <p class="foot-tm">Ansible® is a registered trademark of Red Hat, Inc. This project is independent and not affiliated with Red Hat.</p>
     </div>
   </footer>

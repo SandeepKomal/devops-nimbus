@@ -187,9 +187,9 @@ assert.match(html, /id="forget"/, "a Clear it button");
 assert.strictEqual(problems, require(path.join(root, "tools/build_problems.js")).build(), "site/problems.html is current: run node tools/build_problems.js");
 assert.strictEqual(fs.readFileSync(path.join(root, "site/scenario-index.js"), "utf8"), require(path.join(root, "tools/build_problems.js")).scenarioIndex(), "site/scenario-index.js is current: run node tools/build_problems.js");
 for (const d of Q.doctor) assert.ok(problems.includes(`id="${d.id}"`) && problems.includes(d.error.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")), `problems.html has ${d.id} and its error text`);
-assert.match(fs.readFileSync(path.join(root, "site/robots.txt"), "utf8"), /Sitemap: https:\/\/sandeepkomal\.github\.io\/Shell\/sitemap\.xml/);
+assert.match(fs.readFileSync(path.join(root, "site/robots.txt"), "utf8"), /Sitemap: https:\/\/sandeepkomal\.github\.io\/devops-nimbus\/shell\/sitemap\.xml/);
 const sitemap = fs.readFileSync(path.join(root, "site/sitemap.xml"), "utf8");
-assert.ok(sitemap.includes("/Shell/</loc>") && sitemap.includes("/Shell/problems.html</loc>"), "sitemap lists the pages");
+assert.ok(sitemap.includes("/devops-nimbus/shell/</loc>") && sitemap.includes("/devops-nimbus/shell/problems.html</loc>"), "sitemap lists the pages");
 for (const f of fs.readdirSync(path.join(root, "site")).filter((x) => x.endsWith(".js"))) {
   const src = fs.readFileSync(path.join(root, "site", f), "utf8");
   assert.doesNotMatch(src, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|fetch\(|XMLHttpRequest|new Function/, `${f}: no HTML injection, eval or network calls`);

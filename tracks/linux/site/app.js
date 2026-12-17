@@ -83,7 +83,7 @@
     return ready[name] || (ready[name] = load(FEATURES[name]).then(() => { if (INIT[name]) INIT[name](); })
       .catch((e) => { delete ready[name]; throw e; }));
   }
-  const repoUrl = (p) => `${Q.repo}/blob/main/${p.split("/").map(encodeURIComponent).join("/")}`;
+  const repoUrl = (p) => `${Q.repo.replace("/tree/", "/blob/")}/${p.split("/").map(encodeURIComponent).join("/")}`;
 
   document.querySelectorAll("[data-repo]").forEach((a) => { a.href = Q.repo + a.dataset.repo; });
 

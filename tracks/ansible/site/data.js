@@ -2,8 +2,8 @@
 "use strict";
 
 window.TRACK = {
-  repo: "https://github.com/SandeepKomal/Ansible",
-  site: "https://sandeepkomal.github.io/Ansible/",
+  repo: "https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/ansible",
+  site: "https://sandeepkomal.github.io/devops-nimbus/ansible/",
 
   // Each level: what you learn, a lab on your own machine, the files in this
   // repository it uses, and the playground scenarios that practise it.
@@ -1472,7 +1472,7 @@ window.TRACK = {
     ["molecule test", "Create test instances, converge a role, check idempotency, destroy", "Quality and CI"],
     ["ansible-test sanity", "Collection sanity tests", "Quality and CI"],
     ["ansible-navigator run <playbook> -m stdout", "Run inside an execution environment container", "Quality and CI"],
-    ["ansible-pull -U https://github.com/SandeepKomal/Ansible.git playbooks/hello.yml", "Each host pulls and runs the playbook itself", "Quality and CI"],
+    ["ansible-pull -U https://github.com/SandeepKomal/devops-nimbus.git playbooks/hello.yml", "Each host pulls and runs the playbook itself", "Quality and CI"],
     ["ansible-console <group>", "An interactive shell over many hosts", "Quality and CI"],
     ["ansible-config init --disabled > ansible.cfg", "Write every setting, commented out", "Quality and CI"],
     ["pip install ansible-core==2.18.6", "Pin ansible-core in CI", "Quality and CI"]

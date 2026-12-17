@@ -4,19 +4,19 @@
 
 **Kubernetes, zero to on-call.** 22 deliberately broken levels you fix with `kubectl` on a local kind cluster, plus a free browser site with a playground of real incidents, for engineers learning Kubernetes or preparing for on-call.
 
-[![Learning site](https://img.shields.io/badge/learn-DevOps%20Nimbus-1d1d1f)](https://sandeepkomal.github.io/kubernetes-k8s/)
-[![CI](https://github.com/SandeepKomal/kubernetes-k8s/actions/workflows/ci.yml/badge.svg)](https://github.com/SandeepKomal/kubernetes-k8s/actions/workflows/ci.yml)
-[![Pages](https://github.com/SandeepKomal/kubernetes-k8s/actions/workflows/pages.yml/badge.svg)](https://github.com/SandeepKomal/kubernetes-k8s/actions/workflows/pages.yml)
+[![Learning site](https://img.shields.io/badge/learn-DevOps%20Nimbus-1d1d1f)](https://sandeepkomal.github.io/devops-nimbus/kubernetes/)
+[![CI](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml/badge.svg)](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml)
+[![Pages](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml/badge.svg)](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml)
 [![Kubernetes](https://img.shields.io/badge/Kubernetes-kind-326CE5?logo=kubernetes&logoColor=white)](https://kubernetes.io/docs/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![No trackers](https://img.shields.io/badge/site-no%20trackers%20%C2%B7%20no%20cookies-2ea44f)
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-brightgreen)](CONTRIBUTING.md)
 ![Last commit](https://img.shields.io/github/last-commit/SandeepKomal/kubernetes-k8s)
-[![GitHub stars](https://img.shields.io/github/stars/SandeepKomal/kubernetes-k8s?style=social)](https://github.com/SandeepKomal/kubernetes-k8s/stargazers)
-[![GitHub forks](https://img.shields.io/github/forks/SandeepKomal/kubernetes-k8s?style=social)](https://github.com/SandeepKomal/kubernetes-k8s/network/members)
+[![GitHub stars](https://img.shields.io/github/stars/SandeepKomal/kubernetes-k8s?style=social)](https://github.com/SandeepKomal/devops-nimbus/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/SandeepKomal/kubernetes-k8s?style=social)](https://github.com/SandeepKomal/devops-nimbus/network/members)
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/SandeepKomal/kubernetes-k8s)
 
-**[Open the learning site](https://sandeepkomal.github.io/kubernetes-k8s/)** · [Troubleshoot an error](https://sandeepkomal.github.io/kubernetes-k8s/#doctor) · [Every error on one page](https://sandeepkomal.github.io/kubernetes-k8s/problems.html) · [All DevOps Nimbus tracks](https://sandeepkomal.github.io/devops-nimbus/)
+**[Open the learning site](https://sandeepkomal.github.io/devops-nimbus/kubernetes/)** · [Troubleshoot an error](https://sandeepkomal.github.io/devops-nimbus/kubernetes/#doctor) · [Every error on one page](https://sandeepkomal.github.io/devops-nimbus/kubernetes/problems.html) · [All DevOps Nimbus tracks](https://sandeepkomal.github.io/devops-nimbus/)
 
 ## Contents
 
@@ -43,7 +43,7 @@
 
 [`site/`](site/) is a static web application that complements the levels.
 It is published with GitHub Pages at
-<https://sandeepkomal.github.io/kubernetes-k8s/>.
+<https://sandeepkomal.github.io/devops-nimbus/kubernetes/>.
 
 | Section | Description |
 | --- | --- |
@@ -114,8 +114,8 @@ Installation steps for each operating system are in
 ### Installation
 
 ```bash
-git clone https://github.com/SandeepKomal/kubernetes-k8s.git
-cd kubernetes-k8s
+git clone https://github.com/SandeepKomal/devops-nimbus.git
+cd devops-nimbus/tracks/kubernetes
 ./nimbus doctor
 ```
 
@@ -368,10 +368,10 @@ kubernetes-k8s/
 | The dashboard says the token is missing | Open the full link printed by `./nimbus ui`, including `#token=…` |
 | `cannot listen on 127.0.0.1:8765` | Another program uses the port: `./nimbus ui --port 8766` |
 
-For anything else, open an [issue](https://github.com/SandeepKomal/kubernetes-k8s/issues/new/choose)
+For anything else, open an [issue](https://github.com/SandeepKomal/devops-nimbus/issues/new/choose)
 with the output of `./nimbus check`, `kind version` and `kubectl version`.
 
-The companion site's [Troubleshoot](https://sandeepkomal.github.io/kubernetes-k8s/#doctor) page explains real-world errors one by one, and [every error on one page](https://sandeepkomal.github.io/kubernetes-k8s/problems.html) lists them all.
+The companion site's [Troubleshoot](https://sandeepkomal.github.io/devops-nimbus/kubernetes/#doctor) page explains real-world errors one by one, and [every error on one page](https://sandeepkomal.github.io/devops-nimbus/kubernetes/problems.html) lists them all.
 
 ## Contributing
 
@@ -410,6 +410,6 @@ under the same MIT License.
 
 Maintained by [Sandeep Komal](https://github.com/SandeepKomal).
 
-Built and maintained with [DevopsNimbus](https://github.com/DevopsNimbus). See everyone who has contributed in the [contributors graph](https://github.com/SandeepKomal/kubernetes-k8s/graphs/contributors).
+Built and maintained with [DevopsNimbus](https://github.com/DevopsNimbus). See everyone who has contributed in the [contributors graph](https://github.com/SandeepKomal/devops-nimbus/graphs/contributors).
 
 If this helped you, a ⭐ on the repository helps others find it.

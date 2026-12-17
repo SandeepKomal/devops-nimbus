@@ -9,8 +9,8 @@
   <meta property="og:site_name" content="DevOps Nimbus">
   <meta property="og:title" content="Kubernetes errors and how to fix them">
   <meta property="og:description" content="How to fix 66 common Kubernetes errors, from CrashLoopBackOff, ImagePullBackOff and Pending Pods to Forbidden and x509 certificate errors: the exact error text, the cause, the commands that confirm it, the fix and how to prevent it.">
-  <meta property="og:url" content="https://sandeepkomal.github.io/kubernetes-k8s/problems.html">
-  <link rel="canonical" href="https://sandeepkomal.github.io/kubernetes-k8s/problems.html">
+  <meta property="og:url" content="https://sandeepkomal.github.io/devops-nimbus/kubernetes/problems.html">
+  <link rel="canonical" href="https://sandeepkomal.github.io/devops-nimbus/kubernetes/problems.html">
   <title>Kubernetes errors and how to fix them · Kubernetes · DevOps Nimbus</title>
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -219,7 +219,7 @@ docker buildx imagetools inspect &lt;image&gt;:&lt;tag&gt;   # the node's archit
           <li>Deploy only tags your pipeline has just pushed, and fail the pipeline if the push fails.</li>
           <li>Attach pull Secrets to the namespace's ServiceAccount, so every Pod there gets them.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/image">ImagePullBackOff</a> · <a href="./#play/pullsecret">Private registry</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/01-crashing-pods">Level 01 · Pods that will not start</a> on a real cluster. <a href="./#fix/imagepullbackoff">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/image">ImagePullBackOff</a> · <a href="./#play/pullsecret">Private registry</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/01-crashing-pods">Level 01 · Pods that will not start</a> on a real cluster. <a href="./#fix/imagepullbackoff">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="createcontainerconfigerror" aria-labelledby="createcontainerconfigerror-title">
@@ -268,7 +268,7 @@ kubectl get configmap &lt;name&gt; -o yaml   # for a ConfigMap</code></pre>
           <li>Ship the ConfigMaps and Secrets in the same release as the Deployment that reads them.</li>
           <li>Mark optional references <code>optional: true</code>, and only those.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/configmap">Missing ConfigMap</a> · <a href="./#play/secretkey">Missing Secret key</a> · <a href="./#play/podsecurity">Pod Security</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/05-configmaps-and-secrets">Level 05 · Missing configuration</a> on a real cluster. <a href="./#fix/createcontainerconfigerror">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/configmap">Missing ConfigMap</a> · <a href="./#play/secretkey">Missing Secret key</a> · <a href="./#play/podsecurity">Pod Security</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/05-configmaps-and-secrets">Level 05 · Missing configuration</a> on a real cluster. <a href="./#fix/createcontainerconfigerror">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="starterror-128" aria-labelledby="starterror-128-title">
@@ -306,7 +306,7 @@ kubectl get configmap &lt;name&gt; -o yaml   # for a ConfigMap</code></pre>
           <li>Start the image with its real command in CI before deploying it.</li>
           <li>Prefer the image's own ENTRYPOINT over overriding command in the manifest.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/cmdtypo">Wrong command</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/01-crashing-pods">Level 01 · Pods that will not start</a> on a real cluster. <a href="./#fix/starterror-128">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/cmdtypo">Wrong command</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/01-crashing-pods">Level 01 · Pods that will not start</a> on a real cluster. <a href="./#fix/starterror-128">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="exec-format-error" aria-labelledby="exec-format-error-title">
@@ -352,7 +352,7 @@ docker buildx imagetools inspect &lt;image&gt;   # the node's architecture not u
           <li>Build images in CI, for every architecture you run, never from a laptop.</li>
           <li>Never push a single-architecture build over a multi-arch tag.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/arch">Wrong CPU architecture</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/01-crashing-pods">Level 01 · Pods that will not start</a> on a real cluster. <a href="./#fix/exec-format-error">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/arch">Wrong CPU architecture</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/01-crashing-pods">Level 01 · Pods that will not start</a> on a real cluster. <a href="./#fix/exec-format-error">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="init-container-stuck" aria-labelledby="init-container-stuck-title">
@@ -393,7 +393,7 @@ kubectl describe pod &lt;pod&gt;   # Init Containers: Last State, Exit Code</cod
           <li>Give wait loops a timeout and a log line that names what they wait for.</li>
           <li>Prefer retries in the app over init containers that block on other services.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/init">Init container</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/16-init-and-sidecar-containers">Level 16 · The menu never loads</a> on a real cluster. <a href="./#fix/init-container-stuck">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/init">Init container</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/16-init-and-sidecar-containers">Level 16 · The menu never loads</a> on a real cluster. <a href="./#fix/init-container-stuck">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="containercreating-stuck" aria-labelledby="containercreating-stuck-title">
@@ -433,7 +433,7 @@ kubectl get secrets,configmaps   # in the Pod's namespace: not listed = this cau
           <li>Deploy the objects a Pod mounts before, or together with, the Pod.</li>
           <li>Alert on Pods in ContainerCreating for more than a few minutes.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/secretvolume">Secret volume not found</a> · <a href="./#play/multiattach">Multi-Attach volume</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/14-boss-friday-incident">Level 14 · Boss level: the Friday night incident</a> on a real cluster. <a href="./#fix/containercreating-stuck">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/secretvolume">Secret volume not found</a> · <a href="./#play/multiattach">Multi-Attach volume</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/14-boss-friday-incident">Level 14 · Boss level: the Friday night incident</a> on a real cluster. <a href="./#fix/containercreating-stuck">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="multi-attach" aria-labelledby="multi-attach-title">
@@ -471,7 +471,7 @@ kubectl get secrets,configmaps   # in the Pod's namespace: not listed = this cau
           <li>Use StatefulSets for apps that own a disk.</li>
           <li>Never share one ReadWriteOnce claim between replicas.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/multiattach">Multi-Attach volume</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/08-persistent-storage">Level 08 · Data that survives</a> on a real cluster. <a href="./#fix/multi-attach">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/multiattach">Multi-Attach volume</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/08-persistent-storage">Level 08 · Data that survives</a> on a real cluster. <a href="./#fix/multi-attach">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="image-pull-rate-limit" aria-labelledby="image-pull-rate-limit-title">
@@ -516,7 +516,7 @@ kubectl get secrets,configmaps   # in the Pod's namespace: not listed = this cau
           <li>Mirror the public images you use into your own registry, and reference them by that name.</li>
           <li>Use imagePullPolicy IfNotPresent with immutable tags.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/ratelimit">Docker Hub rate limit</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/01-crashing-pods">Level 01 · Pods that will not start</a> on a real cluster. <a href="./#fix/image-pull-rate-limit">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/ratelimit">Docker Hub rate limit</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/01-crashing-pods">Level 01 · Pods that will not start</a> on a real cluster. <a href="./#fix/image-pull-rate-limit">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="apparmor-profile-not-found" aria-labelledby="apparmor-profile-not-found-title">
@@ -555,7 +555,7 @@ ssh &lt;node&gt; sudo aa-status | grep &lt;profile&gt;   # missing on those node
           <li>Install profiles with the node image or a DaemonSet, so every node has them at boot.</li>
           <li>Label the nodes that have the profile, and select them, if not all do.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/apparmor">AppArmor profile</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/17-pod-security">Level 17 · Rejected at the door</a> on a real cluster. <a href="./#fix/apparmor-profile-not-found">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/apparmor">AppArmor profile</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/17-pod-security">Level 17 · Rejected at the door</a> on a real cluster. <a href="./#fix/apparmor-profile-not-found">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="sandbox-cni-failed" aria-labelledby="sandbox-cni-failed-title">
@@ -603,7 +603,7 @@ sudo journalctl -u kubelet | grep -i cni</code></pre>
           <li>Alert when the CNI DaemonSet has fewer ready Pods than nodes.</li>
           <li>Upgrade the CNI plugin together with the cluster, and never edit /etc/cni/net.d by hand.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/nodenotready">Node NotReady</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/14-boss-friday-incident">Level 14 · Boss level: the Friday night incident</a> on a real cluster. <a href="./#fix/sandbox-cni-failed">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/nodenotready">Node NotReady</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/14-boss-friday-incident">Level 14 · Boss level: the Friday night incident</a> on a real cluster. <a href="./#fix/sandbox-cni-failed">Open this in the interactive reference</a>.</p>
       </article>
     </section>
 
@@ -655,7 +655,7 @@ kubectl logs &lt;pod&gt; --previous   # a clean shutdown, not an error</code></p
           <li>Make the app fail fast with a clear message when a required setting is missing.</li>
           <li>Run the image with production-like configuration in CI, and keep maxUnavailable low so a crashing rollout never takes every replica.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/crash">CrashLoopBackOff</a> · <a href="./#play/cmdtypo">Wrong command</a> · <a href="./#play/arch">Wrong CPU architecture</a> · <a href="./#play/liveness">Liveness probe</a> · <a href="./#play/startup">Slow start killed</a> · <a href="./#play/oom">OOMKilled</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/01-crashing-pods">Level 01 · Pods that will not start</a> on a real cluster. <a href="./#fix/crashloopbackoff">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/crash">CrashLoopBackOff</a> · <a href="./#play/cmdtypo">Wrong command</a> · <a href="./#play/arch">Wrong CPU architecture</a> · <a href="./#play/liveness">Liveness probe</a> · <a href="./#play/startup">Slow start killed</a> · <a href="./#play/oom">OOMKilled</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/01-crashing-pods">Level 01 · Pods that will not start</a> on a real cluster. <a href="./#fix/crashloopbackoff">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="liveness-probe-failed" aria-labelledby="liveness-probe-failed-title">
@@ -703,7 +703,7 @@ kubectl logs &lt;pod&gt; --previous   # ends while still starting up</code></pre
           <li>Let liveness check only the process itself; put dependency checks in readiness.</li>
           <li>Test probes against the image locally (<code>curl localhost:&lt;port&gt;&lt;path&gt;</code>) before shipping them.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/liveness">Liveness probe</a> · <a href="./#play/startup">Slow start killed</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/06-health-probes">Level 06 · Never ready, always restarting</a> on a real cluster. <a href="./#fix/liveness-probe-failed">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/liveness">Liveness probe</a> · <a href="./#play/startup">Slow start killed</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/06-health-probes">Level 06 · Never ready, always restarting</a> on a real cluster. <a href="./#fix/liveness-probe-failed">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="oomkilled" aria-labelledby="oomkilled-title">
@@ -759,7 +759,7 @@ kubectl describe pod &lt;pod&gt;   # an annotation saying LimitRanger set the li
           <li>Size limits from measured peaks (<code>kubectl top pod</code>, a VPA recommendation) with headroom.</li>
           <li>Alert on container restarts with reason OOMKilled, and on memory close to its limit.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/oom">OOMKilled</a> · <a href="./#play/limitrange">OOMKilled, no limit set</a> · <a href="./#play/vpa">VPA recommendation</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/07-resources-and-quotas">Level 07 · Stuck in Pending</a> on a real cluster. <a href="./#fix/oomkilled">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/oom">OOMKilled</a> · <a href="./#play/limitrange">OOMKilled, no limit set</a> · <a href="./#play/vpa">VPA recommendation</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/07-resources-and-quotas">Level 07 · Stuck in Pending</a> on a real cluster. <a href="./#fix/oomkilled">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="not-ready" aria-labelledby="not-ready-title">
@@ -801,7 +801,7 @@ kubectl logs &lt;pod&gt;   # if the app logs requests, the probe's show up here<
           <li>Give every app a cheap readiness endpoint, and test it in CI.</li>
           <li>Watch for Pods that stay unready; they shrink capacity without any restart.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/probe">Readiness probe</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/06-health-probes">Level 06 · Never ready, always restarting</a> on a real cluster. <a href="./#fix/not-ready">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/probe">Readiness probe</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/06-health-probes">Level 06 · Never ready, always restarting</a> on a real cluster. <a href="./#fix/not-ready">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="config-not-reloaded" aria-labelledby="config-not-reloaded-title">
@@ -847,7 +847,7 @@ kubectl exec &lt;pod&gt; -- printenv &lt;KEY&gt;   # a ConfigMap value: still th
           <li>Put a hash of the config in a Pod template annotation (Helm and Kustomize can), so a config change rolls out by itself.</li>
           <li>Or use immutable, versioned ConfigMaps (menu-config-v2) and change the reference.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/cmreload">ConfigMap not reloaded</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/05-configmaps-and-secrets">Level 05 · Missing configuration</a> on a real cluster. <a href="./#fix/config-not-reloaded">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/cmreload">ConfigMap not reloaded</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/05-configmaps-and-secrets">Level 05 · Missing configuration</a> on a real cluster. <a href="./#fix/config-not-reloaded">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="secret-encoded-twice" aria-labelledby="secret-encoded-twice-title">
@@ -892,7 +892,7 @@ kubectl exec &lt;pod&gt; -- printenv &lt;KEY&gt;   # a ConfigMap value: still th
           <li>Put plain values under stringData, base64 only under data, and use <code>echo -n</code> when encoding.</li>
           <li>Create Secrets from files or a secret manager, not by hand.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/base64twice">Secret encoded twice</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/05-configmaps-and-secrets">Level 05 · Missing configuration</a> on a real cluster. <a href="./#fix/secret-encoded-twice">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/base64twice">Secret encoded twice</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/05-configmaps-and-secrets">Level 05 · Missing configuration</a> on a real cluster. <a href="./#fix/secret-encoded-twice">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="read-only-filesystem" aria-labelledby="read-only-filesystem-title">
@@ -924,7 +924,7 @@ kubectl get deploy &lt;name&gt; -o yaml   # readOnlyRootFilesystem: true, no vol
           <li>Find the paths an image writes before hardening it, by running it with a read-only root locally.</li>
           <li>Prefer images built to run read-only and as non-root.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/readonlyroot">Read-only root breaks nginx</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/17-pod-security">Level 17 · Rejected at the door</a> on a real cluster. <a href="./#fix/read-only-filesystem">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/readonlyroot">Read-only root breaks nginx</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/17-pod-security">Level 17 · Rejected at the door</a> on a real cluster. <a href="./#fix/read-only-filesystem">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="evicted" aria-labelledby="evicted-title">
@@ -966,7 +966,7 @@ kubectl get pod &lt;pod&gt; -o jsonpath='{.status.message}'   # low on resource:
           <li>Set requests (and ephemeral-storage limits) so critical Pods are not BestEffort.</li>
           <li>Alert on node disk use well before the kubelet's eviction threshold.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/diskpressure">Node DiskPressure</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/07-resources-and-quotas">Level 07 · Stuck in Pending</a> on a real cluster. <a href="./#fix/evicted">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/diskpressure">Node DiskPressure</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/07-resources-and-quotas">Level 07 · Stuck in Pending</a> on a real cluster. <a href="./#fix/evicted">Open this in the interactive reference</a>.</p>
       </article>
     </section>
 
@@ -1025,7 +1025,7 @@ kubectl get node &lt;node&gt; -o jsonpath='{.status.allocatable.pods}'</code></p
           <li>Set requests from measured use (<code>kubectl top pods</code>, a VPA recommendation) rather than guesses.</li>
           <li>Alert on Pods that stay Pending for more than a few minutes, and on nodes running out of allocatable memory.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/pending">Pending</a> · <a href="./#play/nodeselector">Node selector</a> · <a href="./#play/taint">Untolerated taint</a> · <a href="./#play/maxpods">Too many pods</a> · <a href="./#play/pvc">PVC Pending</a> · <a href="./#play/scheduler">Scheduler down</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/07-resources-and-quotas">Level 07 · Stuck in Pending</a> on a real cluster. <a href="./#fix/pending">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/pending">Pending</a> · <a href="./#play/nodeselector">Node selector</a> · <a href="./#play/taint">Untolerated taint</a> · <a href="./#play/maxpods">Too many pods</a> · <a href="./#play/pvc">PVC Pending</a> · <a href="./#play/scheduler">Scheduler down</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/07-resources-and-quotas">Level 07 · Stuck in Pending</a> on a real cluster. <a href="./#fix/pending">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="pending-no-events" aria-labelledby="pending-no-events-title">
@@ -1065,7 +1065,7 @@ kubectl -n kube-system logs kube-scheduler-&lt;node&gt;   # the startup error</c
           <li>Back up the control-plane manifests before editing them, and change one thing at a time.</li>
           <li>Alert on control-plane Pods that are not Running.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/scheduler">Scheduler down</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/14-boss-friday-incident">Level 14 · Boss level: the Friday night incident</a> on a real cluster. <a href="./#fix/pending-no-events">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/scheduler">Scheduler down</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/14-boss-friday-incident">Level 14 · Boss level: the Friday night incident</a> on a real cluster. <a href="./#fix/pending-no-events">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="pending-anti-affinity" aria-labelledby="pending-anti-affinity-title">
@@ -1104,7 +1104,7 @@ kubectl get deploy &lt;name&gt; -o yaml | grep -A8 podAntiAffinity   # requiredD
           <li>Use hard anti-affinity only when two replicas on one node is really unacceptable.</li>
           <li>Remember drains and node failures: a hard rule with replicas equal to nodes cannot reschedule.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/antiaffinity">Anti-affinity blocks scaling</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/12-scheduling">Level 12 · The GPU node</a> on a real cluster. <a href="./#fix/pending-anti-affinity">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/antiaffinity">Anti-affinity blocks scaling</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/12-scheduling">Level 12 · The GPU node</a> on a real cluster. <a href="./#fix/pending-anti-affinity">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="pending-preemption" aria-labelledby="pending-preemption-title">
@@ -1150,7 +1150,7 @@ kubectl get pods -A -o custom-columns=NAME:.metadata.name,PRIORITY:.spec.priorit
           <li>Give critical services a higher PriorityClass than batch work from day one.</li>
           <li>Use ResourceQuotas per priority class so batch work cannot fill the cluster.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/priority">Critical Pod can't schedule</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/07-resources-and-quotas">Level 07 · Stuck in Pending</a> on a real cluster. <a href="./#fix/pending-preemption">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/priority">Critical Pod can't schedule</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/07-resources-and-quotas">Level 07 · Stuck in Pending</a> on a real cluster. <a href="./#fix/pending-preemption">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="pvc-pending" aria-labelledby="pvc-pending-title">
@@ -1200,7 +1200,7 @@ kubectl get pvc &lt;name&gt; -o jsonpath='{.spec.accessModes}'</code></pre>
           <li>Keep one default StorageClass in every cluster, and the same class names across environments.</li>
           <li>Claims cannot change class later: choose it before the first deploy.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/pvc">PVC Pending</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/08-persistent-storage">Level 08 · Data that survives</a> on a real cluster. <a href="./#fix/pvc-pending">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/pvc">PVC Pending</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/08-persistent-storage">Level 08 · Data that survives</a> on a real cluster. <a href="./#fix/pvc-pending">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="no-space-left" aria-labelledby="no-space-left-title">
@@ -1245,7 +1245,7 @@ kubectl get pvc &lt;name&gt; -o jsonpath='{.spec.accessModes}'</code></pre>
           <li>Use StorageClasses with allowVolumeExpansion: true.</li>
           <li>Alert on kubelet_volume_stats_used_bytes above 80% of capacity.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/volumefull">Volume full</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/08-persistent-storage">Level 08 · Data that survives</a> on a real cluster. <a href="./#fix/no-space-left">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/volumefull">Volume full</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/08-persistent-storage">Level 08 · Data that survives</a> on a real cluster. <a href="./#fix/no-space-left">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="daemonset-missing-node" aria-labelledby="daemonset-missing-node-title">
@@ -1286,7 +1286,7 @@ kubectl get node &lt;node&gt; --show-labels   # the label missing</code></pre>
           <li>Give node agents tolerations for every taint you use, including control-plane ones if they belong there.</li>
           <li>Alert when a DaemonSet's DESIRED count differs from the number of nodes it should cover.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/daemonset">DaemonSet missing a node</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/19-daemonsets">Level 19 · One agent per node</a> on a real cluster. <a href="./#fix/daemonset-missing-node">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/daemonset">DaemonSet missing a node</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/19-daemonsets">Level 19 · One agent per node</a> on a real cluster. <a href="./#fix/daemonset-missing-node">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="statefulset-stuck" aria-labelledby="statefulset-stuck-title">
@@ -1328,7 +1328,7 @@ kubectl get svc &lt;serviceName&gt;   # NotFound</code></pre>
           <li>Give StatefulSets a readiness probe that passes as soon as the Pod can serve.</li>
           <li>Test a scale-up from zero in staging.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/statefulset">StatefulSet stuck at 0</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/15-statefulsets">Level 15 · Every replica is the same, except it is not</a> on a real cluster. <a href="./#fix/statefulset-stuck">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/statefulset">StatefulSet stuck at 0</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/15-statefulsets">Level 15 · Every replica is the same, except it is not</a> on a real cluster. <a href="./#fix/statefulset-stuck">Open this in the interactive reference</a>.</p>
       </article>
     </section>
 
@@ -1372,7 +1372,7 @@ kubectl get pods -l &lt;key&gt;=&lt;value&gt;   # the Service's selector exactly
           <li>Generate the selector and the Pod labels from one value (a Helm value, a Kustomize label).</li>
           <li>Alert on Services with zero ready endpoints.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/service">No endpoints</a> · <a href="./#play/probe">Readiness probe</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/02-labels-and-selectors">Level 02 · The Service that routes nowhere</a> on a real cluster. <a href="./#fix/service-no-endpoints">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/service">No endpoints</a> · <a href="./#play/probe">Readiness probe</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/02-labels-and-selectors">Level 02 · The Service that routes nowhere</a> on a real cluster. <a href="./#fix/service-no-endpoints">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="connection-refused" aria-labelledby="connection-refused-title">
@@ -1420,7 +1420,7 @@ kubectl exec &lt;pod&gt; -- wget -qO- -T 2 http://&lt;pod-ip&gt;:&lt;container-p
           <li>Name container ports and use the name as targetPort, so a port change cannot break the Service.</li>
           <li>Add NetworkPolicies together with the allow rules each app needs, and test them in CI.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/svcport">Wrong targetPort</a> · <a href="./#play/netpol">NetworkPolicy</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/11-network-policies">Level 11 · Everyone can reach the database</a> on a real cluster. <a href="./#fix/connection-refused">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/svcport">Wrong targetPort</a> · <a href="./#play/netpol">NetworkPolicy</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/11-network-policies">Level 11 · Everyone can reach the database</a> on a real cluster. <a href="./#fix/connection-refused">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="intermittent-failures" aria-labelledby="intermittent-failures-title">
@@ -1458,7 +1458,7 @@ kubectl exec &lt;pod&gt; -- wget -qO- -T 2 http://&lt;pod-ip&gt;:&lt;container-p
           <li>Give canaries their own label (track=canary) and select it explicitly.</li>
           <li>Watch error rates per Pod, not only per Service.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/canary">Canary leaking</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/02-labels-and-selectors">Level 02 · The Service that routes nowhere</a> on a real cluster. <a href="./#fix/intermittent-failures">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/canary">Canary leaking</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/02-labels-and-selectors">Level 02 · The Service that routes nowhere</a> on a real cluster. <a href="./#fix/intermittent-failures">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="dns-resolution" aria-labelledby="dns-resolution-title">
@@ -1501,7 +1501,7 @@ kubectl exec &lt;pod&gt; -- nslookup kubernetes.default   # times out too: this 
           <li>Ship a DNS allow rule with every default-deny egress policy.</li>
           <li>Run at least two CoreDNS replicas with a PodDisruptionBudget.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/dns">DNS across namespaces</a> · <a href="./#play/coredns">CoreDNS down</a> · <a href="./#play/dnsegress">Egress lockdown breaks DNS</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/04-services-and-dns">Level 04 · Connection refused</a> on a real cluster. <a href="./#fix/dns-resolution">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/dns">DNS across namespaces</a> · <a href="./#play/coredns">CoreDNS down</a> · <a href="./#play/dnsegress">Egress lockdown breaks DNS</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/04-services-and-dns">Level 04 · Connection refused</a> on a real cluster. <a href="./#fix/dns-resolution">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="ingress-404-503" aria-labelledby="ingress-404-503-title">
@@ -1551,7 +1551,7 @@ kubectl get endpointslices -l kubernetes.io/service-name=&lt;backend-svc&gt;</co
           <li>Test each Ingress with curl and its Host header in CI or a smoke test after deploy.</li>
           <li>Keep the Ingress, Service and Deployment in one release so names and ports stay in step.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/ingress404">Ingress 404</a> · <a href="./#play/ingress503">Ingress 503</a> · <a href="./#play/pathtype">Ingress path too exact</a> · <a href="./#play/rewrite">Ingress path not rewritten</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/04-services-and-dns">Level 04 · Connection refused</a> on a real cluster. <a href="./#fix/ingress-404-503">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/ingress404">Ingress 404</a> · <a href="./#play/ingress503">Ingress 503</a> · <a href="./#play/pathtype">Ingress path too exact</a> · <a href="./#play/rewrite">Ingress path not rewritten</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/04-services-and-dns">Level 04 · Connection refused</a> on a real cluster. <a href="./#fix/ingress-404-503">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="ingress-fake-certificate" aria-labelledby="ingress-fake-certificate-title">
@@ -1599,7 +1599,7 @@ kubectl -n ingress-nginx logs deploy/ingress-nginx-controller | grep &lt;secret&
           <li>Issue certificates automatically (cert-manager) and alert on their expiry.</li>
           <li>Test HTTPS for each host after deploy: <code>curl -v https://&lt;host&gt;/</code>.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/ingresstls">Ingress TLS</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/04-services-and-dns">Level 04 · Connection refused</a> on a real cluster. <a href="./#fix/ingress-fake-certificate">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/ingresstls">Ingress TLS</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/04-services-and-dns">Level 04 · Connection refused</a> on a real cluster. <a href="./#fix/ingress-fake-certificate">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="httproute-not-accepted" aria-labelledby="httproute-not-accepted-title">
@@ -1658,7 +1658,7 @@ kubectl get referencegrant -A</code></pre>
           <li>Check every route's Accepted condition after deploy.</li>
           <li>Document which namespaces each shared Gateway accepts routes from.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/gateway">Gateway API route</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/04-services-and-dns">Level 04 · Connection refused</a> on a real cluster. <a href="./#fix/httproute-not-accepted">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/gateway">Gateway API route</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/04-services-and-dns">Level 04 · Connection refused</a> on a real cluster. <a href="./#fix/httproute-not-accepted">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="loadbalancer-pending" aria-labelledby="loadbalancer-pending-title">
@@ -1698,7 +1698,7 @@ curl http://&lt;node-ip&gt;:&lt;nodePort&gt;/   # works: only the load balancer 
           <li>Use an Ingress or Gateway with one load balancer for many Services.</li>
           <li>Keep cloud-only Service types out of local overlays.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/lbpending">LoadBalancer pending</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/04-services-and-dns">Level 04 · Connection refused</a> on a real cluster. <a href="./#fix/loadbalancer-pending">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/lbpending">LoadBalancer pending</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/04-services-and-dns">Level 04 · Connection refused</a> on a real cluster. <a href="./#fix/loadbalancer-pending">Open this in the interactive reference</a>.</p>
       </article>
     </section>
 
@@ -1755,7 +1755,7 @@ kubectl get ns &lt;ns&gt; --show-labels   # pod-security.kubernetes.io/enforce</
           <li>Run <code>kubectl apply --dry-run=server</code> in CI against a namespace with the same Pod Security level and quota.</li>
           <li>Alert on Deployments whose available replicas stay below the desired count.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/podsecurity">Pod Security</a> · <a href="./#play/quota">Quota exceeded</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/17-pod-security">Level 17 · Rejected at the door</a> on a real cluster. <a href="./#fix/replicaset-failedcreate">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/podsecurity">Pod Security</a> · <a href="./#play/quota">Quota exceeded</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/17-pod-security">Level 17 · Rejected at the door</a> on a real cluster. <a href="./#fix/replicaset-failedcreate">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="rollout-stuck" aria-labelledby="rollout-stuck-title">
@@ -1789,7 +1789,7 @@ kubectl describe rs &lt;new-replicaset&gt;   # FailedCreate</code></pre>
           <li>Set progressDeadlineSeconds and fail the pipeline when <code>kubectl rollout status</code> fails.</li>
           <li>Use readiness probes, so a bad version never receives traffic.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/rollout">Bad rollout</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/03-rollouts-and-rollbacks">Level 03 · A deploy went wrong</a> on a real cluster. <a href="./#fix/rollout-stuck">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/rollout">Bad rollout</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/03-rollouts-and-rollbacks">Level 03 · A deploy went wrong</a> on a real cluster. <a href="./#fix/rollout-stuck">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="rollout-paused" aria-labelledby="rollout-paused-title">
@@ -1829,7 +1829,7 @@ kubectl get deploy &lt;name&gt; -o jsonpath='{.spec.paused}'   # true</code></pr
           <li>Resume in the same runbook step that paused, and note pauses in the incident channel.</li>
           <li>Alert on Deployments paused for more than an hour.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/paused">Rollout paused</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/03-rollouts-and-rollbacks">Level 03 · A deploy went wrong</a> on a real cluster. <a href="./#fix/rollout-paused">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/paused">Rollout paused</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/03-rollouts-and-rollbacks">Level 03 · A deploy went wrong</a> on a real cluster. <a href="./#fix/rollout-paused">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="helm-release-failed" aria-labelledby="helm-release-failed-title">
@@ -1870,7 +1870,7 @@ kubectl get pods   # new Pods failing</code></pre>
           <li>Run <code>helm template</code> and <code>helm lint</code> in CI, and upgrade with <code>--wait --atomic</code> (<code>--rollback-on-failure</code> in Helm 4) so a failure rolls back on its own.</li>
           <li>Change Helm-managed objects only through Helm.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/helm">Helm failed upgrade</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/18-kustomize-overlays">Level 18 · One app, many environments</a> on a real cluster. <a href="./#fix/helm-release-failed">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/helm">Helm failed upgrade</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/18-kustomize-overlays">Level 18 · One app, many environments</a> on a real cluster. <a href="./#fix/helm-release-failed">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="job-backofflimitexceeded" aria-labelledby="job-backofflimitexceeded-title">
@@ -1916,7 +1916,7 @@ kubectl logs job/&lt;name&gt;   # the task's error (or kubectl logs &lt;pod&gt;)
           <li>Alert on failed Jobs, and keep failed Pods (or ship their logs) so the cause can be read.</li>
           <li>Use podFailurePolicy to stop retrying errors that will never succeed.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/job">Failed Job</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/09-jobs-and-cronjobs">Level 09 · The cleanup that never ran</a> on a real cluster. <a href="./#fix/job-backofflimitexceeded">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/job">Failed Job</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/09-jobs-and-cronjobs">Level 09 · The cleanup that never ran</a> on a real cluster. <a href="./#fix/job-backofflimitexceeded">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="cronjob-not-running" aria-labelledby="cronjob-not-running-title">
@@ -1964,7 +1964,7 @@ kubectl get jobs   # one Running for days</code></pre>
           <li>Alert when a CronJob's last successful time is older than its schedule allows.</li>
           <li>Give every CronJob an activeDeadlineSeconds and a timeZone.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/cronjob">CronJob not running</a> · <a href="./#play/cronhung">CronJob blocked by a hung Job</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/09-jobs-and-cronjobs">Level 09 · The cleanup that never ran</a> on a real cluster. <a href="./#fix/cronjob-not-running">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/cronjob">CronJob not running</a> · <a href="./#play/cronhung">CronJob blocked by a hung Job</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/09-jobs-and-cronjobs">Level 09 · The cleanup that never ran</a> on a real cluster. <a href="./#fix/cronjob-not-running">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="hpa-unknown" aria-labelledby="hpa-unknown-title">
@@ -2013,7 +2013,7 @@ kubectl top pods   # error: Metrics API not available</code></pre>
           <li>Require requests on every container (a LimitRange, or an admission policy).</li>
           <li>Alert on HPAs with a ScalingActive condition of False.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/hpa">HPA not scaling</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/13-autoscaling">Level 13 · Ready for the dinner rush</a> on a real cluster. <a href="./#fix/hpa-unknown">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/hpa">HPA not scaling</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/13-autoscaling">Level 13 · Ready for the dinner rush</a> on a real cluster. <a href="./#fix/hpa-unknown">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="vpa-no-change" aria-labelledby="vpa-no-change-title">
@@ -2055,7 +2055,7 @@ kubectl top pods   # error: Metrics API not available</code></pre>
           <li>Do not let a VPA in Auto mode and an HPA on CPU or memory control the same Deployment.</li>
           <li>Review recommendations regularly, even in Off mode, and copy them into the manifests.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/vpa">VPA recommendation</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/13-autoscaling">Level 13 · Ready for the dinner rush</a> on a real cluster. <a href="./#fix/vpa-no-change">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/vpa">VPA recommendation</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/13-autoscaling">Level 13 · Ready for the dinner rush</a> on a real cluster. <a href="./#fix/vpa-no-change">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="stale-image-tag" aria-labelledby="stale-image-tag-title">
@@ -2094,7 +2094,7 @@ docker buildx imagetools inspect &lt;image&gt;   # Digest: what the tag points t
           <li>Tag every build with a version or commit and never reuse a tag; deploy by that tag or by digest.</li>
           <li>Block :latest in production with an admission policy.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/stalelatest">Old code on :latest</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/03-rollouts-and-rollbacks">Level 03 · A deploy went wrong</a> on a real cluster. <a href="./#fix/stale-image-tag">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/stalelatest">Old code on :latest</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/03-rollouts-and-rollbacks">Level 03 · A deploy went wrong</a> on a real cluster. <a href="./#fix/stale-image-tag">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="terminating-forever" aria-labelledby="terminating-forever-title">
@@ -2133,7 +2133,7 @@ docker buildx imagetools inspect &lt;image&gt;   # Digest: what the tag points t
           <li>Uninstall operators only after deleting the objects they finalize.</li>
           <li>Handle SIGTERM in the app and keep terminationGracePeriodSeconds short.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/finalizer">Stuck Terminating</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/14-boss-friday-incident">Level 14 · Boss level: the Friday night incident</a> on a real cluster. <a href="./#fix/terminating-forever">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/finalizer">Stuck Terminating</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/14-boss-friday-incident">Level 14 · Boss level: the Friday night incident</a> on a real cluster. <a href="./#fix/terminating-forever">Open this in the interactive reference</a>.</p>
       </article>
     </section>
 
@@ -2185,7 +2185,7 @@ docker ps --filter name=control-plane   # kind: node container not running</code
           <li>Show the current context in your shell prompt, and keep one kubeconfig per cluster.</li>
           <li>Monitor the API server's /readyz endpoint, so you hear it is down before kubectl tells you.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/context">Wrong namespace</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/00-hello-cluster">Level 00 · Hello, cluster</a> on a real cluster. <a href="./#fix/api-server-unreachable">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/context">Wrong namespace</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/00-hello-cluster">Level 00 · Hello, cluster</a> on a real cluster. <a href="./#fix/api-server-unreachable">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="x509-unknown-authority" aria-labelledby="x509-unknown-authority-title">
@@ -2232,7 +2232,7 @@ openssl s_client -connect &lt;host&gt;:6443 &lt;/dev/null 2&gt;/dev/null | opens
           <li>Export a fresh kubeconfig every time a cluster is recreated, and keep one file per cluster.</li>
           <li>Plan the API server's names before you build: <code>kubeadm init --control-plane-endpoint &lt;name&gt; --apiserver-cert-extra-sans &lt;name&gt;</code>.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/certs">Certificates expired</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/14-boss-friday-incident">Level 14 · Boss level: the Friday night incident</a> on a real cluster. <a href="./#fix/x509-unknown-authority">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/certs">Certificates expired</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/14-boss-friday-incident">Level 14 · Boss level: the Friday night incident</a> on a real cluster. <a href="./#fix/x509-unknown-authority">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="yaml-parse-error" aria-labelledby="yaml-parse-error-title">
@@ -2279,7 +2279,7 @@ error: error parsing deploy.yaml: error converting YAML to JSON: yaml: line 23: 
           <li>Use an editor that shows indentation and tabs, and run a YAML linter such as yamllint in CI.</li>
           <li>Check manifests with <code>kubectl apply --dry-run=server -f</code> in CI, before they reach a cluster.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> paste the manifest into <a href="./#xray">YAML X-ray</a>, which explains each line and marks the fields it does not know, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/00-hello-cluster">Level 00 · Hello, cluster</a> on a real cluster. <a href="./#fix/yaml-parse-error">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> paste the manifest into <a href="./#xray">YAML X-ray</a>, which explains each line and marks the fields it does not know, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/00-hello-cluster">Level 00 · Hello, cluster</a> on a real cluster. <a href="./#fix/yaml-parse-error">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="unknown-field" aria-labelledby="unknown-field-title">
@@ -2325,7 +2325,7 @@ Error from server (BadRequest): error when creating &quot;deploy.yaml&quot;: Dep
           <li>Validate manifests in CI with <code>kubectl apply --dry-run=server</code>, or against the schema with a tool such as kubeconform.</li>
           <li>Use an editor with the Kubernetes schema, so unknown fields are marked as you type.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> paste the manifest into <a href="./#xray">YAML X-ray</a>, which explains each line and marks the fields it does not know, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/00-hello-cluster">Level 00 · Hello, cluster</a> on a real cluster. <a href="./#fix/unknown-field">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> paste the manifest into <a href="./#xray">YAML X-ray</a>, which explains each line and marks the fields it does not know, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/00-hello-cluster">Level 00 · Hello, cluster</a> on a real cluster. <a href="./#fix/unknown-field">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="no-matches-for-kind" aria-labelledby="no-matches-for-kind-title">
@@ -2365,7 +2365,7 @@ kubectl version   # Server Version</code></pre>
           <li>Before upgrading a cluster, apply your manifests and charts with <code>kubectl apply --dry-run=server</code> against a cluster on the new version.</li>
           <li>Install CRDs separately from, and before, the resources that use them.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> paste the manifest into <a href="./#xray">YAML X-ray</a>, which explains each line and marks the fields it does not know, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/20-custom-resources">Level 20 · Teaching Kubernetes a new word</a> on a real cluster. <a href="./#fix/no-matches-for-kind">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> paste the manifest into <a href="./#xray">YAML X-ray</a>, which explains each line and marks the fields it does not know, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/20-custom-resources">Level 20 · Teaching Kubernetes a new word</a> on a real cluster. <a href="./#fix/no-matches-for-kind">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="field-immutable" aria-labelledby="field-immutable-title">
@@ -2412,7 +2412,7 @@ kubectl diff -f deploy.yaml   # the selector in the diff: this cause</code></pre
           <li>Choose selectors once, and keep version or release labels out of them: put those only on the Pod template.</li>
           <li>Give each Job run its own name (generateName, or a CronJob), so a run is always a new object.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/job">Failed Job</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/09-jobs-and-cronjobs">Level 09 · The cleanup that never ran</a> on a real cluster. <a href="./#fix/field-immutable">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/job">Failed Job</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/09-jobs-and-cronjobs">Level 09 · The cleanup that never ran</a> on a real cluster. <a href="./#fix/field-immutable">Open this in the interactive reference</a>.</p>
       </article>
     </section>
 
@@ -2461,7 +2461,7 @@ error: You must be logged in to the server (the server has asked for the client 
           <li>Prefer short-lived credentials from an exec plugin or OIDC over certificates copied by hand, and know how to refresh them.</li>
           <li>Upgrade kubeadm clusters at least once a year, which renews their certificates.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/csr">New user access</a> · <a href="./#play/certs">Certificates expired</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/10-rbac-least-privilege">Level 10 · Too much access</a> on a real cluster. <a href="./#fix/unauthorized">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/csr">New user access</a> · <a href="./#play/certs">Certificates expired</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/10-rbac-least-privilege">Level 10 · Too much access</a> on a real cluster. <a href="./#fix/unauthorized">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="forbidden-403" aria-labelledby="forbidden-403-title">
@@ -2515,7 +2515,7 @@ kubectl auth whoami   # for a person: who the API server thinks you are</code></
           <li>Write Roles per app with the verbs it needs, and test them with <code>kubectl auth can-i</code> in CI.</li>
           <li>Avoid wildcard verbs and resources; they grant future resources too.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/rbac">RBAC forbidden</a> · <a href="./#play/csr">New user access</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/10-rbac-least-privilege">Level 10 · Too much access</a> on a real cluster. <a href="./#fix/forbidden-403">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/rbac">RBAC forbidden</a> · <a href="./#play/csr">New user access</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/10-rbac-least-privilege">Level 10 · Too much access</a> on a real cluster. <a href="./#fix/forbidden-403">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="no-resources-found" aria-labelledby="no-resources-found-title">
@@ -2554,7 +2554,7 @@ Error from server (NotFound): deployments.apps &quot;orders&quot; not found</cod
           <li>Show the context and namespace in your shell prompt.</li>
           <li>Set metadata.namespace in manifests, or always apply with -n, so objects land where you expect.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/context">Wrong namespace</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/00-hello-cluster">Level 00 · Hello, cluster</a> on a real cluster. <a href="./#fix/no-resources-found">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/context">Wrong namespace</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/00-hello-cluster">Level 00 · Hello, cluster</a> on a real cluster. <a href="./#fix/no-resources-found">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="admission-policy-denied" aria-labelledby="admission-policy-denied-title">
@@ -2593,7 +2593,7 @@ kubectl get validatingadmissionpolicybinding   # validationActions</code></pre>
           <li>Roll out new policies in Warn or Audit mode before Deny.</li>
           <li>Run <code>kubectl apply --dry-run=server</code> in CI, so policy denials fail the pipeline.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/registry">Untrusted registry</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/21-boss-production-hardening">Level 21 · Final boss: ready for production</a> on a real cluster. <a href="./#fix/admission-policy-denied">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/registry">Untrusted registry</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/21-boss-production-hardening">Level 21 · Final boss: ready for production</a> on a real cluster. <a href="./#fix/admission-policy-denied">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="webhook-failed" aria-labelledby="webhook-failed-title">
@@ -2633,7 +2633,7 @@ kubectl get networkpolicy -n &lt;ns&gt;</code></pre>
           <li>Run webhooks with two or more replicas and a PodDisruptionBudget.</li>
           <li>Never let a webhook with failurePolicy Fail select its own namespace or kube-system.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/webhook">Admission webhook down</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/21-boss-production-hardening">Level 21 · Final boss: ready for production</a> on a real cluster. <a href="./#fix/webhook-failed">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/webhook">Admission webhook down</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/21-boss-production-hardening">Level 21 · Final boss: ready for production</a> on a real cluster. <a href="./#fix/webhook-failed">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="image-vulnerabilities" aria-labelledby="image-vulnerabilities-title">
@@ -2672,7 +2672,7 @@ trivy image &lt;image&gt; --severity HIGH,CRITICAL   # findings in OS packages w
           <li>Fail CI on critical findings: <code>trivy image --exit-code 1 --severity CRITICAL &lt;image&gt;</code>.</li>
           <li>Rebuild images on a schedule, so base image fixes reach production.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/trivy">Vulnerable image</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/21-boss-production-hardening">Level 21 · Final boss: ready for production</a> on a real cluster. <a href="./#fix/image-vulnerabilities">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/trivy">Vulnerable image</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/21-boss-production-hardening">Level 21 · Final boss: ready for production</a> on a real cluster. <a href="./#fix/image-vulnerabilities">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="secrets-unencrypted" aria-labelledby="secrets-unencrypted-title">
@@ -2711,7 +2711,7 @@ k8s  v1  Secret  payments-api  kitchen  Opaque</code></pre>
           <li>Turn on encryption at rest when you build the cluster, and keep the key out of etcd backups.</li>
           <li>Restrict who can read etcd and its backups as tightly as the Secrets themselves.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/encryption">Encryption at rest</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/21-boss-production-hardening">Level 21 · Final boss: ready for production</a> on a real cluster. <a href="./#fix/secrets-unencrypted">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/encryption">Encryption at rest</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/21-boss-production-hardening">Level 21 · Final boss: ready for production</a> on a real cluster. <a href="./#fix/secrets-unencrypted">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="audit-who-deleted" aria-labelledby="audit-who-deleted-title">
@@ -2751,7 +2751,7 @@ kubectl auth can-i --list --as=&lt;user&gt;   # what that identity may do</code>
           <li>Turn on audit logging with a policy that records at least Metadata for Secrets and RBAC objects.</li>
           <li>Give automation its own ServiceAccounts with narrow Roles, never shared admin rights.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/audit">Audit log</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/21-boss-production-hardening">Level 21 · Final boss: ready for production</a> on a real cluster. <a href="./#fix/audit-who-deleted">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/audit">Audit log</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/21-boss-production-hardening">Level 21 · Final boss: ready for production</a> on a real cluster. <a href="./#fix/audit-who-deleted">Open this in the interactive reference</a>.</p>
       </article>
     </section>
 
@@ -2808,7 +2808,7 @@ ssh &lt;node&gt; 'sudo systemctl status kubelet containerd; sudo journalctl -u k
           <li>Run every app with at least two replicas spread across nodes, so one node does not take it down.</li>
           <li>Alert on node conditions (Ready, MemoryPressure, DiskPressure) before the node fails.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/nodenotready">Node NotReady</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/14-boss-friday-incident">Level 14 · Boss level: the Friday night incident</a> on a real cluster. <a href="./#fix/node-notready">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/nodenotready">Node NotReady</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/14-boss-friday-incident">Level 14 · Boss level: the Friday night incident</a> on a real cluster. <a href="./#fix/node-notready">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="drain-blocked-pdb" aria-labelledby="drain-blocked-pdb-title">
@@ -2841,7 +2841,7 @@ kubectl describe pdb &lt;name&gt;   # Current below Desired</code></pre>
           <li>Never set minAvailable equal to the replica count, and never 1 on a single-replica app.</li>
           <li>Check <code>kubectl get pdb -A</code> for ALLOWED DISRUPTIONS 0 before maintenance.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/drain">Drain blocked</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/13-autoscaling">Level 13 · Ready for the dinner rush</a> on a real cluster. <a href="./#fix/drain-blocked-pdb">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/drain">Drain blocked</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/13-autoscaling">Level 13 · Ready for the dinner rush</a> on a real cluster. <a href="./#fix/drain-blocked-pdb">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="certificate-expired" aria-labelledby="certificate-expired-title">
@@ -2889,7 +2889,7 @@ echo | openssl s_client -connect &lt;host&gt;:6443 2&gt;/dev/null | openssl x509
           <li>Upgrade the cluster at least once a year; kubeadm renews certificates on upgrade.</li>
           <li>Alert 30 days before expiry, for example from <code>kubeadm certs check-expiration</code> in a scheduled job.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/certs">Certificates expired</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/14-boss-friday-incident">Level 14 · Boss level: the Friday night incident</a> on a real cluster. <a href="./#fix/certificate-expired">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/certs">Certificates expired</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/14-boss-friday-incident">Level 14 · Boss level: the Friday night incident</a> on a real cluster. <a href="./#fix/certificate-expired">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="kubeadm-upgrade-fails" aria-labelledby="kubeadm-upgrade-fails-title">
@@ -2938,7 +2938,7 @@ apt-cache madison kubeadm   # no 1.34 versions</code></pre>
           <li>Follow the fixed order: kubeadm, control plane, then each node's kubelet and kubectl.</li>
           <li>Keep the packages held, so a routine apt upgrade never changes them.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/kubeadm">kubeadm upgrade</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/14-boss-friday-incident">Level 14 · Boss level: the Friday night incident</a> on a real cluster. <a href="./#fix/kubeadm-upgrade-fails">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/kubeadm">kubeadm upgrade</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/14-boss-friday-incident">Level 14 · Boss level: the Friday night incident</a> on a real cluster. <a href="./#fix/kubeadm-upgrade-fails">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="kubelet-upgrade-notready" aria-labelledby="kubelet-upgrade-notready-title">
@@ -2979,7 +2979,7 @@ cat /var/lib/kubelet/kubeadm-flags.env   # flags kubeadm passes to the kubelet</
           <li>Upgrade the control plane before any kubelet.</li>
           <li>Drain each node before its kubelet upgrade, and do one node at a time.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/kubeadm">kubeadm upgrade</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/14-boss-friday-incident">Level 14 · Boss level: the Friday night incident</a> on a real cluster. <a href="./#fix/kubelet-upgrade-notready">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/kubeadm">kubeadm upgrade</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/14-boss-friday-incident">Level 14 · Boss level: the Friday night incident</a> on a real cluster. <a href="./#fix/kubelet-upgrade-notready">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="etcd-snapshot-fails" aria-labelledby="etcd-snapshot-fails-title">
@@ -3019,7 +3019,7 @@ ls /etc/kubernetes/pki/etcd   # ca.crt, server.crt, server.key</code></pre>
           <li>Schedule snapshots, copy them off the node, and test a restore regularly.</li>
           <li>Alert when the newest snapshot is older than a day.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/etcd">etcd backup</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/14-boss-friday-incident">Level 14 · Boss level: the Friday night incident</a> on a real cluster. <a href="./#fix/etcd-snapshot-fails">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/etcd">etcd backup</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/14-boss-friday-incident">Level 14 · Boss level: the Friday night incident</a> on a real cluster. <a href="./#fix/etcd-snapshot-fails">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="etcd-restore" aria-labelledby="etcd-restore-title">
@@ -3059,7 +3059,7 @@ sudo crictl logs &lt;etcd-container&gt;   # the data dir error</code></pre>
           <li>Practise the restore before you need it, on a test cluster.</li>
           <li>Keep snapshots off the node, with their date in the file name.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/etcdrestore">etcd restore</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/14-boss-friday-incident">Level 14 · Boss level: the Friday night incident</a> on a real cluster. <a href="./#fix/etcd-restore">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/etcdrestore">etcd restore</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/14-boss-friday-incident">Level 14 · Boss level: the Friday night incident</a> on a real cluster. <a href="./#fix/etcd-restore">Open this in the interactive reference</a>.</p>
       </article>
 
       <article class="card problem" id="namespace-terminating" aria-labelledby="namespace-terminating-title">
@@ -3098,7 +3098,7 @@ kubectl api-resources --verbs=list --namespaced -o name | xargs -n 1 kubectl get
           <li>Delete custom resources before uninstalling the operator that owns them.</li>
           <li>Remove broken APIServices (<code>kubectl get apiservice</code> shows False) so namespaces can be emptied.</li>
         </ul>
-        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/nsstuck">Namespace stuck Terminating</a>, then take <a href="https://github.com/SandeepKomal/kubernetes-k8s/tree/main/labs/00-hello-cluster">Level 00 · Hello, cluster</a> on a real cluster. <a href="./#fix/namespace-terminating">Open this in the interactive reference</a>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/nsstuck">Namespace stuck Terminating</a>, then take <a href="https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes/labs/00-hello-cluster">Level 00 · Hello, cluster</a> on a real cluster. <a href="./#fix/namespace-terminating">Open this in the interactive reference</a>.</p>
       </article>
     </section>
   </main>
@@ -3106,7 +3106,7 @@ kubectl api-resources --verbs=list --namespaced -o name | xargs -n 1 kubectl get
   <footer class="foot">
     <div class="wrap foot-base">
       <p>© 2024–2026 Sandeep Komal Pothu and contributors.</p>
-      <p>Open source under the <a href="https://github.com/SandeepKomal/kubernetes-k8s/blob/main/LICENSE">MIT License</a>. Built with no trackers, no cookies and nothing loaded from other sites.</p>
+      <p>Open source under the <a href="https://github.com/SandeepKomal/devops-nimbus/blob/main/tracks/kubernetes/LICENSE">MIT License</a>. Built with no trackers, no cookies and nothing loaded from other sites.</p>
       <p class="foot-tm">Kubernetes® is a registered trademark of The Linux Foundation. This project is independent and not affiliated with the CNCF.</p>
     </div>
   </footer>

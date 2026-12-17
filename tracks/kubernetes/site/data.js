@@ -2,8 +2,8 @@
 "use strict";
 
 window.TRACK = {
-  repo: "https://github.com/SandeepKomal/kubernetes-k8s",
-  site: "https://sandeepkomal.github.io/kubernetes-k8s/",
+  repo: "https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes",
+  site: "https://sandeepkomal.github.io/devops-nimbus/kubernetes/",
 
   levels: [
     { id: "00", slug: "00-hello-cluster", title: "Hello, cluster", topic: "Pods and kubectl", stage: "Foundations" },

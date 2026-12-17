@@ -85,7 +85,7 @@
       known.map((id) => h("button.chip", { type: "button", onclick: () => practise(id) }, titles[id]))) : null;
   };
 
-  const repoUrl = (p) => `${Q.repo}/${/\.[a-z]+$|^Docker Networks$/.test(p) ? "blob" : "tree"}/main/${p.split("/").map(encodeURIComponent).join("/")}`;
+  const repoUrl = (p) => `${/\.[a-z]+$|^Docker Networks$/.test(p) ? Q.repo.replace("/tree/", "/blob/") : Q.repo}/${p.split("/").map(encodeURIComponent).join("/")}`;
   document.querySelectorAll("[data-repo]").forEach((a) => { a.href = Q.repo + a.dataset.repo; });
 
   // --- tabs ----------------------------------------------------------------

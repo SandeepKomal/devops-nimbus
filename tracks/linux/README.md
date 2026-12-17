@@ -2,19 +2,19 @@
 
 **Linux, zero to on-call.** A command reference and a free browser site with simulated Ubuntu and Rocky Linux servers and real incidents to fix, for DevOps, cloud and SRE engineers learning Linux.
 
-[![Learning site](https://img.shields.io/badge/learn-DevOps%20Nimbus-1d1d1f)](https://sandeepkomal.github.io/Linux/)
-[![CI](https://github.com/SandeepKomal/Linux/actions/workflows/ci.yml/badge.svg)](https://github.com/SandeepKomal/Linux/actions/workflows/ci.yml)
-[![Pages](https://github.com/SandeepKomal/Linux/actions/workflows/pages.yml/badge.svg)](https://github.com/SandeepKomal/Linux/actions/workflows/pages.yml)
+[![Learning site](https://img.shields.io/badge/learn-DevOps%20Nimbus-1d1d1f)](https://sandeepkomal.github.io/devops-nimbus/linux/)
+[![CI](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml/badge.svg)](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml)
+[![Pages](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml/badge.svg)](https://github.com/SandeepKomal/devops-nimbus/actions/workflows/tracks.yml)
 [![Linux](https://img.shields.io/badge/Linux-commands-FCC624?logo=linux&logoColor=black)](https://www.kernel.org/doc/html/latest/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![No trackers](https://img.shields.io/badge/site-no%20trackers%20%C2%B7%20no%20cookies-2ea44f)
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-brightgreen)](CONTRIBUTING.md)
 ![Last commit](https://img.shields.io/github/last-commit/SandeepKomal/Linux)
-[![GitHub stars](https://img.shields.io/github/stars/SandeepKomal/Linux?style=social)](https://github.com/SandeepKomal/Linux/stargazers)
-[![GitHub forks](https://img.shields.io/github/forks/SandeepKomal/Linux?style=social)](https://github.com/SandeepKomal/Linux/network/members)
+[![GitHub stars](https://img.shields.io/github/stars/SandeepKomal/Linux?style=social)](https://github.com/SandeepKomal/devops-nimbus/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/SandeepKomal/Linux?style=social)](https://github.com/SandeepKomal/devops-nimbus/network/members)
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/SandeepKomal/Linux)
 
-**[Open the learning site](https://sandeepkomal.github.io/Linux/)** · [Troubleshoot an error](https://sandeepkomal.github.io/Linux/#doctor) · [Every error on one page](https://sandeepkomal.github.io/Linux/problems.html) · [All DevOps Nimbus tracks](https://sandeepkomal.github.io/devops-nimbus/)
+**[Open the learning site](https://sandeepkomal.github.io/devops-nimbus/linux/)** · [Troubleshoot an error](https://sandeepkomal.github.io/devops-nimbus/linux/#doctor) · [Every error on one page](https://sandeepkomal.github.io/devops-nimbus/linux/problems.html) · [All DevOps Nimbus tracks](https://sandeepkomal.github.io/devops-nimbus/)
 
 ## Contents
 
@@ -34,11 +34,11 @@
 
 ## Learn it in your browser
 
-**[Open DevOps Nimbus Linux](https://sandeepkomal.github.io/Linux/)**, a free site that runs in your browser, with nothing to install and no account:
+**[Open DevOps Nimbus Linux](https://sandeepkomal.github.io/devops-nimbus/linux/)**, a free site that runs in your browser, with nothing to install and no account:
 
 - **Playground**: simulated Ubuntu 24.04 and Rocky Linux 9 servers with 60 real incidents to fix (permission denied, disk full but du finds nothing, services that will not start, DNS, firewalls, SELinux, LVM, NFS, sudoers, emergency mode, OOM kills, cron jobs that never run). Real commands, real error messages, three hints each.
 - **Path**: 17 levels from your first `ls` to incident response, each with a lab for a real machine.
-- **Troubleshoot**: paste an error message and get the cause, how to confirm it, the fix and how to prevent it. Also as plain HTML: [problems.html](https://sandeepkomal.github.io/Linux/problems.html).
+- **Troubleshoot**: paste an error message and get the cause, how to confirm it, the fix and how to prevent it. Also as plain HTML: [problems.html](https://sandeepkomal.github.io/devops-nimbus/linux/problems.html).
 - **Unit file X-ray**: paste a systemd unit or a crontab to see every line explained and the risky ones flagged.
 - **Quiz**, **cheat sheet** and an interactive **Linux internals** diagram.
 - **Scoreboard**: a score, a skill radar, learning uptime and on-call shifts against the clock; **Download my progress** and **Load my progress** move it to another device.
@@ -112,7 +112,7 @@ Linux basics
 
 ## Troubleshooting
 
-- Paste an error into the site's [Troubleshoot](https://sandeepkomal.github.io/Linux/#doctor) tab, or browse [every error on one page](https://sandeepkomal.github.io/Linux/problems.html).
+- Paste an error into the site's [Troubleshoot](https://sandeepkomal.github.io/devops-nimbus/linux/#doctor) tab, or browse [every error on one page](https://sandeepkomal.github.io/devops-nimbus/linux/problems.html).
 - For a step-by-step diagnosis of a real server, see [docs/troubleshooting.md](./docs/troubleshooting.md).
 
 ## Contributing
@@ -147,6 +147,6 @@ MIT. See [LICENSE](./LICENSE). Linux® is the registered trademark of Linus Torv
 
 Cloud / DevOps Engineer focused on AWS, Kubernetes, Terraform, CI/CD, automation, and DevSecOps.
 
-Built and maintained with [DevopsNimbus](https://github.com/DevopsNimbus). See everyone who has contributed in the [contributors graph](https://github.com/SandeepKomal/Linux/graphs/contributors).
+Built and maintained with [DevopsNimbus](https://github.com/DevopsNimbus). See everyone who has contributed in the [contributors graph](https://github.com/SandeepKomal/devops-nimbus/graphs/contributors).
 
 If this helped you, a ⭐ on the repository helps others find it.

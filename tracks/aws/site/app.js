@@ -79,7 +79,7 @@
     return known.length ? h("div.doctor-practise", null, h("span.muted.small", null, label),
       known.map((id) => h("a.chip", { href: "#play/" + id }, titles[id]))) : null;
   };
-  const repoUrl = (p) => `${Q.repo}/${/\.[a-z]+$|S3FullAccess$|\/[^/.]+-\d$|userdata|cft_launch_template/.test(p) ? "blob" : "tree"}/main/${p.split("/").map(encodeURIComponent).join("/")}`;
+  const repoUrl = (p) => `${/\.[a-z]+$|S3FullAccess$|\/[^/.]+-\d$|userdata|cft_launch_template/.test(p) ? Q.repo.replace("/tree/", "/blob/") : Q.repo}/${p.split("/").map(encodeURIComponent).join("/")}`;
   document.querySelectorAll("[data-repo]").forEach((a) => { a.href = Q.repo + a.dataset.repo; });
 
   // --- tabs and deep links -----------------------------------------------------

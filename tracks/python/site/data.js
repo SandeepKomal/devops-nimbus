@@ -2,8 +2,8 @@
 "use strict";
 
 window.TRACK = {
-  repo: "https://github.com/SandeepKomal/python_scripts",
-  site: "https://sandeepkomal.github.io/python_scripts/",
+  repo: "https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/python",
+  site: "https://sandeepkomal.github.io/devops-nimbus/python/",
 
   // Each level: what you learn, a hands-on lab, and the scenarios that practise it.
   levels: [
