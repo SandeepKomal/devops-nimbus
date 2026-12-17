@@ -1,0 +1,1529 @@
+<!doctype html>
+<html lang="en" data-mode="fix">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Common Linux errors and how to fix them: Permission denied when running a script, bad interpreter: No such file or directory, Operation not permitted, even as root, EACCES: permission denied in a service's log, 403 Forbidden from nginx, 404 everywhere after a deploy: broken symlink, and 83 more, each with what it means, every cause with a check and its fix, and how to prevent it.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Linux errors and how to fix them">
+  <meta property="og:description" content="89 common Linux error messages, each with what it means, every cause with a check and its fix, and how to prevent it.">
+  <meta property="og:url" content="https://sandeepkomal.github.io/Linux/problems.html">
+  <link rel="canonical" href="https://sandeepkomal.github.io/Linux/problems.html">
+  <title>Linux errors and fixes</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body class="static-page">
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="index.html" aria-label="DevOps Nimbus Linux, home"><img class="mark" src="nimbus.svg" alt="" width="37" height="22"> DevOps Nimbus <span class="brand-track">Linux</span></a>
+      <nav class="switch" aria-label="Mode" data-side="fix">
+        <span class="sw-chip" aria-hidden="true"></span>
+        <a class="sw learn" href="index.html#path"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2.5 3.2c1.8-.6 3.6-.4 5.5.8 1.9-1.2 3.7-1.4 5.5-.8v9c-1.8-.6-3.6-.4-5.5.8-1.9-1.2-3.7-1.4-5.5-.8zM8 4v9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Learn</a>
+        <a class="sw fix" href="index.html#doctor" aria-current="true"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M10.2 2.4a3.3 3.3 0 0 0-3.9 4.3L2.6 10.4a1.4 1.4 0 0 0 2 2l3.7-3.7a3.3 3.3 0 0 0 4.3-3.9l-2 2-1.7-.4-.4-1.7z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Fix</a>
+      </nav>
+    </div>
+    <div class="wrap sub-row">
+      <nav class="subnav" aria-label="Sections">
+        <div class="mode fix" role="group" aria-label="Fix">
+          <span class="mode-k">Something broken? Find the cause and the fix</span>
+          <a href="index.html#doctor">Troubleshoot</a>
+          <a href="index.html#cheats">Cheat sheet</a>
+          <a href="problems.html" aria-current="page">All errors</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap problems">
+    <h1 class="big-title">Linux errors and how to fix them</h1>
+    <p class="lede">89 error messages and symptoms from real servers. Each answer gives the exact message, what it means, every cause that prints it with a check that proves it and the fix for that cause, how to prevent it, and then a scenario to break and fix it yourself in the <a href="index.html#path">playground</a>. Generated from the site's data; the <a href="index.html#doctor">interactive reference</a> adds search by pasted error text.</p>
+    <nav class="card toc" aria-label="Problems">
+      <h2>Files and permissions</h2>
+      <ul><li><a href="#permission-denied-script">Permission denied when running a script</a></li><li><a href="#bad-interpreter">bad interpreter: No such file or directory</a></li><li><a href="#operation-not-permitted-root">Operation not permitted, even as root</a></li><li><a href="#eacces-service">EACCES: permission denied in a service's log</a></li><li><a href="#forbidden-403">403 Forbidden from nginx</a></li><li><a href="#broken-symlink">404 everywhere after a deploy: broken symlink</a></li><li><a href="#command-not-found">command not found (but it works for me)</a></li><li><a href="#argument-list-too-long">Argument list too long</a></li></ul>
+      <h2>Processes</h2>
+      <ul><li><a href="#high-cpu-load">High load average, CPU at 100%</a></li><li><a href="#kill-9-data-loss">Half-written file or stale lock after kill -9</a></li><li><a href="#zombie-defunct">Zombie &lt;defunct&gt; processes</a></li><li><a href="#already-running-pidfile">Already running (stale PID file)</a></li><li><a href="#fork-resource-unavailable">fork: Resource temporarily unavailable</a></li><li><a href="#killed-oom">Killed, with no error in the log</a></li></ul>
+      <h2>Services</h2>
+      <ul><li><a href="#status-203-exec">status=203/EXEC</a></li><li><a href="#unit-masked">Unit is masked</a></li><li><a href="#changed-on-disk">Unit file changed on disk</a></li><li><a href="#not-started-at-boot">Service missing after every reboot</a></li><li><a href="#systemctl-access-denied">Failed to restart: Access denied</a></li><li><a href="#start-limit-hit">Start request repeated too quickly</a></li><li><a href="#address-in-use">Address already in use</a></li><li><a href="#job-failed-control-process">Job failed because the control process exited with error code</a></li><li><a href="#econnrefused-at-boot">Connection refused only after a reboot</a></li><li><a href="#no-installation-config">The unit files have no installation config</a></li><li><a href="#unit-not-found">Unit not found</a></li><li><a href="#bad-unit-setting">Unit has a bad unit file setting</a></li><li><a href="#exec-format-error">Exec format error</a></li><li><a href="#not-booted-with-systemd">System has not been booted with systemd</a></li><li><a href="#cron-syntax-error">Cron ignores a file in /etc/cron.d</a></li><li><a href="#crontab-missing-newline">new crontab file is missing newline before EOF</a></li><li><a href="#role-does-not-exist">pg_dump: role &quot;root&quot; does not exist</a></li><li><a href="#env-not-set-in-service">Variable set in my shell, missing in the service</a></li></ul>
+      <h2>Disks</h2>
+      <ul><li><a href="#no-space-left">No space left on device</a></li><li><a href="#df-du-mismatch">df says full, du finds much less</a></li><li><a href="#inodes-exhausted">No space left, with space left (inodes)</a></li><li><a href="#read-only-file-system">Read-only file system</a></li><li><a href="#target-is-busy">umount: target is busy</a></li><li><a href="#e2fsck-mounted">e2fsck: Cannot continue, aborting</a></li><li><a href="#resize-nothing-to-do">resize2fs: Nothing to do!</a></li><li><a href="#emergency-mode">You are in emergency mode</a></li><li><a href="#cant-find-uuid">mount: can't find UUID</a></li><li><a href="#mount-wrong-fs-type">mount: wrong fs type, bad option, bad superblock</a></li><li><a href="#logrotate-insecure-permissions">logrotate: parent directory has insecure permissions</a></li><li><a href="#rotated-log-still-held">Space not freed after log rotation</a></li><li><a href="#journal-disk-usage">The journal is using gigabytes</a></li><li><a href="#stale-file-handle">Stale file handle</a></li></ul>
+      <h2>Networking</h2>
+      <ul><li><a href="#could-not-resolve">Temporary failure in name resolution</a></li><li><a href="#dig-vs-getent">dig shows the right address, the app uses another</a></li><li><a href="#network-unreachable">Network is unreachable</a></li><li><a href="#nexthop-invalid-gateway">Error: Nexthop has invalid gateway</a></li><li><a href="#connection-timed-out">Connection timed out</a></li><li><a href="#connection-refused">Connection refused</a></li><li><a href="#unable-to-resolve-host">sudo: unable to resolve host</a></li><li><a href="#cert-not-yet-valid">SSL certificate problem: certificate is not yet valid</a></li></ul>
+      <h2>Users and security</h2>
+      <ul><li><a href="#not-in-sudoers">is not in the sudoers file</a></li><li><a href="#sudo-not-allowed">Sorry, user is not allowed to execute</a></li><li><a href="#sudo-no-tty">sudo: a terminal is required to read the password</a></li><li><a href="#sudoers-parse-error">sudo: parse error in sudoers</a></li><li><a href="#unprotected-private-key">WARNING: UNPROTECTED PRIVATE KEY FILE!</a></li><li><a href="#permission-denied-publickey">Permission denied (publickey)</a></li><li><a href="#bad-ownership-or-modes">Authentication refused: bad ownership or modes</a></li><li><a href="#host-key-changed">REMOTE HOST IDENTIFICATION HAS CHANGED</a></li><li><a href="#world-readable-secret">Secrets file readable by everyone</a></li><li><a href="#service-on-all-interfaces">Internal service listening on 0.0.0.0</a></li><li><a href="#usermod-lost-groups">A user lost their groups after usermod</a></li><li><a href="#nologin-shell">This account is currently not available</a></li><li><a href="#ssh-brute-force">SSH brute force in auth.log</a></li><li><a href="#certificate-expired">SSL certificate problem: certificate has expired</a></li></ul>
+      <h2>Boot, kernel and packages</h2>
+      <ul><li><a href="#dpkg-lock">Could not get lock /var/lib/dpkg/lock-frontend</a></li><li><a href="#dpkg-interrupted">dpkg was interrupted</a></li><li><a href="#apt-unable-to-locate">E: Unable to locate package</a></li><li><a href="#apt-no-pubkey">apt: NO_PUBKEY, repository is not signed</a></li><li><a href="#release-not-valid-yet">Release file is not valid yet</a></li><li><a href="#reboot-required">System restart required</a></li><li><a href="#ip-forward-off">Routing or NAT stops after a reboot</a></li></ul>
+      <h2>Rocky Linux and RHEL</h2>
+      <ul><li><a href="#dnf-no-match">dnf: Unable to find a match</a></li><li><a href="#selinux-avc-denied">SELinux denial: 403 with correct permissions</a></li><li><a href="#bind-permission-denied-selinux">bind() failed (13: Permission denied) on a custom port</a></li><li><a href="#firewalld-blocks">firewalld drops traffic to a new port</a></li><li><a href="#resize2fs-bad-magic">resize2fs: Bad magic number in super-block</a></li><li><a href="#lvextend-insufficient-space">lvextend: Insufficient free space</a></li></ul>
+      <h2>Performance</h2>
+      <ul><li><a href="#nfs-not-responding">High load, idle CPU: NFS server not responding</a></li><li><a href="#memory-leak">Memory that only grows</a></li><li><a href="#swapon-read-header">swapon: read swap header failed</a></li><li><a href="#swap-insecure-permissions">swapon: insecure permissions, 0600 suggested</a></li><li><a href="#high-load-iowait">High load, idle CPU (I/O wait)</a></li><li><a href="#swap-thrashing">Swap thrashing</a></li><li><a href="#status-9-kill">Main process exited, code=killed, status=9/KILL</a></li><li><a href="#too-many-open-files">Too many open files</a></li></ul>
+    </nav>
+    <h2 class="section-title">Files and permissions</h2>
+      <section class="card fix problem" id="permission-denied-script">
+        <p class="tag">Files and permissions</p>
+        <h3>Permission denied when running a script</h3>
+        <pre class="fix-error"><code>-bash: ./deploy.sh: Permission denied</code></pre>
+        <h4>What it means</h4>
+        <p>The shell asked the kernel to run <code>deploy.sh</code> as a program and the kernel said no. For <code>./name</code> that needs three things: an execute bit on the file, a mount that allows running programs, and search (x) permission on every directory on the way. You own the file, so ownership is not the problem.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The file has no execute bit (<code>-rw-r--r--</code>). Without x, the kernel refuses to run it as a program, whoever owns it.</p><p class="cause-k">Check</p><pre><code>ls -l deploy.sh   # no x in the mode (-rw-r--r--): this is your cause</code></pre><p class="cause-k">Fix</p><p><code>chmod u+x deploy.sh</code> (or 755 if others run it too).</p></li>
+          <li class="cause"><p class="cause-why">The file system is mounted noexec (a hardened /tmp or /home often is). noexec forbids running any program from that mount, even one with the x bit.</p><p class="cause-k">Check</p><pre><code>findmnt -no OPTIONS --target deploy.sh   # noexec in the list: the mount forbids it</code></pre><p class="cause-k">Fix</p><p>Keep scripts where execution is allowed (/usr/local/bin, /opt). <code>bash deploy.sh</code> works, but it sidesteps a policy someone set on purpose.</p></li>
+          <li class="cause"><p class="cause-why">A directory on the path is not searchable for you. Without x on a directory, nothing inside it can be reached, so the run fails the same way.</p><p class="cause-k">Check</p><pre><code>namei -l &quot;$PWD/deploy.sh&quot;   # a directory without x for you: this is your cause</code></pre><p class="cause-k">Fix</p><p>Add x for the group or others on that directory (<code>chmod o+x DIR</code>), never 777.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Commit scripts with the bit set (<code>git update-index --chmod=+x</code>). Never use 777: it lets anyone rewrite what runs.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/noexec">Permission denied on a script</a>, then take <a href="index.html#path">Level 02 · Permissions and ownership</a>. <a href="index.html#fix/permission-denied-script">Open in the interactive reference</a> · <a href="#permission-denied-script">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="bad-interpreter">
+        <p class="tag">Files and permissions</p>
+        <h3>bad interpreter: No such file or directory</h3>
+        <pre class="fix-error"><code>-bash: ./deploy.sh: /bin/bash^M: bad interpreter: No such file or directory</code></pre>
+        <h4>What it means</h4>
+        <p>The script's first line (<code>#!</code>, the shebang) names the program that should run it, and the kernel could not find that program. <code>/bin/bash^M</code> shows the name it looked for: <code>^M</code> is a carriage return, so it looked for a file called &quot;bash&quot; plus an invisible character.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">Windows line endings (CRLF). Each line ends in \r\n, so the shebang names <code>/bin/bash\r</code>, which does not exist.</p><p class="cause-k">Check</p><pre><code>file deploy.sh   # with CRLF line terminators: this is your cause
+head -1 deploy.sh | od -c | head -2   # \r before \n confirms it</code></pre><p class="cause-k">Fix</p><p><code>sed -i 's/\r$//' deploy.sh</code>, or <code>dos2unix deploy.sh</code> (apt or dnf install dos2unix).</p></li>
+          <li class="cause"><p class="cause-why">The shebang names an interpreter that is not installed (python, an old path). The kernel reports the missing interpreter with the same words.</p><p class="cause-k">Check</p><pre><code>head -1 deploy.sh   # the interpreter it asks for
+command -v bash python3   # no output for that name: it is not installed</code></pre><p class="cause-k">Fix</p><p>Install it, or point the shebang at one that exists, such as <code>#!/usr/bin/env python3</code>.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Add <code>*.sh text eol=lf</code> to .gitattributes, and set your editor to LF for scripts.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/crlf">bad interpreter: ^M</a>, then take <a href="index.html#path">Level 02 · Permissions and ownership</a>. <a href="index.html#fix/bad-interpreter">Open in the interactive reference</a> · <a href="#bad-interpreter">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="operation-not-permitted-root">
+        <p class="tag">Files and permissions</p>
+        <h3>Operation not permitted, even as root</h3>
+        <pre class="fix-error"><code>sed: cannot rename /etc/nginx/conf.d/sedXk3pQa: Operation not permitted</code></pre>
+        <h4>What it means</h4>
+        <p>root tried to change a file and the kernel refused with EPERM, &quot;Operation not permitted&quot;. Unlike &quot;Permission denied&quot;, this is not about modes: something forbids the operation even for root. Here sed wrote a temporary file and could not rename it over the original.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The file has the immutable attribute (chattr +i). An immutable file cannot be changed, renamed over or deleted, by anyone, until the flag is removed.</p><p class="cause-k">Check</p><pre><code>lsattr /etc/nginx/conf.d/rate-limit.conf   # an i in the flags: this is your cause</code></pre><p class="cause-k">Fix</p><p><code>sudo chattr -i FILE</code>, edit it, then <code>sudo chattr +i FILE</code> again if the lock was intended.</p></li>
+          <li class="cause"><p class="cause-why">The append-only attribute (chattr +a). Appends work, but rewriting, renaming or truncating fails with this error.</p><p class="cause-k">Check</p><pre><code>lsattr /etc/nginx/conf.d/rate-limit.conf   # an a in the flags</code></pre><p class="cause-k">Fix</p><p><code>sudo chattr -a FILE</code>, make the change, and put the flag back if it was intended.</p></li>
+          <li class="cause"><p class="cause-why">The directory is immutable. Then nothing in it can be created, renamed or removed, so the temporary file or the rename fails.</p><p class="cause-k">Check</p><pre><code>lsattr -d /etc/nginx/conf.d   # an i on the directory itself</code></pre><p class="cause-k">Fix</p><p><code>sudo chattr -i DIR</code>, make the change, then restore the flag if it was intended.</p></li>
+          <li class="cause"><p class="cause-why">root without the capability: inside a container, or chown on an NFS share exported with root_squash. That root is not the real root, so the kernel or the server says no.</p><p class="cause-k">Check</p><pre><code>findmnt -no FSTYPE,OPTIONS -T /etc/nginx/conf.d   # nfs, proc or sysfs: the file system refuses
+grep CapEff /proc/self/status   # fewer bits than the same line on the host: a restricted root</code></pre><p class="cause-k">Fix</p><p>Make the change where root really has the right: on the host, or on the NFS server.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Document every immutable file; config management should know about them.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/immutable">Operation not permitted, even as root</a>, then take <a href="index.html#path">Level 02 · Permissions and ownership</a>. <a href="index.html#fix/operation-not-permitted-root">Open in the interactive reference</a> · <a href="#operation-not-permitted-root">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="eacces-service">
+        <p class="tag">Files and permissions</p>
+        <h3>EACCES: permission denied in a service's log</h3>
+        <pre class="fix-error"><code>Error: EACCES: permission denied, open '/srv/shop/uploads/receipt-8813.pdf'</code></pre>
+        <h4>What it means</h4>
+        <p>The service tried to open a file or folder and the kernel said its user may not. EACCES is the kernel's &quot;Permission denied&quot;: the process's user, groups, the file's mode, and on Rocky the SELinux label decided against it. The path in quotes is the one it failed on.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">Files created by root with sudo (tar, cp, git pull) in the app's folders. They belong to root, so the service user cannot write them.</p><p class="cause-k">Check</p><pre><code>namei -l /srv/shop/uploads   # root-owned parts on the path
+sudo -u shop test -w /srv/shop/uploads &amp;&amp; echo writable   # no output: the service user cannot write</code></pre><p class="cause-k">Fix</p><p><code>sudo chown -R shop:shop /srv/shop/uploads</code>.</p></li>
+          <li class="cause"><p class="cause-why">The service runs as a different user than you think. The modes may be right for the user you expect, not for the one actually running.</p><p class="cause-k">Check</p><pre><code>systemctl show -p User shop   # the user it runs as; empty means root
+ps -o user= -p $(pgrep -o -f shop)   # the user of the running process</code></pre><p class="cause-k">Fix</p><p>Give that user access, or set <code>User=</code> in the unit to the account the files belong to.</p></li>
+          <li class="cause"><p class="cause-why">A secret tightened to root-only that the service reads itself. After <code>chmod 600</code> the service user can no longer read it.</p><p class="cause-k">Check</p><pre><code>ls -l FILE   # -rw------- root root: only root can read it</code></pre><p class="cause-k">Fix</p><p><code>sudo chown root:shop FILE &amp;&amp; sudo chmod 640 FILE</code>.</p></li>
+          <li class="cause"><p class="cause-why">On Rocky/RHEL, SELinux denies it. Modes and owners are right, but the file's label does not allow this service's domain.</p><p class="cause-k">Check</p><pre><code>sudo ausearch -m avc -ts recent   # a denial naming the path: this is your cause</code></pre><p class="cause-k">Fix</p><p>Relabel with <code>semanage fcontext</code> and <code>restorecon</code> (see SELinux denial). Never <code>setenforce 0</code>.</p></li>
+          <li class="cause"><p class="cause-why">systemd sandboxing (ProtectHome=, ProtectSystem=) hides or locks the path for this service only. It works by hand but not in the service.</p><p class="cause-k">Check</p><pre><code>systemctl show -p ProtectHome -p ProtectSystem -p ReadWritePaths shop   # yes or strict, and the path is not in ReadWritePaths</code></pre><p class="cause-k">Fix</p><p>A drop-in with <code>ReadWritePaths=/srv/shop/uploads</code>, then daemon-reload and restart.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Run deploy steps as the service user (<code>sudo -u shop ...</code>), not as root.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/rootowned">Files owned by root after sudo</a> · <a href="index.html#play/secretperm">A world-readable secrets file</a>, then take <a href="index.html#path">Level 02 · Permissions and ownership</a>. <a href="index.html#fix/eacces-service">Open in the interactive reference</a> · <a href="#eacces-service">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="forbidden-403">
+        <p class="tag">Files and permissions</p>
+        <h3>403 Forbidden from nginx</h3>
+        <pre class="fix-error"><code>HTTP/1.1 403 Forbidden</code></pre>
+        <h4>What it means</h4>
+        <p>nginx found the request but refused to serve it, and the browser got 403 Forbidden. The reason is not on the page: nginx writes it to its error log, and the log line tells you which cause you have. Some pages working means the server is fine; the problem is these files.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The file or a directory on its path is not readable by the web user (www-data on Ubuntu, nginx on Rocky). nginx gets &quot;Permission denied&quot; from the kernel and answers 403.</p><p class="cause-k">Check</p><pre><code>sudo tail -n 5 /var/log/nginx/error.log   # (13: Permission denied): modes or SELinux
+namei -l /var/www/html/report.html   # the first part without r (file) or x (directory) for the web user</code></pre><p class="cause-k">Fix</p><p><code>chmod 644 FILE</code> and 755 for folders.</p></li>
+          <li class="cause"><p class="cause-why">A restrictive umask on the deploy user. New files are created 600 or 640, so only the newest pages fail.</p><p class="cause-k">Check</p><pre><code>ls -l /var/www/html   # new files without r for others
+umask   # as the deploy user: 0077 or 0027</code></pre><p class="cause-k">Fix</p><p>Set <code>umask 022</code> in the deploy user's profile or deploy tool, and fix the existing files.</p></li>
+          <li class="cause"><p class="cause-why">A directory with no index file while autoindex is off. nginx refuses to list the folder and says 403.</p><p class="cause-k">Check</p><pre><code>sudo tail -n 5 /var/log/nginx/error.log   # directory index of ... is forbidden: this is your cause</code></pre><p class="cause-k">Fix</p><p>Add the index file, or fix the <code>index</code> directive.</p></li>
+          <li class="cause"><p class="cause-why">An allow/deny rule in the config matches the client.</p><p class="cause-k">Check</p><pre><code>sudo tail -n 5 /var/log/nginx/error.log   # access forbidden by rule: this is your cause</code></pre><p class="cause-k">Fix</p><p>Correct the allow/deny lines, then <code>sudo nginx -t &amp;&amp; sudo systemctl reload nginx</code>.</p></li>
+          <li class="cause"><p class="cause-why">On Rocky/RHEL, an SELinux label. Modes are right, but nginx may only read files labelled for the web.</p><p class="cause-k">Check</p><pre><code>sudo ausearch -m avc -ts recent   # a denial for nginx on that file</code></pre><p class="cause-k">Fix</p><p>Relabel (see SELinux denial).</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Deploy with a known umask, and test a fresh page after each deploy.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/umask">403 Forbidden after every deploy</a>, then take <a href="index.html#path">Level 02 · Permissions and ownership</a>. <a href="index.html#fix/forbidden-403">Open in the interactive reference</a> · <a href="#forbidden-403">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="broken-symlink">
+        <p class="tag">Files and permissions</p>
+        <h3>404 everywhere after a deploy: broken symlink</h3>
+        <pre class="fix-error"><code>current: broken symbolic link to /srv/www/releases/20261029-2</code></pre>
+        <h4>What it means</h4>
+        <p>The web root is a symbolic link, and the folder it points at no longer exists. <code>file</code> reports a &quot;broken symbolic link&quot;: the link is there, its target is not, so nginx finds nothing and every page is 404.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">A cleanup job removed the release the link points at. The link survives its target and now points at nothing.</p><p class="cause-k">Check</p><pre><code>readlink /srv/www/current   # the target
+ls -l /srv/www/releases   # that release is not in the list: this is your cause</code></pre><p class="cause-k">Fix</p><p>Point it at a release that exists: <code>ln -sfn /srv/www/releases/NEW /srv/www/current</code>, or atomically <code>ln -s NEW current.tmp &amp;&amp; mv -T current.tmp current</code>.</p></li>
+          <li class="cause"><p class="cause-why">The deploy wrote a relative target that resolves somewhere else. A relative target is read from the link's own folder, not from where the deploy ran.</p><p class="cause-k">Check</p><pre><code>readlink /srv/www/current   # does not start with /: relative
+find /srv/www -xtype l   # every link whose target is gone</code></pre><p class="cause-k">Fix</p><p>Recreate the link with an absolute target.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Never delete the release the link points at; keep the last few releases.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/symlink">Symlink broken after deploy</a>, then take <a href="index.html#path">Level 03 · Links, archives and text tools</a>. <a href="index.html#fix/broken-symlink">Open in the interactive reference</a> · <a href="#broken-symlink">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="command-not-found">
+        <p class="tag">Files and permissions</p>
+        <h3>command not found (but it works for me)</h3>
+        <pre class="fix-error"><code>/bin/sh: 1: backup-uploads.sh: not found</code></pre>
+        <h4>What it means</h4>
+        <p>The shell looked for the command in each folder of its PATH and did not find it. <code>/bin/sh: 1:</code> means dash (Ubuntu's sh) ran it, as cron and many scripts do, not your interactive bash. The same name works for you because your shell has a different PATH, or the file is somewhere only you look.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">A different PATH. cron uses /usr/bin:/bin; sudo uses secure_path, which on Rocky/RHEL leaves out /usr/local/bin. A tool in /usr/local/bin or your home is found by you, not by them.</p><p class="cause-k">Check</p><pre><code>command -v backup-uploads.sh   # where your shell finds it
+env -i PATH=/usr/bin:/bin /bin/sh -c 'backup-uploads.sh'   # not found here too: this is your cause
+sudo grep secure_path /etc/sudoers   # the PATH sudo uses</code></pre><p class="cause-k">Fix</p><p>Use absolute paths in the job, or set <code>PATH=</code> at the top of the crontab.</p></li>
+          <li class="cause"><p class="cause-why">The script exists but its <code>#!</code> interpreter does not. dash reports that as &quot;not found&quot; too, which hides the real problem.</p><p class="cause-k">Check</p><pre><code>head -1 &quot;$(command -v backup-uploads.sh)&quot;   # an interpreter that is not installed</code></pre><p class="cause-k">Fix</p><p>Install the interpreter or correct the shebang.</p></li>
+          <li class="cause"><p class="cause-why">The package is not installed on this machine.</p><p class="cause-k">Check</p><pre><code>command -v backup-uploads.sh   # no output in your shell either</code></pre><p class="cause-k">Fix</p><p><code>sudo apt install PACKAGE</code> (Ubuntu suggests which); on Rocky, <code>dnf provides '*/NAME'</code> finds it.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Scripts for automation use absolute paths or set PATH themselves.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/cronpath">Cron job that never works</a>, then take <a href="index.html#path">Level 08 · Scheduling with cron</a>. <a href="index.html#fix/command-not-found">Open in the interactive reference</a> · <a href="#command-not-found">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="argument-list-too-long">
+        <p class="tag">Files and permissions</p>
+        <h3>Argument list too long</h3>
+        <pre class="fix-error"><code>-bash: /usr/bin/rm: Argument list too long</code></pre>
+        <h4>What it means</h4>
+        <p>The shell expanded <code>*</code> into every file name in the folder and tried to pass them all to rm. The kernel limits how much a single command line may hold (<code>getconf ARG_MAX</code>), and this list was larger, so rm never started.</p>
+        <h4>Cause</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The glob expands to more arguments than the kernel accepts in one command line. It happens only in folders with a huge number of files.</p><p class="cause-k">Check</p><pre><code>ls /var/lib/php/sessions | wc -l   # hundreds of thousands: this is your cause
+getconf ARG_MAX   # the limit in bytes</code></pre><p class="cause-k">Fix</p><p>Let find do it without a glob: <code>find /var/lib/php/sessions -type f -mmin +1440 -delete</code>, or <code>find DIR -type f -print0 | xargs -0 rm</code>.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Clean up with a scheduled find -delete; do not let one folder collect millions of files.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/inodes">No space left, with space left</a>, then take <a href="index.html#path">Level 09 · Disk space</a>. <a href="index.html#fix/argument-list-too-long">Open in the interactive reference</a> · <a href="#argument-list-too-long">Link to this answer</a></p>
+      </section>
+    <h2 class="section-title">Processes</h2>
+      <section class="card fix problem" id="high-cpu-load">
+        <p class="tag">Processes</p>
+        <h3>High load average, CPU at 100%</h3>
+        <pre class="fix-error"><code>load average: 2.02, 1.88, 1.53</code></pre>
+        <h4>What it means</h4>
+        <p>The load average is the number of processes running or waiting to run, averaged over 1, 5 and 15 minutes. Compare it with the number of CPUs (<code>nproc</code>): load above that means work is queueing. On Linux it also counts processes waiting on disk, so high load is not always CPU.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">A runaway job or loop uses a whole CPU. One process near 100% in top is the sign.</p><p class="cause-k">Check</p><pre><code>top   # press P: one process at the top near 100%
+ps aux --sort=-%cpu | head</code></pre><p class="cause-k">Fix</p><p><code>kill PID</code> (SIGTERM) for a stray job, or limit it: <code>sudo systemctl set-property NAME CPUQuota=50%</code>.</p></li>
+          <li class="cause"><p class="cause-why">Too many workers for the CPUs. Many processes share the CPUs, each modest, but together more than the box has.</p><p class="cause-k">Check</p><pre><code>uptime &amp;&amp; nproc   # load well above the CPU count
+vmstat 1 5   # us+sy near 100 and a long r column</code></pre><p class="cause-k">Fix</p><p>Lower the worker count to fit the CPUs, or add CPUs.</p></li>
+          <li class="cause"><p class="cause-why">Processes waiting on disk, not CPU. Linux counts them in the load too.</p><p class="cause-k">Check</p><pre><code>vmstat 1 5   # wa and b high, us low: see I/O wait</code></pre><p class="cause-k">Fix</p><p>Treat it as disk (see High load, idle CPU).</p></li>
+          <li class="cause"><p class="cause-why">On a cloud VM, CPU steal or used-up burst credits. The hypervisor gives you less CPU than the VM thinks it has.</p><p class="cause-k">Check</p><pre><code>vmstat 1 5   # st high: the hypervisor takes the CPU</code></pre><p class="cause-k">Fix</p><p>Move to a larger or non-burstable instance type.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Run batch work under limits (systemd-run -p CPUQuota=) or off-peak.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/runaway">A process eating the CPU</a>, then take <a href="index.html#path">Level 05 · Processes and signals</a>. <a href="index.html#fix/high-cpu-load">Open in the interactive reference</a> · <a href="#high-cpu-load">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="kill-9-data-loss">
+        <p class="tag">Processes</p>
+        <h3>Half-written file or stale lock after kill -9</h3>
+        <pre class="fix-error"><code>export.csv.part left behind, batchd.lock still present</code></pre>
+        <h4>What it means</h4>
+        <p>The process was killed with SIGKILL (kill -9). SIGKILL cannot be caught: the program gets no chance to flush buffers, rename its finished file or remove its lock. What it left behind is a half-written file and a lock that now blocks the next start.</p>
+        <h4>Cause</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">SIGKILL cannot be caught, so no flush, no rename, no cleanup happened. The <code>.part</code> file and the lock are leftovers.</p><p class="cause-k">Check</p><pre><code>ls -l /var/lib/batch   # .part and .lock files left behind
+cat /var/lib/batch/batchd.lock &amp;&amp; ps -p $(cat /var/lib/batch/batchd.lock)   # no process: the lock is stale</code></pre><p class="cause-k">Fix</p><p>Remove the stale lock only after checking no process owns it, and rerun the job for a complete file. Next time: <code>kill PID</code> (TERM), wait, and use -9 only if it ignores TERM.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Stop services with systemctl stop, which sends TERM and waits.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/graceful">kill -9 or a clean stop</a>, then take <a href="index.html#path">Level 05 · Processes and signals</a>. <a href="index.html#fix/kill-9-data-loss">Open in the interactive reference</a> · <a href="#kill-9-data-loss">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="zombie-defunct">
+        <p class="tag">Processes</p>
+        <h3>Zombie &lt;defunct&gt; processes</h3>
+        <pre class="fix-error"><code>[convert] &lt;defunct&gt;</code></pre>
+        <h4>What it means</h4>
+        <p>A zombie is a process that has already exited, and whose exit status its parent has not collected yet (with wait()). It uses no CPU or memory, only a slot in the process table, and kill -9 cannot remove it because it is already dead.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The parent never called wait() for its exited children. Until it does, each child stays as a zombie.</p><p class="cause-k">Check</p><pre><code>ps -eo pid,ppid,stat,cmd | awk '$3 ~ /^Z/'   # the zombies and their parent (PPID)
+ps -fp PPID   # the parent that does not reap</code></pre><p class="cause-k">Fix</p><p>Restart or stop the parent: init then adopts and reaps the zombies. Fix the program to wait() (or ignore SIGCHLD).</p></li>
+          <li class="cause"><p class="cause-why">In a container, PID 1 is your program. It does not reap orphaned children the way init does, so they pile up.</p><p class="cause-k">Check</p><pre><code>ps -p 1 -o comm=   # your program, not an init</code></pre><p class="cause-k">Fix</p><p><code>docker run --init</code>, or tini as PID 1.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>A few zombies are harmless; thousands exhaust PIDs. Alert on the count.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/zombie">Zombies that will not die</a>, then take <a href="index.html#path">Level 05 · Processes and signals</a>. <a href="index.html#fix/zombie-defunct">Open in the interactive reference</a> · <a href="#zombie-defunct">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="already-running-pidfile">
+        <p class="tag">Processes</p>
+        <h3>Already running (stale PID file)</h3>
+        <pre class="fix-error"><code>reportd: another instance is running (pid 1187), exiting</code></pre>
+        <h4>What it means</h4>
+        <p>The daemon found its PID file, read a process number from it, saw that a process with that number exists, and refused to start a second copy. After a crash or reboot that number usually belongs to some other program.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The PID file survived a crash or reboot, and its number now belongs to another process.</p><p class="cause-k">Check</p><pre><code>cat /run/reportd.pid
+ps -fp 1187   # another program: the file is stale</code></pre><p class="cause-k">Fix</p><p>Remove the stale PID file, then start the service. Do not kill that PID: it is someone else's.</p></li>
+          <li class="cause"><p class="cause-why">It really is running: a copy started by hand, outside systemd.</p><p class="cause-k">Check</p><pre><code>pgrep -a reportd   # a real reportd: a second copy is running</code></pre><p class="cause-k">Fix</p><p>Stop that copy, then start the service through systemctl.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Keep PID files in /run (cleared at boot) and let systemd track the main PID.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/stalepid">Already running, but it is not</a>, then take <a href="index.html#path">Level 05 · Processes and signals</a>. <a href="index.html#fix/already-running-pidfile">Open in the interactive reference</a> · <a href="#already-running-pidfile">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="fork-resource-unavailable">
+        <p class="tag">Processes</p>
+        <h3>fork: Resource temporarily unavailable</h3>
+        <pre class="fix-error"><code>-bash: fork: retry: Resource temporarily unavailable</code></pre>
+        <h4>What it means</h4>
+        <p>bash tried to create a new process (fork) and the kernel refused because a limit was reached. &quot;Resource temporarily unavailable&quot; (EAGAIN) means a process or thread limit; &quot;Cannot allocate memory&quot; means memory or PIDs ran out.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">A user or a service hit its process limit (<code>ulimit -u</code>, or TasksMax= for a service). Threads count too.</p><p class="cause-k">Check</p><pre><code>ulimit -u   # the limit for this user
+ps -eo user= | sort | uniq -c | sort -rn | head   # one user near it
+systemctl show -p TasksMax -p TasksCurrent SERVICE   # current close to max</code></pre><p class="cause-k">Fix</p><p>Stop the runaway: <code>systemctl stop SERVICE</code>, or <code>pkill -u USER NAME</code>. Raise the limit only once you know the load is real: TasksMax= in a drop-in, or nproc in /etc/security/limits.d/.</p></li>
+          <li class="cause"><p class="cause-why">A fork loop, or a program that leaks threads. The count only climbs.</p><p class="cause-k">Check</p><pre><code>ps -eLf | wc -l   # threads on the box; run it twice</code></pre><p class="cause-k">Fix</p><p>Stop the program and fix the leak; a higher limit only delays it.</p></li>
+          <li class="cause"><p class="cause-why">The whole box ran out of PIDs (kernel.pid_max) or of memory (fork: Cannot allocate memory).</p><p class="cause-k">Check</p><pre><code>cat /proc/sys/kernel/pid_max /proc/loadavg   # 4th field of loadavg: running/total tasks near pid_max
+free -h</code></pre><p class="cause-k">Fix</p><p>Find and stop what holds the tasks or memory.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Keep TasksMax= on services so one cannot exhaust the box, and alert on thread counts.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/ulimit">Too many open files</a> · <a href="index.html#play/runaway">A process eating the CPU</a>, then take <a href="index.html#path">Level 05 · Processes and signals</a>. <a href="index.html#fix/fork-resource-unavailable">Open in the interactive reference</a> · <a href="#fork-resource-unavailable">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="killed-oom">
+        <p class="tag">Processes</p>
+        <h3>Killed, with no error in the log</h3>
+        <pre class="fix-error"><code>Out of memory: Killed process 2759 (java) total-vm:5832104kB, anon-rss:3201552kB</code></pre>
+        <h4>What it means</h4>
+        <p>The kernel killed the process because memory ran out. &quot;Out of memory: Killed process 2759 (java)&quot; names the victim; anon-rss is how much memory it really used. The program gets SIGKILL, so it writes nothing to its own log.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The machine ran out of memory and the kernel's OOM killer chose this process, usually the biggest.</p><p class="cause-k">Check</p><pre><code>sudo journalctl -k | grep -i -e 'out of memory' -e oom-kill   # plain Out of memory: the whole box
+free -h   # now, not at the time</code></pre><p class="cause-k">Fix</p><p>Size the heap or workers to the machine (e.g. -Xmx1g), add memory, or move a workload away.</p></li>
+          <li class="cause"><p class="cause-why">A cgroup limit was hit (MemoryMax=, or a container's memory limit). The box has memory free, but this group may not use more.</p><p class="cause-k">Check</p><pre><code>sudo journalctl -k | grep -i 'memory cgroup out of memory'   # a line here: a limit
+systemctl show reports -p MemoryMax -p MemoryCurrent</code></pre><p class="cause-k">Fix</p><p>Raise MemoryMax= only if the service really needs more; otherwise find what grew.</p></li>
+          <li class="cause"><p class="cause-why">No OOM line at all: something else sent SIGKILL, such as a supervisor or a timeout.</p><p class="cause-k">Check</p><pre><code>sudo journalctl -k | grep -ci oom   # 0: not the OOM killer</code></pre><p class="cause-k">Fix</p><p>See status=9/KILL.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Set MemoryMax= per service and alert on available memory, not on used.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/oom">Killed by the OOM killer</a>, then take <a href="index.html#path">Level 14 · Performance</a>. <a href="index.html#fix/killed-oom">Open in the interactive reference</a> · <a href="#killed-oom">Link to this answer</a></p>
+      </section>
+    <h2 class="section-title">Services</h2>
+      <section class="card fix problem" id="status-203-exec">
+        <p class="tag">Services</p>
+        <h3>status=203/EXEC</h3>
+        <pre class="fix-error"><code>orders-api.service: Failed to locate executable /usr/local/bin/orders-api: No such file or directory</code></pre>
+        <h4>What it means</h4>
+        <p>systemd could not start the program in ExecStart=. 203/EXEC is systemd's code for &quot;the exec step failed&quot;: the process was never started, so there is no log from the program, only from systemd. The journal line after it gives the reason.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">ExecStart points at a path that does not exist (a typo, or the binary was not installed).</p><p class="cause-k">Check</p><pre><code>journalctl -u orders-api -n 10   # No such file or directory: this is your cause
+ls -l /usr/local/bin/orders-api</code></pre><p class="cause-k">Fix</p><p>Fix ExecStart (absolute path), then <code>sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart orders-api</code>.</p></li>
+          <li class="cause"><p class="cause-why">The file is not executable, or is a script with CRLF in its shebang.</p><p class="cause-k">Check</p><pre><code>ls -l /usr/local/bin/orders-api   # no x
+file /usr/local/bin/orders-api   # with CRLF line terminators</code></pre><p class="cause-k">Fix</p><p><code>chmod 755</code> the file, or convert the line endings.</p></li>
+          <li class="cause"><p class="cause-why">A bare command name that is not in systemd's fixed search path. systemd does not use your shell's PATH.</p><p class="cause-k">Check</p><pre><code>systemctl cat orders-api | grep ExecStart   # a name without /</code></pre><p class="cause-k">Fix</p><p>Write the absolute path in ExecStart.</p></li>
+          <li class="cause"><p class="cause-why">On Rocky/RHEL, SELinux blocks a binary with the wrong label, usually one moved from a home folder.</p><p class="cause-k">Check</p><pre><code>journalctl -u orders-api -n 10   # Permission denied
+ls -Z /usr/local/bin/orders-api   # user_home_t: moved from a home folder</code></pre><p class="cause-k">Fix</p><p><code>sudo restorecon -v /usr/local/bin/orders-api</code>.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Install binaries with the package that ships the unit; check with systemd-analyze verify.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/badexec">status=203/EXEC</a>, then take <a href="index.html#path">Level 06 · systemd services</a>. <a href="index.html#fix/status-203-exec">Open in the interactive reference</a> · <a href="#status-203-exec">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="unit-masked">
+        <p class="tag">Services</p>
+        <h3>Unit is masked</h3>
+        <pre class="fix-error"><code>Failed to start nginx.service: Unit nginx.service is masked.</code></pre>
+        <h4>What it means</h4>
+        <p>Masking links a unit to /dev/null so that nothing can start it, not even by hand or as a dependency. Someone did that on purpose, often during maintenance, and systemd refuses every start.</p>
+        <h4>Cause</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">Someone ran <code>systemctl mask</code>, linking the unit to /dev/null.</p><p class="cause-k">Check</p><pre><code>systemctl is-enabled nginx   # masked
+ls -l /etc/systemd/system/nginx.service   # -&gt; /dev/null</code></pre><p class="cause-k">Fix</p><p>Ask why it was masked, then <code>sudo systemctl unmask nginx &amp;&amp; sudo systemctl enable --now nginx</code>.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Prefer disable for maintenance; leave a note when you mask.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/masked">Unit is masked</a>, then take <a href="index.html#path">Level 06 · systemd services</a>. <a href="index.html#fix/unit-masked">Open in the interactive reference</a> · <a href="#unit-masked">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="changed-on-disk">
+        <p class="tag">Services</p>
+        <h3>Unit file changed on disk</h3>
+        <pre class="fix-error"><code>Warning: The unit file, source configuration file or drop-ins of api.service changed on disk. Run 'systemctl daemon-reload' to reload units.</code></pre>
+        <h4>What it means</h4>
+        <p>systemd keeps its own copy of each unit file, read at the last daemon-reload. You edited the file on disk, so systemd warns that its copy is older, and a restart still uses the old settings.</p>
+        <h4>Cause</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">systemd works from the copy it loaded at the last daemon-reload, not from the file on disk.</p><p class="cause-k">Check</p><pre><code>systemctl show api -p NeedDaemonReload   # yes: the files changed since systemd loaded them
+systemctl cat api   # the files on disk</code></pre><p class="cause-k">Fix</p><p><code>sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart api</code>.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Use systemctl edit (it reloads for you), or always daemon-reload after editing.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/daemonreload">The unit change did not take</a> · <a href="index.html#play/badexec">status=203/EXEC</a>, then take <a href="index.html#path">Level 06 · systemd services</a>. <a href="index.html#fix/changed-on-disk">Open in the interactive reference</a> · <a href="#changed-on-disk">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="not-started-at-boot">
+        <p class="tag">Services</p>
+        <h3>Service missing after every reboot</h3>
+        <pre class="fix-error"><code>Loaded: loaded (/etc/systemd/system/metrics-agent.service; disabled; preset: enabled)</code></pre>
+        <h4>What it means</h4>
+        <p><code>disabled</code> in the Loaded line means nothing starts this unit at boot. <code>preset: enabled</code> is only the distribution's suggestion, not the current state. A service you started by hand runs until the next reboot.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">It was started but never enabled. On Rocky/RHEL packages install services disabled; Ubuntu usually enables them, so habits from one break on the other.</p><p class="cause-k">Check</p><pre><code>systemctl is-enabled metrics-agent   # disabled: this is your cause</code></pre><p class="cause-k">Fix</p><p><code>sudo systemctl enable --now metrics-agent</code>.</p></li>
+          <li class="cause"><p class="cause-why">The unit has no [Install] section, so enable has nothing to link.</p><p class="cause-k">Check</p><pre><code>systemctl is-enabled metrics-agent   # static
+systemctl show -p WantedBy metrics-agent   # empty: nothing starts it at boot</code></pre><p class="cause-k">Fix</p><p>Add <code>[Install]</code> with <code>WantedBy=multi-user.target</code>, daemon-reload, enable.</p></li>
+          <li class="cause"><p class="cause-why">It is enabled, but its dependency fails at boot, so it is skipped or fails too.</p><p class="cause-k">Check</p><pre><code>journalctl -b -u metrics-agent   # it tried and failed, or a dependency failed</code></pre><p class="cause-k">Fix</p><p>Fix the dependency the journal names.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Reboot new servers once before production to prove they come back.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/notenabled">Gone after every reboot</a> · <a href="index.html#play/bootorder">Fails only after a reboot</a>, then take <a href="index.html#path">Level 06 · systemd services</a>. <a href="index.html#fix/not-started-at-boot">Open in the interactive reference</a> · <a href="#not-started-at-boot">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="systemctl-access-denied">
+        <p class="tag">Services</p>
+        <h3>Failed to restart: Access denied</h3>
+        <pre class="fix-error"><code>Failed to restart ssh.service: Access denied</code></pre>
+        <h4>What it means</h4>
+        <p>systemctl asked systemd to restart a system service and systemd refused because your user may not manage units. systemd checks that through polkit; with no way to ask for a password it answers &quot;Access denied&quot;.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">Managing system services needs root, or a polkit rule that allows your user.</p><p class="cause-k">Check</p><pre><code>id   # not root
+sudo -l   # whether sudo allows it</code></pre><p class="cause-k">Fix</p><p><code>sudo systemctl restart ssh</code> (sshd on Rocky). For CI, a narrow sudoers rule for that exact command.</p></li>
+          <li class="cause"><p class="cause-why">Over ssh or in a script there is no polkit agent to ask for a password, so it says Access denied instead of prompting.</p><p class="cause-k">Check</p><pre><code>tty   # not a tty: nothing could prompt</code></pre><p class="cause-k">Fix</p><p>Use sudo, or a NOPASSWD rule for that exact command.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Grant exact commands in sudoers, not ALL.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/sudocmd">Sorry, user deploy is not allowed to execute</a>, then take <a href="index.html#path">Level 06 · systemd services</a>. <a href="index.html#fix/systemctl-access-denied">Open in the interactive reference</a> · <a href="#systemctl-access-denied">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="start-limit-hit">
+        <p class="tag">Services</p>
+        <h3>Start request repeated too quickly</h3>
+        <pre class="fix-error"><code>billing.service: Start request repeated too quickly.</code></pre>
+        <h4>What it means</h4>
+        <p>The service crashed and systemd restarted it, again and again. After too many starts in a short time (StartLimitBurst= within StartLimitIntervalSec=, 5 in 10 s by default) systemd stops trying and refuses even manual starts. The crash is the real problem; this message only says systemd gave up.</p>
+        <h4>Cause</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The service crashed more than StartLimitBurst times within StartLimitIntervalSec.</p><p class="cause-k">Check</p><pre><code>systemctl status billing   # Result: start-limit-hit
+journalctl -u billing -n 50   # the first error, before the restarts, is the real one</code></pre><p class="cause-k">Fix</p><p>Fix the cause, then <code>sudo systemctl reset-failed billing &amp;&amp; sudo systemctl start billing</code>.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Validate config before deploying it; use RestartSec= so retries are spaced out.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/restartlimit">Start request repeated too quickly</a>, then take <a href="index.html#path">Level 07 · Logs and failing services</a>. <a href="index.html#fix/start-limit-hit">Open in the interactive reference</a> · <a href="#start-limit-hit">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="address-in-use">
+        <p class="tag">Services</p>
+        <h3>Address already in use</h3>
+        <pre class="fix-error"><code>nginx: [emerg] bind() to 0.0.0.0:80 failed (98: Address already in use)</code></pre>
+        <h4>What it means</h4>
+        <p>nginx tried to bind (claim) port 80 on every address (0.0.0.0) and the kernel said another socket already holds it. Only one program may listen on an address and port, so nginx cannot start.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">Another service owns the port, such as Apache or an old instance.</p><p class="cause-k">Check</p><pre><code>sudo ss -tlnp 'sport = :80'   # users:((&quot;apache2&quot;...)) or httpd: this is your cause</code></pre><p class="cause-k">Fix</p><p><code>sudo systemctl disable --now apache2</code> (httpd on Rocky), or move one service to another port.</p></li>
+          <li class="cause"><p class="cause-why">A second copy of the same service is already running.</p><p class="cause-k">Check</p><pre><code>sudo ss -tlnp 'sport = :80'   # nginx itself owns it
+pgrep -a nginx   # more than one master</code></pre><p class="cause-k">Fix</p><p>Stop the extra copy, then manage it only through systemctl.</p></li>
+          <li class="cause"><p class="cause-why">A container publishes the port.</p><p class="cause-k">Check</p><pre><code>sudo ss -tlnp 'sport = :80'   # docker-proxy</code></pre><p class="cause-k">Fix</p><p>Change that container's <code>-p</code> mapping.</p></li>
+          <li class="cause"><p class="cause-why">A systemd .socket unit holds it for socket activation.</p><p class="cause-k">Check</p><pre><code>sudo ss -tlnp 'sport = :80'   # systemd
+systemctl list-sockets | grep :80</code></pre><p class="cause-k">Fix</p><p><code>sudo systemctl disable --now NAME.socket</code>.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Watch what package installs pull in, and pin ports per service.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/port">Address already in use</a>, then take <a href="index.html#path">Level 07 · Logs and failing services</a>. <a href="index.html#fix/address-in-use">Open in the interactive reference</a> · <a href="#address-in-use">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="job-failed-control-process">
+        <p class="tag">Services</p>
+        <h3>Job failed because the control process exited with error code</h3>
+        <pre class="fix-error"><code>Job for nginx.service failed because the control process exited with error code.</code></pre>
+        <h4>What it means</h4>
+        <p>systemctl's own message: the start command failed, but it does not say why. The &quot;control process&quot; is the start step (for nginx, the config test and the daemon starting up). The reason is in the journal.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The config is invalid. nginx tests it before starting and exits with an error.</p><p class="cause-k">Check</p><pre><code>sudo nginx -t   # an error with a file and line number: this is your cause</code></pre><p class="cause-k">Fix</p><p>Fix the line it names, then start again.</p></li>
+          <li class="cause"><p class="cause-why">Something the daemon needs fails: the port is in use, a file is missing, or a permission.</p><p class="cause-k">Check</p><pre><code>journalctl -xeu nginx.service   # the first error line is the cause</code></pre><p class="cause-k">Fix</p><p>Fix what the journal names (see Address already in use for ports).</p></li>
+          <li class="cause"><p class="cause-why">On Rocky/RHEL, an SELinux denial stops it.</p><p class="cause-k">Check</p><pre><code>sudo ausearch -m avc -ts recent   # a denial for nginx</code></pre><p class="cause-k">Fix</p><p>Fix the label, port type or boolean (see the SELinux entries).</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Test configs (nginx -t, apachectl configtest) before reload.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/port">Address already in use</a>, then take <a href="index.html#path">Level 07 · Logs and failing services</a>. <a href="index.html#fix/job-failed-control-process">Open in the interactive reference</a> · <a href="#job-failed-control-process">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="econnrefused-at-boot">
+        <p class="tag">Services</p>
+        <h3>Connection refused only after a reboot</h3>
+        <pre class="fix-error"><code>Error: connect ECONNREFUSED 127.0.0.1:5432</code></pre>
+        <h4>What it means</h4>
+        <p>ECONNREFUSED means nothing was listening on 127.0.0.1:5432 when the app tried to connect. It happens only after a reboot: at boot the app started before PostgreSQL was ready, while by hand PostgreSQL is already running.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">It starts before the service it needs: there is no After= ordering, so systemd starts both at once.</p><p class="cause-k">Check</p><pre><code>systemctl cat inventory | grep -E 'After|Wants|Requires'   # no postgresql: this is your cause
+journalctl -b -u inventory -u postgresql   # inventory failed before postgresql was up</code></pre><p class="cause-k">Fix</p><p>A drop-in with <code>[Unit] After=postgresql.service Wants=postgresql.service</code>; daemon-reload; reboot to test.</p></li>
+          <li class="cause"><p class="cause-why">The dependency has started but does not accept connections yet, or runs on another host: After= cannot help.</p><p class="cause-k">Check</p><pre><code>journalctl -b -u inventory -u postgresql   # inventory failed after postgresql started</code></pre><p class="cause-k">Fix</p><p>Make the app retry its first connection with backoff.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Declare every local dependency with After= plus Wants= or Requires=.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/bootorder">Fails only after a reboot</a>, then take <a href="index.html#path">Level 07 · Logs and failing services</a>. <a href="index.html#fix/econnrefused-at-boot">Open in the interactive reference</a> · <a href="#econnrefused-at-boot">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="no-installation-config">
+        <p class="tag">Services</p>
+        <h3>The unit files have no installation config</h3>
+        <pre class="fix-error"><code>The unit files have no installation config (WantedBy=, RequiredBy=, UpheldBy=,</code></pre>
+        <h4>What it means</h4>
+        <p><code>systemctl enable</code> creates links from a target (such as multi-user.target) to the unit, using the unit's [Install] section. This unit has none, so there is nothing to enable.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The unit has no [Install] section with WantedBy=.</p><p class="cause-k">Check</p><pre><code>systemctl cat NAME   # no [Install] section</code></pre><p class="cause-k">Fix</p><p>Add <code>[Install]</code> with <code>WantedBy=multi-user.target</code>, daemon-reload, enable.</p></li>
+          <li class="cause"><p class="cause-why">It is meant to be started by something else, such as a .timer or a .socket.</p><p class="cause-k">Check</p><pre><code>systemctl list-timers --all | grep NAME   # a timer runs it</code></pre><p class="cause-k">Fix</p><p>Enable the timer instead: <code>sudo systemctl enable --now NAME.timer</code>.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Start unit files from a template that includes [Install].</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/notenabled">Gone after every reboot</a>, then take <a href="index.html#path">Level 06 · systemd services</a>. <a href="index.html#fix/no-installation-config">Open in the interactive reference</a> · <a href="#no-installation-config">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="unit-not-found">
+        <p class="tag">Services</p>
+        <h3>Unit not found</h3>
+        <pre class="fix-error"><code>Failed to restart mysql.service: Unit mysql.service not found.</code></pre>
+        <h4>What it means</h4>
+        <p>systemd has no unit file with that name loaded. Either it does not exist on this machine, it has another name here, or systemd has not reloaded since it was added.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The package is not installed, or the service has another name here (mysql on Ubuntu, mysqld or mariadb on Rocky; apache2 or httpd).</p><p class="cause-k">Check</p><pre><code>systemctl list-unit-files | grep -i -e mysql -e maria   # the real name, or nothing</code></pre><p class="cause-k">Fix</p><p>Use the real name from list-unit-files, or install the package that provides the service.</p></li>
+          <li class="cause"><p class="cause-why">A unit file was added or renamed without <code>systemctl daemon-reload</code>.</p><p class="cause-k">Check</p><pre><code>ls /etc/systemd/system /usr/lib/systemd/system | grep -i sql   # the file is there</code></pre><p class="cause-k">Fix</p><p><code>sudo systemctl daemon-reload</code>.</p></li>
+          <li class="cause"><p class="cause-why">A typo, or a user service that needs <code>systemctl --user</code>.</p><p class="cause-k">Check</p><pre><code>systemctl --user list-unit-files | grep -i NAME</code></pre><p class="cause-k">Fix</p><p>Correct the name, or use <code>systemctl --user</code>.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Check <code>systemctl list-unit-files</code> before you write a unit name into a script or runbook.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/daemonreload">The unit change did not take</a>, then take <a href="index.html#path">Level 06 · systemd services</a>. <a href="index.html#fix/unit-not-found">Open in the interactive reference</a> · <a href="#unit-not-found">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="bad-unit-setting">
+        <p class="tag">Services</p>
+        <h3>Unit has a bad unit file setting</h3>
+        <pre class="fix-error"><code>Failed to start worker.service: Unit worker.service has a bad unit file setting.</code></pre>
+        <h4>What it means</h4>
+        <p>systemd read the unit file and found a line it cannot use, so it refuses to start the unit. The journal says which line.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">A required line is missing, such as ExecStart= (the journal says: Service has no ExecStart=...).</p><p class="cause-k">Check</p><pre><code>journalctl -b -u worker | tail   # Service has no ExecStart=</code></pre><p class="cause-k">Fix</p><p>Add the line, then <code>sudo systemctl daemon-reload &amp;&amp; sudo systemctl start worker</code>.</p></li>
+          <li class="cause"><p class="cause-why">A typo in a key or a section name, or a value systemd cannot parse.</p><p class="cause-k">Check</p><pre><code>systemd-analyze verify /etc/systemd/system/worker.service   # names the file and line
+systemctl cat worker</code></pre><p class="cause-k">Fix</p><p>Fix the line it names, daemon-reload, start.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Run <code>systemd-analyze verify</code> on every unit file before you install it.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/badexec">status=203/EXEC</a> · <a href="index.html#play/daemonreload">The unit change did not take</a>, then take <a href="index.html#path">Level 06 · systemd services</a>. <a href="index.html#fix/bad-unit-setting">Open in the interactive reference</a> · <a href="#bad-unit-setting">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="exec-format-error">
+        <p class="tag">Services</p>
+        <h3>Exec format error</h3>
+        <pre class="fix-error"><code>-bash: ./node_exporter: cannot execute binary file: Exec format error</code></pre>
+        <h4>What it means</h4>
+        <p>The kernel was asked to run a file and did not recognise it as a program it can run. &quot;Exec format error&quot; (ENOEXEC) means the file is not a binary for this CPU, and not a script with a <code>#!</code> line.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The binary is built for another CPU: an arm64 build on x86_64, or the other way round.</p><p class="cause-k">Check</p><pre><code>uname -m   # x86_64 or aarch64
+file ./node_exporter   # ELF ... ARM aarch64 on an x86_64 box: this is your cause</code></pre><p class="cause-k">Fix</p><p>Download the build for your architecture (amd64 for x86_64, arm64 for aarch64).</p></li>
+          <li class="cause"><p class="cause-why">A script without a <code>#!</code> first line, started by systemd or exec. Without it the kernel does not know what runs it.</p><p class="cause-k">Check</p><pre><code>head -1 SCRIPT   # must start with #!</code></pre><p class="cause-k">Fix</p><p>Add a shebang such as <code>#!/bin/bash</code> as the first line.</p></li>
+          <li class="cause"><p class="cause-why">The download is an archive or an HTML error page, not the program.</p><p class="cause-k">Check</p><pre><code>file ./node_exporter   # gzip compressed data or HTML document</code></pre><p class="cause-k">Fix</p><p>Unpack the archive, or download again from the right URL.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Pick downloads by <code>uname -m</code>, and give every script a <code>#!</code> line.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/badexec">status=203/EXEC</a>, then take <a href="index.html#path">Level 06 · systemd services</a>. <a href="index.html#fix/exec-format-error">Open in the interactive reference</a> · <a href="#exec-format-error">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="not-booted-with-systemd">
+        <p class="tag">Services</p>
+        <h3>System has not been booted with systemd</h3>
+        <pre class="fix-error"><code>System has not been booted with systemd as init system (PID 1). Can't operate.</code></pre>
+        <h4>What it means</h4>
+        <p>systemctl talks to systemd running as PID 1, the first process. Here PID 1 is something else, so there is no systemd to talk to.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">In a container, PID 1 is your program. Docker and most containers do not run systemd.</p><p class="cause-k">Check</p><pre><code>ps -p 1 -o comm=   # bash, node or your app, not systemd</code></pre><p class="cause-k">Fix</p><p>Run the program in the foreground as the container's command, not with systemctl.</p></li>
+          <li class="cause"><p class="cause-why">WSL started without systemd.</p><p class="cause-k">Check</p><pre><code>ps -p 1 -o comm=   # init, not systemd</code></pre><p class="cause-k">Fix</p><p>Add <code>[boot]</code> and <code>systemd=true</code> to /etc/wsl.conf, run <code>wsl --shutdown</code> in Windows, then reopen it.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Practise services on a VM or a cloud instance, where systemd is PID 1; keep a container to one foreground process.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/notenabled">Gone after every reboot</a>, then take <a href="index.html#path">Level 06 · systemd services</a>. <a href="index.html#fix/not-booted-with-systemd">Open in the interactive reference</a> · <a href="#not-booted-with-systemd">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="cron-syntax-error">
+        <p class="tag">Services</p>
+        <h3>Cron ignores a file in /etc/cron.d</h3>
+        <pre class="fix-error"><code>(*system*db-backup) ERROR (Syntax error, this crontab file will be ignored)</code></pre>
+        <h4>What it means</h4>
+        <p>cron read a file in /etc/cron.d, could not parse a line, and ignored the whole file. <code>*system*db-backup</code> is cron's name for the system file /etc/cron.d/db-backup. None of its jobs run until it is fixed.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">/etc/cron.d lines need a user field after the five time fields. Without it, cron takes the command's first word as the user name.</p><p class="cause-k">Check</p><pre><code>cat /etc/cron.d/db-backup   # five fields then the command, no user: this is your cause
+journalctl -u cron -n 20   # bad username (crond on Rocky, or /var/log/cron)</code></pre><p class="cause-k">Fix</p><p>Add the user: <code>*/10 * * * * postgres pg_dump ...</code>.</p></li>
+          <li class="cause"><p class="cause-why">Wrong owner or a writable mode. cron refuses files not owned by root or writable by others.</p><p class="cause-k">Check</p><pre><code>ls -l /etc/cron.d   # owned by root, not group or world writable</code></pre><p class="cause-k">Fix</p><p><code>sudo chown root:root FILE &amp;&amp; sudo chmod 644 FILE</code>.</p></li>
+          <li class="cause"><p class="cause-why">On Ubuntu and Debian, a dot in the file name. cron skips the file without a word, so its jobs never run.</p><p class="cause-k">Check</p><pre><code>ls /etc/cron.d   # db-backup.cron or similar</code></pre><p class="cause-k">Fix</p><p>Rename it with letters, digits, - and _ only.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Name cron.d files with letters, digits, - and _ only, and run each job as the user that owns the work.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/cronuser">Cron job as the wrong user</a>, then take <a href="index.html#path">Level 08 · Scheduling with cron</a>. <a href="index.html#fix/cron-syntax-error">Open in the interactive reference</a> · <a href="#cron-syntax-error">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="crontab-missing-newline">
+        <p class="tag">Services</p>
+        <h3>new crontab file is missing newline before EOF</h3>
+        <pre class="fix-error"><code>new crontab file is missing newline before EOF, can't install.</code></pre>
+        <h4>What it means</h4>
+        <p><code>crontab FILE</code> checks the file before installing it and refuses one whose last line does not end with a newline, because cron would drop that last line.</p>
+        <h4>Cause</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The last line has no newline (printf without \n is the usual source).</p><p class="cause-k">Check</p><pre><code>tail -c1 file | od -c   # the last character is not \n</code></pre><p class="cause-k">Fix</p><p><code>echo &gt;&gt; file</code>, then <code>crontab file</code>.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Use echo or a here-document when generating crontabs.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/cronpath">Cron job that never works</a>, then take <a href="index.html#path">Level 08 · Scheduling with cron</a>. <a href="index.html#fix/crontab-missing-newline">Open in the interactive reference</a> · <a href="#crontab-missing-newline">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="role-does-not-exist">
+        <p class="tag">Services</p>
+        <h3>pg_dump: role &quot;root&quot; does not exist</h3>
+        <pre class="fix-error"><code>pg_dump: error: connection to server on socket &quot;/var/run/postgresql/.s.PGSQL.5432&quot; failed: FATAL:  role &quot;root&quot; does not exist</code></pre>
+        <h4>What it means</h4>
+        <p>PostgreSQL accepted the connection on the local socket, then looked for a database role named &quot;root&quot; and found none. With no -U, the client uses your Linux user name as the role name.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">No -U given: the client uses the Linux user name as the role (root here), and no such role exists.</p><p class="cause-k">Check</p><pre><code>sudo -u postgres psql -c '\du'   # the roles that exist; root is not among them</code></pre><p class="cause-k">Fix</p><p>Run the job as postgres: <code>sudo -u postgres pg_dump ...</code>, or user postgres in cron.d. Better: give the job its own role and pass -U.</p></li>
+          <li class="cause"><p class="cause-why">PGUSER is set to a role that does not exist.</p><p class="cause-k">Check</p><pre><code>printenv PGUSER PGHOST PGPORT   # what the job inherits</code></pre><p class="cause-k">Fix</p><p>Unset or correct PGUSER.</p></li>
+          <li class="cause"><p class="cause-why">It reached another cluster or port where that role was never created.</p><p class="cause-k">Check</p><pre><code>pg_lsclusters   # Ubuntu: which cluster listens on which port</code></pre><p class="cause-k">Fix</p><p>Pass the right -p (or -h) for the cluster. Do not create a superuser role named root to silence it.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Give automation its own role and Linux user.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/cronuser">Cron job as the wrong user</a>, then take <a href="index.html#path">Level 08 · Scheduling with cron</a>. <a href="index.html#fix/role-does-not-exist">Open in the interactive reference</a> · <a href="#role-does-not-exist">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="env-not-set-in-service">
+        <p class="tag">Services</p>
+        <h3>Variable set in my shell, missing in the service</h3>
+        <pre class="fix-error"><code>Error: DATABASE_URL is not set</code></pre>
+        <h4>What it means</h4>
+        <p>The program started without a variable it needs. Under systemd a service gets only the environment its unit gives it: nothing from your login shell.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">Services do not read ~/.bashrc, ~/.profile, your exports or /etc/environment.</p><p class="cause-k">Check</p><pre><code>sudo cat /proc/$(pgrep -o reports)/environ | tr '\0' '\n' | cut -d= -f1   # the names the running process has, without values</code></pre><p class="cause-k">Fix</p><p>A drop-in with <code>EnvironmentFile=/etc/app/app.env</code> (mode 600), then daemon-reload and restart. Keep secrets out of <code>Environment=</code> in the unit: any user can read it with systemctl show.</p></li>
+          <li class="cause"><p class="cause-why">The EnvironmentFile= path is wrong. With a leading - systemd skips a missing file silently.</p><p class="cause-k">Check</p><pre><code>systemctl show reports-api -p EnvironmentFiles   # the files it loads; ignore_errors=yes means a missing one is skipped
+ls -l /etc/app/app.env</code></pre><p class="cause-k">Fix</p><p>Fix the path, daemon-reload and restart.</p></li>
+          <li class="cause"><p class="cause-why">The variable is set for a different user than the service runs as.</p><p class="cause-k">Check</p><pre><code>systemctl show -p User reports-api</code></pre><p class="cause-k">Fix</p><p>Set it in the unit or its EnvironmentFile, not in a user's profile.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Keep a service's configuration in its unit or an EnvironmentFile under /etc, never in a login shell.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/envmissing">Works in my shell, not as a service</a>, then take <a href="index.html#path">Level 06 · systemd services</a>. <a href="index.html#fix/env-not-set-in-service">Open in the interactive reference</a> · <a href="#env-not-set-in-service">Link to this answer</a></p>
+      </section>
+    <h2 class="section-title">Disks</h2>
+      <section class="card fix problem" id="no-space-left">
+        <p class="tag">Disks</p>
+        <h3>No space left on device</h3>
+        <pre class="fix-error"><code>touch: cannot touch '/tmp/x': No space left on device</code></pre>
+        <h4>What it means</h4>
+        <p>The kernel could not write because the file system had nothing left to give: no free blocks, or no free inodes (the slots that hold one file each). ENOSPC is the code; the path tells you which file system to check.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The file system is full.</p><p class="cause-k">Check</p><pre><code>df -h /tmp   # Use% 100 on the file system that holds the path
+sudo du -xh --max-depth=1 / 2&gt;/dev/null | sort -h | tail   # the biggest folders</code></pre><p class="cause-k">Fix</p><p>Delete or compress what you do not need; truncate a runaway log (<code>truncate -s 0</code>) rather than rm it.</p></li>
+          <li class="cause"><p class="cause-why">Inodes are exhausted: space is left, but no new file can be created.</p><p class="cause-k">Check</p><pre><code>df -i /tmp   # IUse% 100: inodes, not space</code></pre><p class="cause-k">Fix</p><p>Remove the small files (see the inodes entry).</p></li>
+          <li class="cause"><p class="cause-why">Deleted files are still held open. The space returns only when the process closes them.</p><p class="cause-k">Check</p><pre><code>sudo lsof +L1   # (deleted) files still taking space</code></pre><p class="cause-k">Fix</p><p>Restart the process that holds them.</p></li>
+          <li class="cause"><p class="cause-why">Only root's reserve is left (5% on ext4 by default), so normal users fail first.</p><p class="cause-k">Check</p><pre><code>df -h /   # Avail 0 while Use% shows about 95%</code></pre><p class="cause-k">Fix</p><p>Free space as above. Lowering the reserve (<code>tune2fs -m</code>) buys minutes, not a fix.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Alert at 80%, rotate logs by size, keep data on its own volume.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/deletedopen">Disk full, but du finds nothing</a> · <a href="index.html#play/runawaylog">A debug log filling the disk</a> · <a href="index.html#play/inodes">No space left, with space left</a>, then take <a href="index.html#path">Level 09 · Disk space</a>. <a href="index.html#fix/no-space-left">Open in the interactive reference</a> · <a href="#no-space-left">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="df-du-mismatch">
+        <p class="tag">Disks</p>
+        <h3>df says full, du finds much less</h3>
+        <pre class="fix-error"><code>/dev/nvme0n1p1   20G   20G     0 100% /</code></pre>
+        <h4>What it means</h4>
+        <p>df asks the file system how much is used; du adds up the files it can see. When df says much more, the space is used by something du cannot see.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">A deleted file is still open by a process. It has no name, so du misses it, but its space stays used.</p><p class="cause-k">Check</p><pre><code>sudo lsof +L1   # (deleted) files and the process holding them</code></pre><p class="cause-k">Fix</p><p><code>sudo systemctl restart SERVICE</code>, or <code>sudo truncate -s 0 /proc/PID/fd/N</code>.</p></li>
+          <li class="cause"><p class="cause-why">Files are hidden under a mount point: they were written before the disk was mounted over that folder.</p><p class="cause-k">Check</p><pre><code>sudo mkdir -p /mnt/rootfs &amp;&amp; sudo mount -o bind,ro / /mnt/rootfs &amp;&amp; sudo du -sh /mnt/rootfs/data   # space under the /data mount point; umount /mnt/rootfs after</code></pre><p class="cause-k">Fix</p><p>Stop the writer, unmount, move the files, mount again.</p></li>
+          <li class="cause"><p class="cause-why">du ran without sudo and skipped folders it could not read.</p><p class="cause-k">Check</p><pre><code>sudo du -xsh /   # compare with df</code></pre><p class="cause-k">Fix</p><p>Run du with sudo.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Use logrotate copytruncate (or a reopen signal); never rm a log a process writes.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/deletedopen">Disk full, but du finds nothing</a> · <a href="index.html#play/runawaylog">A debug log filling the disk</a>, then take <a href="index.html#path">Level 09 · Disk space</a>. <a href="index.html#fix/df-du-mismatch">Open in the interactive reference</a> · <a href="#df-du-mismatch">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="inodes-exhausted">
+        <p class="tag">Disks</p>
+        <h3>No space left, with space left (inodes)</h3>
+        <pre class="fix-error"><code>/dev/nvme0n1p1 1310720 1310720       0  100% /</code></pre>
+        <h4>What it means</h4>
+        <p>Every file needs an inode, and this file system has none left: IUse% is 100%. Space is free, but no new file, not even an empty one, can be created, so it reads as &quot;No space left on device&quot;.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">Millions of tiny files: sessions, cache, mail queues.</p><p class="cause-k">Check</p><pre><code>df -i   # IUse% 100
+sudo du --inodes -x / 2&gt;/dev/null | sort -n | tail   # the folders with the most files</code></pre><p class="cause-k">Fix</p><p><code>sudo find DIR -type f -mmin +1440 -delete</code> for the folder that grew.</p></li>
+          <li class="cause"><p class="cause-why">Mostly on ext4, which fixes the inode count when the file system is made. XFS (Rocky's default) allocates inodes as needed, so this is rare there.</p><p class="cause-k">Check</p><pre><code>df -T /   # ext4</code></pre><p class="cause-k">Fix</p><p>Clean up as above; for a volume that will always hold many small files, make it with more inodes (<code>mkfs.ext4 -i</code>).</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Schedule cleanup of session and cache folders; alert on inode use.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/inodes">No space left, with space left</a>, then take <a href="index.html#path">Level 09 · Disk space</a>. <a href="index.html#fix/inodes-exhausted">Open in the interactive reference</a> · <a href="#inodes-exhausted">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="read-only-file-system">
+        <p class="tag">Disks</p>
+        <h3>Read-only file system</h3>
+        <pre class="fix-error"><code>touch: cannot touch '/data/x': Read-only file system</code></pre>
+        <h4>What it means</h4>
+        <p>The kernel refused the write because the file system is mounted read-only (EROFS). Root cannot override that. The question is who made it read-only and why.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">ext4 found an error and remounted itself read-only (errors=remount-ro) to protect your data.</p><p class="cause-k">Check</p><pre><code>sudo dmesg -T | grep -i -e ext4 -e 'read-only'   # Remounting filesystem read-only: this is your cause</code></pre><p class="cause-k">Fix</p><p>Stop writers, snapshot the volume if you can, umount, run fsck on the device, mount again. Do not force rw on a damaged file system.</p></li>
+          <li class="cause"><p class="cause-why">The disk went away or returned I/O errors, such as a detached cloud volume.</p><p class="cause-k">Check</p><pre><code>sudo dmesg -T | grep -i -e 'I/O error' -e xfs   # I/O errors or an XFS shutdown</code></pre><p class="cause-k">Fix</p><p>Fix the disk or attachment; for XFS run <code>xfs_repair</code> on the unmounted device.</p></li>
+          <li class="cause"><p class="cause-why">The root file system in emergency mode, or mounted ro in fstab.</p><p class="cause-k">Check</p><pre><code>findmnt -no OPTIONS -T /data   # ro here: the mount itself is read-only</code></pre><p class="cause-k">Fix</p><p>In emergency mode: <code>mount -o remount,rw /</code>; otherwise fix the fstab options.</p></li>
+          <li class="cause"><p class="cause-why">Read-only for one service only: ProtectSystem=strict or ReadOnlyPaths= in its unit.</p><p class="cause-k">Check</p><pre><code>systemctl show SERVICE -p ProtectSystem -p ReadWritePaths   # strict, and the path is not listed</code></pre><p class="cause-k">Fix</p><p>Allow the path with <code>ReadWritePaths=</code> in a drop-in.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Watch dmesg and disk health; keep backups. Do not force rw on a damaged file system.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/readonly">Read-only file system</a> · <a href="index.html#play/fstab">Emergency mode after an fstab change</a>, then take <a href="index.html#path">Level 10 · Mounts and file systems</a>. <a href="index.html#fix/read-only-file-system">Open in the interactive reference</a> · <a href="#read-only-file-system">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="target-is-busy">
+        <p class="tag">Disks</p>
+        <h3>umount: target is busy</h3>
+        <pre class="fix-error"><code>umount: /data: target is busy.</code></pre>
+        <h4>What it means</h4>
+        <p>umount refuses while anything still uses the file system: an open file, a process's working directory, or another mount on top of it.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">A process has a file open or its working directory there (your own shell counts).</p><p class="cause-k">Check</p><pre><code>sudo fuser -vm /data   # the processes using it
+sudo lsof +D /data</code></pre><p class="cause-k">Fix</p><p>Stop the service, cd out, then umount.</p></li>
+          <li class="cause"><p class="cause-why">Something else uses it: a mount inside it, a swap file or a loop device.</p><p class="cause-k">Check</p><pre><code>findmnt -R /data; swapon --show; losetup -a   # mounts, swap and loop devices on it</code></pre><p class="cause-k">Fix</p><p>Unmount inner mounts or swapoff first. Avoid <code>umount -l</code> unless you know what holds it: the writes carry on unseen.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>RequiresMountsFor= in units makes the order explicit.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/readonly">Read-only file system</a>, then take <a href="index.html#path">Level 10 · Mounts and file systems</a>. <a href="index.html#fix/target-is-busy">Open in the interactive reference</a> · <a href="#target-is-busy">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="e2fsck-mounted">
+        <p class="tag">Disks</p>
+        <h3>e2fsck: Cannot continue, aborting</h3>
+        <pre class="fix-error"><code>/dev/nvme1n1p1 is mounted.
+e2fsck: Cannot continue, aborting.</code></pre>
+        <h4>What it means</h4>
+        <p>e2fsck refuses to check a mounted file system, because changing it while the kernel also writes to it would corrupt it.</p>
+        <h4>Cause</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The file system is mounted.</p><p class="cause-k">Check</p><pre><code>findmnt /dev/nvme1n1p1   # a TARGET: it is mounted</code></pre><p class="cause-k">Fix</p><p>Unmount it first; for / use a rescue boot or a check at boot.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Keep data on separate volumes you can unmount.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/readonly">Read-only file system</a>, then take <a href="index.html#path">Level 10 · Mounts and file systems</a>. <a href="index.html#fix/e2fsck-mounted">Open in the interactive reference</a> · <a href="#e2fsck-mounted">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="resize-nothing-to-do">
+        <p class="tag">Disks</p>
+        <h3>resize2fs: Nothing to do!</h3>
+        <pre class="fix-error"><code>The filesystem is already 5214459 (4k) blocks long.  Nothing to do!</code></pre>
+        <h4>What it means</h4>
+        <p>resize2fs grows a file system to fill its partition. It found the file system already as big as the partition, so there is nothing to grow: the space you added is in a layer below.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The partition was not grown; the file system already fills it.</p><p class="cause-k">Check</p><pre><code>lsblk   # disk bigger than the partition: this is your cause</code></pre><p class="cause-k">Fix</p><p><code>sudo growpart /dev/nvme0n1 1 &amp;&amp; sudo resize2fs /dev/nvme0n1p1</code> (xfs_growfs / for XFS; growpart is in cloud-guest-utils on Ubuntu, cloud-utils-growpart on Rocky).</p></li>
+          <li class="cause"><p class="cause-why">On LVM: the physical and logical volumes were not grown.</p><p class="cause-k">Check</p><pre><code>sudo pvs; sudo lvs   # PFree or VFree unused</code></pre><p class="cause-k">Fix</p><p>growpart, then <code>sudo pvresize /dev/nvme0n1p3 &amp;&amp; sudo lvextend -r -l +100%FREE VG/LV</code>.</p></li>
+          <li class="cause"><p class="cause-why">The kernel has not seen the bigger disk yet.</p><p class="cause-k">Check</p><pre><code>lsblk   # the disk still at the old size</code></pre><p class="cause-k">Fix</p><p>Rescan it (for a SCSI disk, <code>echo 1 | sudo tee /sys/class/block/sdb/device/rescan</code>) or reboot.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Script the three steps: volume, partition, file system.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/growfs">The disk grew, the filesystem did not</a>, then take <a href="index.html#path">Level 10 · Mounts and file systems</a>. <a href="index.html#fix/resize-nothing-to-do">Open in the interactive reference</a> · <a href="#resize-nothing-to-do">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="emergency-mode">
+        <p class="tag">Disks</p>
+        <h3>You are in emergency mode</h3>
+        <pre class="fix-error"><code>Dependency failed for local-fs.target - Local File Systems.</code></pre>
+        <h4>What it means</h4>
+        <p>systemd could not mount a file system listed in /etc/fstab, so local-fs.target failed and it stopped at an emergency shell rather than boot with data missing.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">An fstab line for a disk that is missing or has a wrong UUID, without nofail.</p><p class="cause-k">Check</p><pre><code>journalctl -xb | grep -i -e failed -e 'timed out'   # Timed out waiting for device: this is your cause
+blkid   # compare the UUIDs with /etc/fstab
+cat /etc/fstab</code></pre><p class="cause-k">Fix</p><p><code>mount -o remount,rw /</code>, fix fstab, <code>systemctl daemon-reload</code>, <code>mount -a</code>, then <code>systemctl default</code>.</p></li>
+          <li class="cause"><p class="cause-why">A file system that fails its check.</p><p class="cause-k">Check</p><pre><code>journalctl -xb | grep -i fsck   # errors from the check</code></pre><p class="cause-k">Fix</p><p>Run fsck (ext4) or xfs_repair (XFS) on that unmounted device, then <code>systemctl default</code>.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Run mount -a after every fstab change; use nofail for non-critical disks.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/fstab">Emergency mode after an fstab change</a>, then take <a href="index.html#path">Level 13 · Boot, kernel and packages</a>. <a href="index.html#fix/emergency-mode">Open in the interactive reference</a> · <a href="#emergency-mode">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="cant-find-uuid">
+        <p class="tag">Disks</p>
+        <h3>mount: can't find UUID</h3>
+        <pre class="fix-error"><code>mount: /data: can't find UUID=7c1e0b6a-90d1-4b8e-a3f5-2e64c2a71b9f.</code></pre>
+        <h4>What it means</h4>
+        <p>fstab names the disk by UUID, and no attached block device has that UUID, so mount does not know which disk you mean.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">A typo in the UUID, or the disk was replaced.</p><p class="cause-k">Check</p><pre><code>sudo blkid   # the real UUIDs
+lsblk -f</code></pre><p class="cause-k">Fix</p><p>Copy the UUID from blkid into /etc/fstab, then <code>sudo mount -a</code>.</p></li>
+          <li class="cause"><p class="cause-why">The disk was formatted again (mkfs gives it a new UUID) or is not attached.</p><p class="cause-k">Check</p><pre><code>lsblk -f   # the disk is missing, or has another UUID</code></pre><p class="cause-k">Fix</p><p>Attach it, or update fstab with the new UUID.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Paste UUIDs, never type them.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/fstab">Emergency mode after an fstab change</a>, then take <a href="index.html#path">Level 13 · Boot, kernel and packages</a>. <a href="index.html#fix/cant-find-uuid">Open in the interactive reference</a> · <a href="#cant-find-uuid">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="mount-wrong-fs-type">
+        <p class="tag">Disks</p>
+        <h3>mount: wrong fs type, bad option, bad superblock</h3>
+        <pre class="fix-error"><code>mount: /mnt/data: wrong fs type, bad option, bad superblock on /dev/sdc, missing codepage or helper program, or other error.</code></pre>
+        <h4>What it means</h4>
+        <p>mount could not make sense of what is on the device with the type and options given. The message lists every possible reason because the kernel only reports a generic failure; <code>dmesg</code> usually has the specific one.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The device has no file system yet (a new volume).</p><p class="cause-k">Check</p><pre><code>lsblk -f   # FSTYPE empty
+sudo blkid /dev/sdc   # no output</code></pre><p class="cause-k">Fix</p><p>Only for a new, empty volume: <code>sudo mkfs.ext4 /dev/sdc</code> (this erases it).</p></li>
+          <li class="cause"><p class="cause-why">You mounted the whole disk (/dev/sdc) and the file system is on a partition (/dev/sdc1).</p><p class="cause-k">Check</p><pre><code>lsblk -f   # the FSTYPE is on sdc1</code></pre><p class="cause-k">Fix</p><p>Mount the partition and type that lsblk -f shows.</p></li>
+          <li class="cause"><p class="cause-why">The helper is missing: nfs-common (nfs-utils on Rocky) for NFS, cifs-utils for SMB.</p><p class="cause-k">Check</p><pre><code>ls /sbin/mount.nfs /sbin/mount.cifs   # missing</code></pre><p class="cause-k">Fix</p><p><code>sudo apt install nfs-common</code> or cifs-utils (<code>dnf install nfs-utils</code> on Rocky).</p></li>
+          <li class="cause"><p class="cause-why">A misspelled mount option.</p><p class="cause-k">Check</p><pre><code>sudo dmesg | tail   # unknown parameter or bad option</code></pre><p class="cause-k">Fix</p><p>Fix the option.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Check <code>lsblk -f</code> before mount or mkfs, and test every fstab line with <code>sudo mount -a</code>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/fstab">Emergency mode after an fstab change</a> · <a href="index.html#play/growfs">The disk grew, the filesystem did not</a>, then take <a href="index.html#path">Level 10 · Mounts and file systems</a>. <a href="index.html#fix/mount-wrong-fs-type">Open in the interactive reference</a> · <a href="#mount-wrong-fs-type">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="logrotate-insecure-permissions">
+        <p class="tag">Disks</p>
+        <h3>logrotate: parent directory has insecure permissions</h3>
+        <pre class="fix-error"><code>error: skipping &quot;/var/log/orders/orders.log&quot; because parent directory has insecure permissions (It's world writable or writable by group which is not &quot;root&quot;) Set &quot;su&quot; directive in config file to tell logrotate which user/group should be used for rotation.</code></pre>
+        <h4>What it means</h4>
+        <p>logrotate refuses to rotate logs in a folder that someone other than root can write to, because a user could swap files and trick root into overwriting something else. It skips the file, so the log grows forever.</p>
+        <h4>Cause</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The log folder is writable by a non-root group or by everyone.</p><p class="cause-k">Check</p><pre><code>ls -ld /var/log/orders   # w for group or others
+sudo logrotate -d /etc/logrotate.d/orders   # the same message in the dry run</code></pre><p class="cause-k">Fix</p><p>Add <code>su orders orders</code> to the rule, or <code>chmod 755</code> the folder; then <code>sudo logrotate -f</code> to test.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Run logrotate -d after every new rule.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/logrotate">logrotate is not rotating</a>, then take <a href="index.html#path">Level 09 · Disk space</a>. <a href="index.html#fix/logrotate-insecure-permissions">Open in the interactive reference</a> · <a href="#logrotate-insecure-permissions">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="rotated-log-still-held">
+        <p class="tag">Disks</p>
+        <h3>Space not freed after log rotation</h3>
+        <pre class="fix-error"><code>orders    1204 orders    3w   REG    8,1 12025908019     0  131003 /var/log/orders/orders.log.1 (deleted)</code></pre>
+        <h4>What it means</h4>
+        <p>logrotate renamed the log and later deleted it, but the program still has the old file open and keeps writing there. <code>(deleted)</code> in lsof means the space is still in use until the program closes the file.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The rule renames the file (create) while the program keeps it open; compress then deletes it.</p><p class="cause-k">Check</p><pre><code>sudo lsof +L1   # .log.1 (deleted) held by the program</code></pre><p class="cause-k">Fix</p><p>Restart the program once to release the space.</p></li>
+          <li class="cause"><p class="cause-why">No copytruncate and no postrotate reload, so the program is never told to reopen.</p><p class="cause-k">Check</p><pre><code>grep -E 'copytruncate|postrotate' /etc/logrotate.d/*</code></pre><p class="cause-k">Fix</p><p>Add postrotate with the program's reload command, or copytruncate (it can lose lines written during the copy).</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>For programs that cannot reopen logs, use copytruncate; better, log to the journal.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/logrotate">logrotate is not rotating</a>, then take <a href="index.html#path">Level 09 · Disk space</a>. <a href="index.html#fix/rotated-log-still-held">Open in the interactive reference</a> · <a href="#rotated-log-still-held">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="journal-disk-usage">
+        <p class="tag">Disks</p>
+        <h3>The journal is using gigabytes</h3>
+        <pre class="fix-error"><code>Archived and active journals take up 9.2G in the file system.</code></pre>
+        <h4>What it means</h4>
+        <p>systemd's journal stores logs under /var/log/journal. By default journald keeps it to 10% of the file system, capped at 4G, so a larger figure means a setting or leftover files.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">SystemMaxUse= was raised somewhere.</p><p class="cause-k">Check</p><pre><code>systemd-analyze cat-config systemd/journald.conf | grep -i -e maxuse -e keepfree   # the settings in effect, drop-ins included</code></pre><p class="cause-k">Fix</p><p><code>sudo journalctl --vacuum-size=500M</code>, and <code>SystemMaxUse=500M</code> in a drop-in under /etc/systemd/journald.conf.d/, then <code>sudo systemctl restart systemd-journald</code>.</p></li>
+          <li class="cause"><p class="cause-why">Journal folders from another machine ID, such as an image cloned without a new /etc/machine-id, that journald does not clean.</p><p class="cause-k">Check</p><pre><code>ls /var/log/journal; cat /etc/machine-id   # folders that are not this machine's ID</code></pre><p class="cause-k">Fix</p><p>Remove those folders once you no longer need their logs.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Cap the journal on every server image; ship logs off the box.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/journalfull">The journal is eating the disk</a>, then take <a href="index.html#path">Level 09 · Disk space</a>. <a href="index.html#fix/journal-disk-usage">Open in the interactive reference</a> · <a href="#journal-disk-usage">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="stale-file-handle">
+        <p class="tag">Disks</p>
+        <h3>Stale file handle</h3>
+        <pre class="fix-error"><code>ls: cannot access '/mnt/shared': Stale file handle</code></pre>
+        <h4>What it means</h4>
+        <p>An NFS client refers to files by handles the server gave it. The server no longer recognises them, because the export was restored, moved or recreated, so every access fails.</p>
+        <h4>Cause</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The export was restored, moved or recreated; the client's handles point at nothing.</p><p class="cause-k">Check</p><pre><code>findmnt -t nfs4
+df -h 2&gt;&amp;1 | grep -i stale   # the stale mount</code></pre><p class="cause-k">Fix</p><p><code>sudo umount -l /mnt/shared &amp;&amp; sudo mount /mnt/shared</code>.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Coordinate NFS server changes with the clients; remount after restores.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/nfsstale">Stale file handle</a>, then take <a href="index.html#path">Level 10 · Mounts and file systems</a>. <a href="index.html#fix/stale-file-handle">Open in the interactive reference</a> · <a href="#stale-file-handle">Link to this answer</a></p>
+      </section>
+    <h2 class="section-title">Networking</h2>
+      <section class="card fix problem" id="could-not-resolve">
+        <p class="tag">Networking</p>
+        <h3>Temporary failure in name resolution</h3>
+        <pre class="fix-error"><code>curl: (6) Could not resolve host: api.payments.example</code></pre>
+        <h4>What it means</h4>
+        <p>The program asked the system resolver for the IP address of a name and got none. <code>Name or service not known</code> means a DNS server answered that the name does not exist; <code>Temporary failure</code> means no server answered. curl's (6) does not say which, so check.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The resolver answered that the name does not exist (NXDOMAIN): a typo, a missing search domain, or a private zone this resolver cannot see.</p><p class="cause-k">Check</p><pre><code>dig api.payments.example   # status: NXDOMAIN: no such name there
+dig @10.0.0.2 api.payments.example   # the server you expect answers it: the wrong resolver is in use</code></pre><p class="cause-k">Fix</p><p>Fix the name or search domain, or use the resolver that serves that zone.</p></li>
+          <li class="cause"><p class="cause-why">No answer at all: a wrong or unreachable nameserver, or systemd-resolved down.</p><p class="cause-k">Check</p><pre><code>resolvectl status   # Ubuntu: the real servers behind 127.0.0.53
+dig api.payments.example   # timed out: no server answers</code></pre><p class="cause-k">Fix</p><p>Ubuntu: set nameservers in netplan, then <code>sudo netplan apply</code> (/etc/resolv.conf is generated and edits are lost). Rocky: <code>sudo nmcli connection modify NAME ipv4.dns 10.0.0.2 &amp;&amp; sudo nmcli connection up NAME</code>.</p></li>
+          <li class="cause"><p class="cause-why">No route or a firewall to the DNS server.</p><p class="cause-k">Check</p><pre><code>dig @10.0.0.2 api.payments.example   # timed out, while other traffic works</code></pre><p class="cause-k">Fix</p><p>Open UDP and TCP 53 to the resolver, or fix the route.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Manage DNS settings in one place (netplan, DHCP) and monitor resolution.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/dns">Temporary failure in name resolution</a> · <a href="index.html#play/route">Network is unreachable</a>, then take <a href="index.html#path">Level 11 · Networking</a>. <a href="index.html#fix/could-not-resolve">Open in the interactive reference</a> · <a href="#could-not-resolve">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="dig-vs-getent">
+        <p class="tag">Networking</p>
+        <h3>dig shows the right address, the app uses another</h3>
+        <pre class="fix-error"><code>Error: connect ETIMEDOUT 10.0.2.15:5432</code></pre>
+        <h4>What it means</h4>
+        <p>dig asks a DNS server directly. Programs ask the system resolver, which reads /etc/hosts first and may use a cache, so they can get a different, older address and time out connecting to it.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">A stale line in /etc/hosts, which is read before DNS.</p><p class="cause-k">Check</p><pre><code>getent hosts db.internal   # what programs get
+dig +short db.internal   # what DNS says
+grep db.internal /etc/hosts   # the old address: this is your cause</code></pre><p class="cause-k">Fix</p><p>Remove the stale /etc/hosts line.</p></li>
+          <li class="cause"><p class="cause-why">A cache: systemd-resolved or nscd.</p><p class="cause-k">Check</p><pre><code>getent hosts db.internal   # old address, but not in /etc/hosts</code></pre><p class="cause-k">Fix</p><p><code>sudo resolvectl flush-caches</code>.</p></li>
+          <li class="cause"><p class="cause-why">The app resolved the name once at start (a connection pool, or the JVM's DNS cache).</p><p class="cause-k">Check</p><pre><code>getent hosts db.internal   # already right, yet the app still uses the old address</code></pre><p class="cause-k">Fix</p><p>Restart the app, and set a DNS TTL it honours.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Keep /etc/hosts minimal; use DNS with sensible TTLs.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/hosts">dig is right, the app is wrong</a>, then take <a href="index.html#path">Level 11 · Networking</a>. <a href="index.html#fix/dig-vs-getent">Open in the interactive reference</a> · <a href="#dig-vs-getent">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="network-unreachable">
+        <p class="tag">Networking</p>
+        <h3>Network is unreachable</h3>
+        <pre class="fix-error"><code>ping: connect: Network is unreachable</code></pre>
+        <h4>What it means</h4>
+        <p>The kernel has no route to the destination, so it does not even try to send. That is different from a timeout: nothing left the machine.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">No default route.</p><p class="cause-k">Check</p><pre><code>ip route   # no default line
+ip route get 203.0.113.10   # Network is unreachable</code></pre><p class="cause-k">Fix</p><p><code>sudo ip route add default via 10.0.1.1 dev eth0</code>, and persist it in netplan (Ubuntu) or nmcli (Rocky).</p></li>
+          <li class="cause"><p class="cause-why">The interface is down, or got no address from DHCP.</p><p class="cause-k">Check</p><pre><code>ip -br a   # DOWN, or no IPv4 address</code></pre><p class="cause-k">Fix</p><p>Bring it up and fix DHCP or the static address.</p></li>
+          <li class="cause"><p class="cause-why">The name resolves to IPv6 and there is no IPv6 route.</p><p class="cause-k">Check</p><pre><code>ip -6 route   # no default for IPv6</code></pre><p class="cause-k">Fix</p><p>Use -4 for now, or add the IPv6 route.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Change routes through netplan or DHCP, not by hand.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/route">Network is unreachable</a>, then take <a href="index.html#path">Level 11 · Networking</a>. <a href="index.html#fix/network-unreachable">Open in the interactive reference</a> · <a href="#network-unreachable">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="nexthop-invalid-gateway">
+        <p class="tag">Networking</p>
+        <h3>Error: Nexthop has invalid gateway</h3>
+        <pre class="fix-error"><code>Error: Nexthop has invalid gateway.</code></pre>
+        <h4>What it means</h4>
+        <p>iproute2 refuses a route whose gateway is not on a network this machine is directly connected to, because it could not reach that gateway to hand it the packets.</p>
+        <h4>Cause</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The gateway is not on any directly connected subnet.</p><p class="cause-k">Check</p><pre><code>ip -br a   # your address and prefix
+ip route   # the connected subnets</code></pre><p class="cause-k">Fix</p><p>Use a gateway inside your subnet (usually .1).</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Check the subnet before adding routes.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/route">Network is unreachable</a>, then take <a href="index.html#path">Level 11 · Networking</a>. <a href="index.html#fix/nexthop-invalid-gateway">Open in the interactive reference</a> · <a href="#nexthop-invalid-gateway">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="connection-timed-out">
+        <p class="tag">Networking</p>
+        <h3>Connection timed out</h3>
+        <pre class="fix-error"><code>curl: (28) Failed to connect to web-01 port 8080 after 134106 ms: Couldn't connect to server</code></pre>
+        <h4>What it means</h4>
+        <p>The client sent a connection request (a SYN) and never got any answer, so after retrying it gave up. Silence usually means something dropped the packets on the way: a firewall or a wrong route. A refusal, by contrast, would come back at once.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">A firewall drops the packets: ufw or firewalld on the server, a cloud security group or network ACL on the way.</p><p class="cause-k">Check</p><pre><code>sudo tcpdump -ni any tcp port 8080   # on the server while you retry: no SYN: dropped on the way; SYN but no reply: the host firewall
+sudo ufw status verbose   # Ubuntu; sudo firewall-cmd --list-all on Rocky</code></pre><p class="cause-k">Fix</p><p>Host firewall: <code>sudo ufw allow from 10.0.1.0/24 to any port 8080 proto tcp</code>. Security group: allow the port from the client's subnet only, not 0.0.0.0/0.</p></li>
+          <li class="cause"><p class="cause-why">The address is wrong or the host is down.</p><p class="cause-k">Check</p><pre><code>getent hosts web-01   # the address the client uses
+curl -v localhost:8080   # on the server: works locally, so the service is up</code></pre><p class="cause-k">Fix</p><p>Use the right address, or bring the host up.</p></li>
+          <li class="cause"><p class="cause-why">Replies take another route back.</p><p class="cause-k">Check</p><pre><code>sudo tcpdump -ni any tcp port 8080   # SYN-ACK leaves on another interface</code></pre><p class="cause-k">Fix</p><p>Fix the return route on the server.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Open ports in the same change that adds the service.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/firewall">Works locally, not from the load balancer</a>, then take <a href="index.html#path">Level 11 · Networking</a>. <a href="index.html#fix/connection-timed-out">Open in the interactive reference</a> · <a href="#connection-timed-out">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="connection-refused">
+        <p class="tag">Networking</p>
+        <h3>Connection refused</h3>
+        <pre class="fix-error"><code>curl: (7) Failed to connect to 10.0.1.10 port 8080 after 0 ms: Couldn't connect to server</code></pre>
+        <h4>What it means</h4>
+        <p>The client reached the host, and the host answered at once that nothing accepts connections on that port (a TCP reset). The network works; the problem is on the server side of that port.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">Nothing listens on that address and port: the service is down or on another port.</p><p class="cause-k">Check</p><pre><code>sudo ss -tlnp 'sport = :8080'   # no line: nothing listens
+systemctl status SERVICE</code></pre><p class="cause-k">Fix</p><p>Start the service, or fix the port the client uses.</p></li>
+          <li class="cause"><p class="cause-why">The service listens on 127.0.0.1 only, so it refuses connections from other hosts.</p><p class="cause-k">Check</p><pre><code>sudo ss -tlnp 'sport = :8080'   # 127.0.0.1:8080 or [::1]:8080: local only</code></pre><p class="cause-k">Fix</p><p>Bind it to the private IP (0.0.0.0 only if it must be reachable everywhere) and restart.</p></li>
+          <li class="cause"><p class="cause-why">localhost resolved to ::1 while the service listens on 127.0.0.1 only.</p><p class="cause-k">Check</p><pre><code>curl -v http://localhost:8080   # Trying [::1]:8080 then refused</code></pre><p class="cause-k">Fix</p><p>Use 127.0.0.1 in the client, or make the service listen on both.</p></li>
+          <li class="cause"><p class="cause-why">A firewall REJECT rule. It looks the same as a closed port.</p><p class="cause-k">Check</p><pre><code>sudo ss -tlnp 'sport = :8080'   # it does listen
+sudo nft list ruleset | grep -i reject</code></pre><p class="cause-k">Fix</p><p>Allow the port in the firewall.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Check the Local Address column after every deploy.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/listenlocal">Listening on 127.0.0.1 only</a>, then take <a href="index.html#path">Level 11 · Networking</a>. <a href="index.html#fix/connection-refused">Open in the interactive reference</a> · <a href="#connection-refused">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="unable-to-resolve-host">
+        <p class="tag">Networking</p>
+        <h3>sudo: unable to resolve host</h3>
+        <pre class="fix-error"><code>sudo: unable to resolve host web-02: Name or service not known</code></pre>
+        <h4>What it means</h4>
+        <p>sudo looks up the machine's own hostname and could not resolve it. It is a warning, but sudo waits for the lookup to time out, so every sudo is slow. It usually follows a rename.</p>
+        <h4>Cause</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The new hostname is not in /etc/hosts.</p><p class="cause-k">Check</p><pre><code>hostname
+getent hosts $(hostname)   # no output: this is your cause</code></pre><p class="cause-k">Fix</p><p><code>sudo sed -i 's/old-name/new-name/' /etc/hosts</code>.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Rename with hostnamectl set-hostname and update /etc/hosts in the same step; on cloud images set the name through cloud-init, which can rewrite /etc/hosts.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/hostname">sudo: unable to resolve host</a>, then take <a href="index.html#path">Level 11 · Networking</a>. <a href="index.html#fix/unable-to-resolve-host">Open in the interactive reference</a> · <a href="#unable-to-resolve-host">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="cert-not-yet-valid">
+        <p class="tag">Networking</p>
+        <h3>SSL certificate problem: certificate is not yet valid</h3>
+        <pre class="fix-error"><code>curl: (60) SSL certificate problem: certificate is not yet valid</code></pre>
+        <h4>What it means</h4>
+        <p>Every certificate has a &quot;not before&quot; date. This machine's clock says it is earlier than that, so the certificate looks like it is from the future. When all TLS fails at once, the clock is almost always the cause.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The system clock is behind.</p><p class="cause-k">Check</p><pre><code>timedatectl   # System clock synchronized: no, and a wrong time
+chronyc tracking   # Rocky (chrony): the offset</code></pre><p class="cause-k">Fix</p><p>Ubuntu: <code>sudo timedatectl set-ntp true</code> (systemd-timesyncd). Rocky: <code>sudo systemctl enable --now chronyd</code>; <code>sudo chronyc makestep</code> for a large offset.</p></li>
+          <li class="cause"><p class="cause-why">The certificate was issued minutes ago and this clock is slightly behind.</p><p class="cause-k">Check</p><pre><code>echo | openssl s_client -connect HOST:443 -servername HOST 2&gt;/dev/null | openssl x509 -noout -startdate   # compare with date -u</code></pre><p class="cause-k">Fix</p><p>Sync the clock as above.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Run an NTP client on every machine; alert on clock offset.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/time">Certificate is not yet valid</a>, then take <a href="index.html#path">Level 13 · Boot, kernel and packages</a>. <a href="index.html#fix/cert-not-yet-valid">Open in the interactive reference</a> · <a href="#cert-not-yet-valid">Link to this answer</a></p>
+      </section>
+    <h2 class="section-title">Users and security</h2>
+      <section class="card fix problem" id="not-in-sudoers">
+        <p class="tag">Users and security</p>
+        <h3>is not in the sudoers file</h3>
+        <pre class="fix-error"><code>alice is not in the sudoers file.</code></pre>
+        <h4>What it means</h4>
+        <p>sudo checked its rules and found none for this user or any group they are in. It refuses and logs the attempt.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">No rule names the user or one of their groups (sudo on Ubuntu, wheel on Rocky).</p><p class="cause-k">Check</p><pre><code>groups alice   # no sudo or wheel
+sudo -l -U alice   # as an admin: not allowed</code></pre><p class="cause-k">Fix</p><p><code>sudo usermod -aG sudo alice</code> (wheel on Rocky), or a narrow rule in /etc/sudoers.d via visudo.</p></li>
+          <li class="cause"><p class="cause-why">Just added to the group, but the session still has the old groups.</p><p class="cause-k">Check</p><pre><code>groups alice   # lists sudo
+id   # in alice's session: sudo is missing</code></pre><p class="cause-k">Fix</p><p>Log out and in again.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Grant admin rights through a group, reviewed regularly.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/groups">Added to a group, lost the others</a> · <a href="index.html#play/sudocmd">Sorry, user deploy is not allowed to execute</a>, then take <a href="index.html#path">Level 04 · Users, groups and sudo</a>. <a href="index.html#fix/not-in-sudoers">Open in the interactive reference</a> · <a href="#not-in-sudoers">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="sudo-not-allowed">
+        <p class="tag">Users and security</p>
+        <h3>Sorry, user is not allowed to execute</h3>
+        <pre class="fix-error"><code>Sorry, user deploy is not allowed to execute '/usr/bin/systemctl restart orders' as root on web-01.</code></pre>
+        <h4>What it means</h4>
+        <p>The user has sudo rules, but none matches this exact command line. sudo compares the full path and arguments with each rule.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The rule names a different command line: another path (/bin or /usr/bin), unit name (orders or orders.service) or arguments.</p><p class="cause-k">Check</p><pre><code>sudo -l -U deploy   # the exact commands allowed; compare letter by letter</code></pre><p class="cause-k">Fix</p><p>Update the rule to the exact command, and check it with <code>visudo -c</code>.</p></li>
+          <li class="cause"><p class="cause-why">A later rule for the same user overrides it: in sudoers the last match wins.</p><p class="cause-k">Check</p><pre><code>sudo grep -rn deploy /etc/sudoers /etc/sudoers.d   # read the order</code></pre><p class="cause-k">Fix</p><p>Remove or reorder the later rule.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Keep CI sudo rules in version control, next to the units they restart.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/sudocmd">Sorry, user deploy is not allowed to execute</a>, then take <a href="index.html#path">Level 12 · Security hardening</a>. <a href="index.html#fix/sudo-not-allowed">Open in the interactive reference</a> · <a href="#sudo-not-allowed">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="sudo-no-tty">
+        <p class="tag">Users and security</p>
+        <h3>sudo: a terminal is required to read the password</h3>
+        <pre class="fix-error"><code>sudo: a terminal is required to read the password; either use the -S option to read from standard input or configure an askpass helper</code></pre>
+        <h4>What it means</h4>
+        <p>sudo needs a password for this command and has no terminal to ask on, as in cron, CI or <code>ssh host command</code>. So it stops.</p>
+        <h4>Cause</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">sudo needs a password and there is no terminal to ask on.</p><p class="cause-k">Check</p><pre><code>sudo -l -U deploy   # the rule has no NOPASSWD
+sudo -n true &amp;&amp; echo no password needed   # as deploy: fails</code></pre><p class="cause-k">Fix</p><p>Allow the exact command without a password, in a drop-in edited with <code>sudo visudo -f /etc/sudoers.d/deploy</code>: <code>deploy ALL=(root) NOPASSWD: /usr/bin/systemctl restart orders</code>. For one interactive run: <code>ssh -t HOST sudo COMMAND</code>. Never pipe a password into <code>sudo -S</code>.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Give automation NOPASSWD rules for the commands it needs and nothing more; never pipe a password into <code>sudo -S</code>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/sudocmd">Sorry, user deploy is not allowed to execute</a> · <a href="index.html#play/sudoers">sudo: parse error in sudoers</a>, then take <a href="index.html#path">Level 12 · Security hardening</a>. <a href="index.html#fix/sudo-no-tty">Open in the interactive reference</a> · <a href="#sudo-no-tty">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="sudoers-parse-error">
+        <p class="tag">Users and security</p>
+        <h3>sudo: parse error in sudoers</h3>
+        <pre class="fix-error"><code>&gt;&gt;&gt; /etc/sudoers.d/deploy: syntax error near line 2 &lt;&lt;&lt;</code></pre>
+        <h4>What it means</h4>
+        <p>visudo (or sudo itself) found a syntax error in a sudoers file. sudo refuses to run with broken rules, so it is broken for everyone until the file is fixed.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">A syntax error in any sudoers file (missing colon after NOPASSWD, a typo).</p><p class="cause-k">Check</p><pre><code>visudo -c   # as root, or pkexec visudo -c: names the file and line</code></pre><p class="cause-k">Fix</p><p>Fix the file as root (console, rescue boot, or pkexec), then <code>visudo -c</code>.</p></li>
+          <li class="cause"><p class="cause-why">A sudoers file with the wrong mode or owner.</p><p class="cause-k">Check</p><pre><code>ls -l /etc/sudoers.d   # not 440 root root</code></pre><p class="cause-k">Fix</p><p><code>chmod 440</code> and <code>chown root:root</code> the file, then <code>visudo -c</code>.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Edit only with visudo -f; keep a root session open while testing.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/sudoers">sudo: parse error in sudoers</a>, then take <a href="index.html#path">Level 12 · Security hardening</a>. <a href="index.html#fix/sudoers-parse-error">Open in the interactive reference</a> · <a href="#sudoers-parse-error">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="unprotected-private-key">
+        <p class="tag">Users and security</p>
+        <h3>WARNING: UNPROTECTED PRIVATE KEY FILE!</h3>
+        <pre class="fix-error"><code>Permissions 0644 for '/home/ubuntu/.ssh/id_ed25519' are too open.</code></pre>
+        <h4>What it means</h4>
+        <p>ssh refuses to use a private key that other users can read, because then it is not private. 0644 means everyone on the machine can read it.</p>
+        <h4>Cause</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The private key is readable by group or others.</p><p class="cause-k">Check</p><pre><code>ls -l ~/.ssh   # -rw-r--r-- on the key: this is your cause</code></pre><p class="cause-k">Fix</p><p><code>chmod 600 ~/.ssh/id_ed25519</code>, and consider the key exposed if others could log in to this machine.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Copy keys with install -m 600, not cp.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/sshkey">UNPROTECTED PRIVATE KEY FILE</a>, then take <a href="index.html#path">Level 12 · Security hardening</a>. <a href="index.html#fix/unprotected-private-key">Open in the interactive reference</a> · <a href="#unprotected-private-key">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="permission-denied-publickey">
+        <p class="tag">Users and security</p>
+        <h3>Permission denied (publickey)</h3>
+        <pre class="fix-error"><code>deploy@db-01: Permission denied (publickey).</code></pre>
+        <h4>What it means</h4>
+        <p>The server allows only key logins, and none of the keys the client offered was accepted for that user. The client cannot see why; the server's log usually says.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">Wrong user for the image: ubuntu on Ubuntu cloud images, rocky on Rocky.</p><p class="cause-k">Check</p><pre><code>ssh -v deploy@db-01 2&gt;&amp;1 | grep 'Authenticating to'   # the user and host you really used</code></pre><p class="cause-k">Fix</p><p>Log in as the image's user first.</p></li>
+          <li class="cause"><p class="cause-why">The client did not offer the key (wrong file, too-open mode, another key in the agent).</p><p class="cause-k">Check</p><pre><code>ssh -v deploy@db-01 2&gt;&amp;1 | grep -e Offering -e 'Authentications that can continue'   # no Offering line for your key: the client never sent it</code></pre><p class="cause-k">Fix</p><p>Name the key: <code>ssh -i ~/.ssh/id_ed25519</code>, or IdentityFile in ~/.ssh/config; key mode 600.</p></li>
+          <li class="cause"><p class="cause-why">The key is not in that user's authorized_keys, or StrictModes rejected the file.</p><p class="cause-k">Check</p><pre><code>sudo journalctl -u ssh -n 20   # on the server (sshd on Rocky): bad ownership or modes</code></pre><p class="cause-k">Fix</p><p>Add the public key; fix modes: ~/.ssh 700, authorized_keys 600.</p></li>
+          <li class="cause"><p class="cause-why">On Rocky/RHEL, authorized_keys has the wrong SELinux label.</p><p class="cause-k">Check</p><pre><code>ls -Z /home/deploy/.ssh/authorized_keys   # not ssh_home_t</code></pre><p class="cause-k">Fix</p><p><code>sudo restorecon -Rv /home/deploy/.ssh</code>.</p></li>
+          <li class="cause"><p class="cause-why">The server refuses the key type: old ssh-rsa SHA-1 signatures are off in recent OpenSSH.</p><p class="cause-k">Check</p><pre><code>sudo journalctl -u ssh -n 20   # a refused signature algorithm</code></pre><p class="cause-k">Fix</p><p>Make an ed25519 key rather than re-enabling ssh-rsa on the server.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Distribute keys with configuration management.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/sshkey">UNPROTECTED PRIVATE KEY FILE</a> · <a href="index.html#play/sshauth">Authentication refused: bad ownership or modes</a>, then take <a href="index.html#path">Level 12 · Security hardening</a>. <a href="index.html#fix/permission-denied-publickey">Open in the interactive reference</a> · <a href="#permission-denied-publickey">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="bad-ownership-or-modes">
+        <p class="tag">Users and security</p>
+        <h3>Authentication refused: bad ownership or modes</h3>
+        <pre class="fix-error"><code>Authentication refused: bad ownership or modes for directory /home/deploy/.ssh</code></pre>
+        <h4>What it means</h4>
+        <p>This is the server's side of a refused key: sshd (StrictModes) refuses authorized_keys when the home folder, ~/.ssh or the file can be written by someone else, because they could add their own key.</p>
+        <h4>Cause</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">Home, ~/.ssh or authorized_keys is writable by group or others, or owned by someone else.</p><p class="cause-k">Check</p><pre><code>ls -ld /home/deploy /home/deploy/.ssh   # w for group or others, or another owner
+ls -l /home/deploy/.ssh</code></pre><p class="cause-k">Fix</p><p><code>chmod 755</code> home (or 750), 700 ~/.ssh, 600 authorized_keys, all owned by the user.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Never chmod -R a home folder.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/sshauth">Authentication refused: bad ownership or modes</a>, then take <a href="index.html#path">Level 12 · Security hardening</a>. <a href="index.html#fix/bad-ownership-or-modes">Open in the interactive reference</a> · <a href="#bad-ownership-or-modes">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="host-key-changed">
+        <p class="tag">Users and security</p>
+        <h3>REMOTE HOST IDENTIFICATION HAS CHANGED</h3>
+        <pre class="fix-error"><code>WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!</code></pre>
+        <h4>What it means</h4>
+        <p>ssh remembers each server's host key in known_hosts. This server now shows a different key, so ssh stops: either the server was rebuilt, or someone is in the middle of the connection.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The server was rebuilt or reinstalled, or its address now belongs to another machine.</p><p class="cause-k">Check</p><pre><code>ssh-keygen -F db-01   # the key you saved
+ssh-keyscan db-01 | ssh-keygen -lf -   # the key it shows now; compare with the server's console</code></pre><p class="cause-k">Fix</p><p>Once you know the change is expected: <code>ssh-keygen -R db-01</code> (and its IP address), then connect and accept the new key.</p></li>
+          <li class="cause"><p class="cause-why">Someone is intercepting the connection: rare, but this is what the check is for.</p><p class="cause-k">Check</p><pre><code>ssh-keyscan db-01 | ssh-keygen -lf -   # differs from the fingerprint on the server's console</code></pre><p class="cause-k">Fix</p><p>Do not connect; investigate the network path.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>When you rebuild a server, share its new host key fingerprint; never switch off StrictHostKeyChecking to make the warning go away.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/sshkey">UNPROTECTED PRIVATE KEY FILE</a>, then take <a href="index.html#path">Level 12 · Security hardening</a>. <a href="index.html#fix/host-key-changed">Open in the interactive reference</a> · <a href="#host-key-changed">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="world-readable-secret">
+        <p class="tag">Users and security</p>
+        <h3>Secrets file readable by everyone</h3>
+        <pre class="fix-error"><code>-rw-r--r-- 1 root root /etc/payments/payments.env</code></pre>
+        <h4>What it means</h4>
+        <p><code>-rw-r--r--</code> (644) means every user on the machine can read the file. For a file of credentials that is a leak waiting to happen, even if nobody has read it yet.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">Created with the default umask, or copied without setting the mode.</p><p class="cause-k">Check</p><pre><code>ls -l /etc/payments/payments.env   # -rw-r--r--
+systemctl show -p User payments   # who needs to read it</code></pre><p class="cause-k">Fix</p><p><code>sudo chown root:payments FILE &amp;&amp; sudo chmod 640 FILE</code>, then restart the service to prove it still reads it.</p></li>
+          <li class="cause"><p class="cause-why">It is loaded by systemd itself with EnvironmentFile=, so the service user does not need to read it at all.</p><p class="cause-k">Check</p><pre><code>systemctl cat payments | grep -i environmentfile   # it is listed</code></pre><p class="cause-k">Fix</p><p>systemd reads it as root, so <code>root:root</code> mode 600 is enough.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Install secrets with install -m 640 -o root -g SERVICE, or use a secrets manager.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/secretperm">A world-readable secrets file</a>, then take <a href="index.html#path">Level 12 · Security hardening</a>. <a href="index.html#fix/world-readable-secret">Open in the interactive reference</a> · <a href="#world-readable-secret">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="service-on-all-interfaces">
+        <p class="tag">Users and security</p>
+        <h3>Internal service listening on 0.0.0.0</h3>
+        <pre class="fix-error"><code>LISTEN 0 511 0.0.0.0:6379 0.0.0.0:*</code></pre>
+        <h4>What it means</h4>
+        <p><code>0.0.0.0:6379</code> in the Local Address column means Redis accepts connections on every network interface, not only from this machine.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">bind 0.0.0.0 in its config.</p><p class="cause-k">Check</p><pre><code>sudo ss -tlnp   # 0.0.0.0 or [::] in Local Address: every interface</code></pre><p class="cause-k">Fix</p><p>Bind to 127.0.0.1 (or the private interface) and restart.</p></li>
+          <li class="cause"><p class="cause-why">protected-mode or auth turned off, so nothing stops a stranger once they reach it.</p><p class="cause-k">Check</p><pre><code>grep -E '^(bind|protected-mode|requirepass)' /etc/redis/redis.conf   # values only you see; do not paste them</code></pre><p class="cause-k">Fix</p><p>Require auth, keep protected-mode on, and keep a firewall as a second layer.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Review ss -tlnp in every security check; keep a firewall as a second layer.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/exposedport">Redis open to the network</a>, then take <a href="index.html#path">Level 12 · Security hardening</a>. <a href="index.html#fix/service-on-all-interfaces">Open in the interactive reference</a> · <a href="#service-on-all-interfaces">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="usermod-lost-groups">
+        <p class="tag">Users and security</p>
+        <h3>A user lost their groups after usermod</h3>
+        <pre class="fix-error"><code>groups=1002(alice),1003(developers)</code></pre>
+        <h4>What it means</h4>
+        <p><code>usermod -G</code> sets the list of supplementary groups to exactly what you give it. Without -a it removes every group you did not list, so access through docker, sudo and others is gone.</p>
+        <h4>Cause</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">usermod -G without -a replaced every supplementary group.</p><p class="cause-k">Check</p><pre><code>id alice   # only the groups you just named
+grep alice /etc/group</code></pre><p class="cause-k">Fix</p><p>Add back what was lost: <code>sudo usermod -aG docker,sudo alice</code>.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Always use usermod -aG (or gpasswd -a).</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/groups">Added to a group, lost the others</a>, then take <a href="index.html#path">Level 04 · Users, groups and sudo</a>. <a href="index.html#fix/usermod-lost-groups">Open in the interactive reference</a> · <a href="#usermod-lost-groups">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="nologin-shell">
+        <p class="tag">Users and security</p>
+        <h3>This account is currently not available</h3>
+        <pre class="fix-error"><code>This account is currently not available.</code></pre>
+        <h4>What it means</h4>
+        <p>The account's login shell is nologin, which prints this line and exits. Service accounts are made that way on purpose, so nobody logs in as them.</p>
+        <h4>Cause</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The account's shell is /usr/sbin/nologin (/sbin/nologin on Rocky).</p><p class="cause-k">Check</p><pre><code>getent passwd www-data   # the last field is the shell</code></pre><p class="cause-k">Fix</p><p>Run the command as that user instead: <code>sudo -u www-data COMMAND</code>, or for a shell once <code>sudo -u www-data bash</code>.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Leave service accounts on nologin, and give people their own accounts.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/groups">Added to a group, lost the others</a>, then take <a href="index.html#path">Level 04 · Users, groups and sudo</a>. <a href="index.html#fix/nologin-shell">Open in the interactive reference</a> · <a href="#nologin-shell">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="ssh-brute-force">
+        <p class="tag">Users and security</p>
+        <h3>SSH brute force in auth.log</h3>
+        <pre class="fix-error"><code>Failed password for invalid user admin from 203.0.113.77 port 51544 ssh2</code></pre>
+        <h4>What it means</h4>
+        <p>Bots across the internet try common user names and passwords against every reachable sshd. &quot;invalid user admin&quot; means that account does not even exist here. The real question is whether passwords are accepted at all, and whether any attempt succeeded.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">Password logins are enabled on an internet-facing sshd.</p><p class="cause-k">Check</p><pre><code>sudo sshd -T | grep -i passwordauthentication   # yes: the value in effect
+sudo grep 'Accepted password' /var/log/auth.log   # /var/log/secure on Rocky; any line: someone got in, treat it as an incident</code></pre><p class="cause-k">Fix</p><p><code>PasswordAuthentication no</code>, <code>sudo sshd -t</code>, <code>sudo systemctl reload ssh</code> (sshd on Rocky).</p></li>
+          <li class="cause"><p class="cause-why">A drop-in in sshd_config.d (such as 50-cloud-init.conf) overrides the main file: the first value read wins.</p><p class="cause-k">Check</p><pre><code>grep -ri passwordauthentication /etc/ssh/sshd_config.d/   # a yes that wins</code></pre><p class="cause-k">Fix</p><p>Set it in that drop-in, or in one that sorts first. Add fail2ban: on Ubuntu its sshd jail is on after install; on Rocky it comes from EPEL and the jail must be enabled.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Keys only, no root login, fail2ban, and ideally SSH only from a VPN or bastion.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/bruteforce">SSH brute force</a>, then take <a href="index.html#path">Level 12 · Security hardening</a>. <a href="index.html#fix/ssh-brute-force">Open in the interactive reference</a> · <a href="#ssh-brute-force">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="certificate-expired">
+        <p class="tag">Users and security</p>
+        <h3>SSL certificate problem: certificate has expired</h3>
+        <pre class="fix-error"><code>curl: (60) SSL certificate problem: certificate has expired</code></pre>
+        <h4>What it means</h4>
+        <p>The client checked the certificate's &quot;not after&quot; date and it has passed, so it refuses the connection. What matters is the certificate the server actually sends, which may not be the file you renewed.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">Renewal stopped: the timer is disabled or renewal fails.</p><p class="cause-k">Check</p><pre><code>sudo certbot certificates   # expired on disk too
+systemctl list-timers --all | grep -i certbot   # missing or never ran</code></pre><p class="cause-k">Fix</p><p><code>sudo certbot renew &amp;&amp; sudo systemctl reload nginx</code>, then enable the timer your install has: certbot.timer (apt), certbot-renew.timer (EPEL on Rocky) or snap.certbot.renew.timer (snap).</p></li>
+          <li class="cause"><p class="cause-why">Renewed, but the server was not reloaded, or it serves a copy of the old file.</p><p class="cause-k">Check</p><pre><code>echo | openssl s_client -connect shop.example:443 -servername shop.example 2&gt;/dev/null | openssl x509 -noout -enddate   # what clients get
+sudo openssl x509 -enddate -noout -in /etc/letsencrypt/live/shop.example/fullchain.pem   # newer than the served date: this is your cause</code></pre><p class="cause-k">Fix</p><p>Reload the server, and point it at /etc/letsencrypt/live/..., not a copy.</p></li>
+          <li class="cause"><p class="cause-why">The server sends an expired intermediate certificate.</p><p class="cause-k">Check</p><pre><code>echo | openssl s_client -connect shop.example:443 -servername shop.example -showcerts 2&gt;/dev/null | grep -A1 ' s:'   # the chain it sends</code></pre><p class="cause-k">Fix</p><p>Serve fullchain.pem, not an old chain file.</p></li>
+          <li class="cause"><p class="cause-why">The client's clock is ahead.</p><p class="cause-k">Check</p><pre><code>timedatectl   # on the client</code></pre><p class="cause-k">Fix</p><p>Sync the client's clock.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Monitor the expiry of what is served (openssl s_client), not just that renewal ran.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/certexpired">certificate has expired</a>, then take <a href="index.html#path">Level 12 · Security hardening</a>. <a href="index.html#fix/certificate-expired">Open in the interactive reference</a> · <a href="#certificate-expired">Link to this answer</a></p>
+      </section>
+    <h2 class="section-title">Boot, kernel and packages</h2>
+      <section class="card fix problem" id="dpkg-lock">
+        <p class="tag">Boot, kernel and packages</p>
+        <h3>Could not get lock /var/lib/dpkg/lock-frontend</h3>
+        <pre class="fix-error"><code>E: Could not get lock /var/lib/dpkg/lock-frontend. It is held by process 2810 (unattended-upgr)</code></pre>
+        <h4>What it means</h4>
+        <p>apt takes a lock so that only one package operation runs at a time. Another process holds it, here unattended-upgrades (pid 2810), so this apt waits or stops.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">Another apt or dpkg is running: often unattended-upgrades on a new server.</p><p class="cause-k">Check</p><pre><code>ps -fp 2810   # the process holding the lock
+systemctl status unattended-upgrades</code></pre><p class="cause-k">Fix</p><p>Wait for it to finish, then retry. Never delete lock files: the lock goes when its process exits.</p></li>
+          <li class="cause"><p class="cause-why">cloud-init is still installing packages on first boot.</p><p class="cause-k">Check</p><pre><code>cloud-init status   # running: first-boot setup is not done</code></pre><p class="cause-k">Fix</p><p><code>cloud-init status --wait</code>, then retry.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>In automation, wait for the lock (apt-get -o DPkg::Lock::Timeout=300).</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/dpkglock">Could not get lock /var/lib/dpkg/lock-frontend</a>, then take <a href="index.html#path">Level 13 · Boot, kernel and packages</a>. <a href="index.html#fix/dpkg-lock">Open in the interactive reference</a> · <a href="#dpkg-lock">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="dpkg-interrupted">
+        <p class="tag">Boot, kernel and packages</p>
+        <h3>dpkg was interrupted</h3>
+        <pre class="fix-error"><code>E: dpkg was interrupted, you must manually run 'sudo dpkg --configure -a' to correct the problem.</code></pre>
+        <h4>What it means</h4>
+        <p>dpkg records each install step; the last one did not finish, so packages are half configured. apt refuses to do anything else until that is completed.</p>
+        <h4>Cause</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">An install was killed, or lock files were removed while it ran.</p><p class="cause-k">Check</p><pre><code>sudo dpkg --audit   # the half-configured packages</code></pre><p class="cause-k">Fix</p><p><code>sudo dpkg --configure -a</code>, then <code>sudo apt -f install</code>.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Do not kill apt or delete its locks.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/dpkglock">Could not get lock /var/lib/dpkg/lock-frontend</a>, then take <a href="index.html#path">Level 13 · Boot, kernel and packages</a>. <a href="index.html#fix/dpkg-interrupted">Open in the interactive reference</a> · <a href="#dpkg-interrupted">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="apt-unable-to-locate">
+        <p class="tag">Boot, kernel and packages</p>
+        <h3>E: Unable to locate package</h3>
+        <pre class="fix-error"><code>E: Unable to locate package nodejs-lts</code></pre>
+        <h4>What it means</h4>
+        <p>apt looked the name up in its package lists and found nothing. The lists are a local copy downloaded by apt update, so the package may exist but not in what this machine knows.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The package lists are old or were never downloaded (a fresh image).</p><p class="cause-k">Check</p><pre><code>apt-cache policy nodejs   # no candidate, or nothing at all</code></pre><p class="cause-k">Fix</p><p><code>sudo apt update</code>, then install again.</p></li>
+          <li class="cause"><p class="cause-why">The name is wrong, or different on this release.</p><p class="cause-k">Check</p><pre><code>apt-cache search nodejs   # the real names</code></pre><p class="cause-k">Fix</p><p>Use the real name from apt-cache search.</p></li>
+          <li class="cause"><p class="cause-why">It lives in a repository you have not added (universe, or the vendor's own).</p><p class="cause-k">Check</p><pre><code>apt-cache policy   # universe or the vendor's repository missing</code></pre><p class="cause-k">Fix</p><p><code>sudo add-apt-repository universe</code>, or add the vendor's repository.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Start scripts for fresh servers with <code>apt-get update</code>.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/dpkglock">Could not get lock /var/lib/dpkg/lock-frontend</a>, then take <a href="index.html#path">Level 13 · Boot, kernel and packages</a>. <a href="index.html#fix/apt-unable-to-locate">Open in the interactive reference</a> · <a href="#apt-unable-to-locate">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="apt-no-pubkey">
+        <p class="tag">Boot, kernel and packages</p>
+        <h3>apt: NO_PUBKEY, repository is not signed</h3>
+        <pre class="fix-error"><code>The following signatures couldn't be verified because the public key is not available: NO_PUBKEY 1A2B3C4D5E6F7A8B</code></pre>
+        <h4>What it means</h4>
+        <p>apt checks every repository's signature. It could not, because the key that signed this repository (ID ending 1A2B3C4D5E6F7A8B) is not in the keyring the repository is set to trust.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The repository's signing key is not installed, or the vendor rotated it.</p><p class="cause-k">Check</p><pre><code>gpg --show-keys /etc/apt/keyrings/vendor.gpg   # no key ends with the NO_PUBKEY id</code></pre><p class="cause-k">Fix</p><p>Download the vendor's current key, check its fingerprint against the one they publish, and <code>sudo gpg --dearmor -o /etc/apt/keyrings/vendor.gpg</code>.</p></li>
+          <li class="cause"><p class="cause-why">The sources line points at a keyring (signed-by=) that is missing or holds the old key.</p><p class="cause-k">Check</p><pre><code>grep -ri signed-by /etc/apt/sources.list /etc/apt/sources.list.d/   # Signed-By: in .sources files
+ls -l /etc/apt/keyrings /usr/share/keyrings   # the file it names is there?</code></pre><p class="cause-k">Fix</p><p><code>sudo install -d -m 0755 /etc/apt/keyrings</code>, put the key there, and point the line at it: <code>deb [signed-by=/etc/apt/keyrings/vendor.gpg] URL SUITE main</code>, then <code>sudo apt update</code>.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>One keyring per repository, named with signed-by=; <code>apt-key</code> is deprecated.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/dpkglock">Could not get lock /var/lib/dpkg/lock-frontend</a>, then take <a href="index.html#path">Level 13 · Boot, kernel and packages</a>. <a href="index.html#fix/apt-no-pubkey">Open in the interactive reference</a> · <a href="#apt-no-pubkey">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="release-not-valid-yet">
+        <p class="tag">Boot, kernel and packages</p>
+        <h3>Release file is not valid yet</h3>
+        <pre class="fix-error"><code>E: Release file for http://archive.ubuntu.com/ubuntu/dists/noble-updates/InRelease is not valid yet (invalid for another 3d 2h 41min 7s). Updates for this repository will not be applied.</code></pre>
+        <h4>What it means</h4>
+        <p>Repository index files carry a date. This machine's clock is earlier than that date, so apt treats the file as from the future and refuses it. &quot;invalid for another 3d&quot; says how far behind the clock is.</p>
+        <h4>Cause</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The system clock is in the past (often a restored snapshot or a VM without NTP).</p><p class="cause-k">Check</p><pre><code>timedatectl   # the wrong date, System clock synchronized: no</code></pre><p class="cause-k">Fix</p><p><code>sudo timedatectl set-ntp true</code>.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Keep NTP on everywhere; snapshots restored to VMs often have old clocks.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/time">Certificate is not yet valid</a>, then take <a href="index.html#path">Level 13 · Boot, kernel and packages</a>. <a href="index.html#fix/release-not-valid-yet">Open in the interactive reference</a> · <a href="#release-not-valid-yet">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="reboot-required">
+        <p class="tag">Boot, kernel and packages</p>
+        <h3>System restart required</h3>
+        <pre class="fix-error"><code>*** System restart required ***</code></pre>
+        <h4>What it means</h4>
+        <p>The package manager installed a new kernel or core library that only takes effect after a reboot. Until then the old one runs, so scanners still see it.</p>
+        <h4>Cause</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">A kernel or libc update only applies after a reboot.</p><p class="cause-k">Check</p><pre><code>uname -r   # the running kernel, older than the installed one
+cat /run/reboot-required.pkgs   # Ubuntu: what asked for it
+sudo dnf needs-restarting -r   # Rocky: whether a reboot is needed</code></pre><p class="cause-k">Fix</p><p>Reboot in a window; check <code>systemctl --failed</code> afterwards.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Schedule reboots (or livepatch) as part of patching.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/rebootrequired">Patched, but still vulnerable</a>, then take <a href="index.html#path">Level 13 · Boot, kernel and packages</a>. <a href="index.html#fix/reboot-required">Open in the interactive reference</a> · <a href="#reboot-required">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="ip-forward-off">
+        <p class="tag">Boot, kernel and packages</p>
+        <h3>Routing or NAT stops after a reboot</h3>
+        <pre class="fix-error"><code>net.ipv4.ip_forward = 0</code></pre>
+        <h4>What it means</h4>
+        <p><code>net.ipv4.ip_forward = 0</code> means the kernel will not pass packets from one interface to another. A gateway, VPN or container host needs it on, and it was off again after the reboot.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The setting was changed with sysctl -w and never persisted.</p><p class="cause-k">Check</p><pre><code>grep -r ip_forward /etc/sysctl.conf /etc/sysctl.d   # nothing: this is your cause</code></pre><p class="cause-k">Fix</p><p><code>echo 'net.ipv4.ip_forward=1' | sudo tee /etc/sysctl.d/99-forward.conf &amp;&amp; sudo sysctl --system</code>.</p></li>
+          <li class="cause"><p class="cause-why">A file read later sets it back: sysctl.d files apply in name order, and the last value wins.</p><p class="cause-k">Check</p><pre><code>systemd-analyze cat-config sysctl.d | grep -e '^# /' -e ip_forward   # every file in order: the last ip_forward wins</code></pre><p class="cause-k">Fix</p><p>Remove the later line (99-sysctl.conf is /etc/sysctl.conf).</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Persist every kernel setting in /etc/sysctl.d, and reboot-test.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/ipforward">The NAT gateway stopped routing</a>, then take <a href="index.html#path">Level 13 · Boot, kernel and packages</a>. <a href="index.html#fix/ip-forward-off">Open in the interactive reference</a> · <a href="#ip-forward-off">Link to this answer</a></p>
+      </section>
+    <h2 class="section-title">Rocky Linux and RHEL</h2>
+      <section class="card fix problem" id="dnf-no-match">
+        <p class="tag">Rocky Linux and RHEL</p>
+        <h3>dnf: Unable to find a match</h3>
+        <pre class="fix-error"><code>Error: Unable to find a match: htop</code></pre>
+        <h4>What it means</h4>
+        <p>dnf searched every enabled repository and found no package by that name. On Rocky many common tools are not in the base repositories.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The package lives in EPEL, which is not enabled.</p><p class="cause-k">Check</p><pre><code>dnf repolist   # no epel</code></pre><p class="cause-k">Fix</p><p><code>sudo dnf install -y epel-release</code>, then install again.</p></li>
+          <li class="cause"><p class="cause-why">It needs CRB (PowerTools on Rocky 8), which is off by default.</p><p class="cause-k">Check</p><pre><code>dnf repolist   # epel listed, crb not</code></pre><p class="cause-k">Fix</p><p><code>sudo dnf config-manager --set-enabled crb</code> (powertools on Rocky 8).</p></li>
+          <li class="cause"><p class="cause-why">A typo, or a package name that differs from Debian's.</p><p class="cause-k">Check</p><pre><code>dnf search htop
+dnf provides '*/htop'   # the package that ships the file</code></pre><p class="cause-k">Fix</p><p>Install the name dnf shows.</p></li>
+          <li class="cause"><p class="cause-why">An exclude= line in dnf.conf or a repo file hides it.</p><p class="cause-k">Check</p><pre><code>grep -r exclude /etc/dnf/dnf.conf /etc/yum.repos.d/</code></pre><p class="cause-k">Fix</p><p>Change it only once you know why it was added.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Enable the repositories you rely on in the server image.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/dnfepel">dnf: Unable to find a match</a>, then take <a href="index.html#path">Level 16 · Rocky Linux and RHEL</a>. <a href="index.html#fix/dnf-no-match">Open in the interactive reference</a> · <a href="#dnf-no-match">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="selinux-avc-denied">
+        <p class="tag">Rocky Linux and RHEL</p>
+        <h3>SELinux denial: 403 with correct permissions</h3>
+        <pre class="fix-error"><code>avc:  denied  { read } for  pid=1312 comm=&quot;nginx&quot; name=&quot;index.html&quot; scontext=system_u:system_r:httpd_t:s0 tcontext=unconfined_u:object_r:user_home_t:s0 tclass=file permissive=0</code></pre>
+        <h4>What it means</h4>
+        <p>An AVC denial is SELinux saying no. Read it as: process <code>nginx</code> (domain <code>httpd_t</code>, in scontext) tried to <code>read</code> a file labelled <code>user_home_t</code> (tcontext), and the policy does not allow that. <code>permissive=0</code> means it was really blocked. File modes are not involved.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">Files carry the wrong SELinux label. mv keeps the label from where the file was, so files moved from a home folder stay user_home_t.</p><p class="cause-k">Check</p><pre><code>ls -Z /srv/shop   # user_home_t, not httpd_sys_content_t
+sudo ausearch -m avc -ts recent | audit2why   # says a label fixes it</code></pre><p class="cause-k">Fix</p><p><code>sudo restorecon -Rv /srv/shop</code> if the path has a default; otherwise see the next cause.</p></li>
+          <li class="cause"><p class="cause-why">A path outside the policy's defaults (/srv, /data), so restorecon has no web label to apply.</p><p class="cause-k">Check</p><pre><code>matchpathcon /srv/shop   # var_t or default_t</code></pre><p class="cause-k">Fix</p><p><code>sudo semanage fcontext -a -t httpd_sys_content_t '/srv/shop(/.*)?' &amp;&amp; sudo restorecon -Rv /srv/shop</code>.</p></li>
+          <li class="cause"><p class="cause-why">A boolean is off, such as httpd_can_network_connect for nginx proxying to a backend (a 502).</p><p class="cause-k">Check</p><pre><code>sudo ausearch -m avc -ts recent | audit2why   # names the boolean (policycoreutils-python-utils)</code></pre><p class="cause-k">Fix</p><p><code>sudo setsebool -P httpd_can_network_connect 1</code>. Never <code>setenforce 0</code>, and do not feed denials to audit2allow blindly: it allows whatever was denied.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Never setenforce 0 as a fix; use cp (not mv) into labelled places, or define fcontext rules for custom paths.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/selinux">403 with correct permissions: SELinux</a>, then take <a href="index.html#path">Level 16 · Rocky Linux and RHEL</a>. <a href="index.html#fix/selinux-avc-denied">Open in the interactive reference</a> · <a href="#selinux-avc-denied">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="bind-permission-denied-selinux">
+        <p class="tag">Rocky Linux and RHEL</p>
+        <h3>bind() failed (13: Permission denied) on a custom port</h3>
+        <pre class="fix-error"><code>nginx: [emerg] bind() to 0.0.0.0:8090 failed (13: Permission denied)</code></pre>
+        <h4>What it means</h4>
+        <p>nginx tried to listen on port 8090 and the kernel said no. The master process runs as root, so it is not a normal permission: on Rocky/RHEL, SELinux lets the web server bind only ports labelled http_port_t.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">SELinux allows httpd_t to bind only http_port_t ports, and 8090 is not one.</p><p class="cause-k">Check</p><pre><code>sudo ausearch -m avc -ts recent   # name_bind denied: SELinux
+sudo semanage port -l | grep -w 8090   # not listed, or under another type</code></pre><p class="cause-k">Fix</p><p><code>sudo semanage port -a -t http_port_t -p tcp 8090</code> (semanage is in policycoreutils-python-utils). If it says the port is already defined, use -m instead of -a.</p></li>
+          <li class="cause"><p class="cause-why">A non-root process on a port below 1024 (any distribution).</p><p class="cause-k">Check</p><pre><code>ps -o user= -p $(pgrep -o nginx)   # not root</code></pre><p class="cause-k">Fix</p><p>Use a port above 1024 behind a proxy, or <code>AmbientCapabilities=CAP_NET_BIND_SERVICE</code> in the unit.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Include port labels in provisioning when you use non-standard ports.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/selinuxport">bind() failed (13: Permission denied)</a>, then take <a href="index.html#path">Level 16 · Rocky Linux and RHEL</a>. <a href="index.html#fix/bind-permission-denied-selinux">Open in the interactive reference</a> · <a href="#bind-permission-denied-selinux">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="firewalld-blocks">
+        <p class="tag">Rocky Linux and RHEL</p>
+        <h3>firewalld drops traffic to a new port</h3>
+        <pre class="fix-error"><code>curl: (7) Failed to connect to app-01 port 8080: No route to host</code></pre>
+        <h4>What it means</h4>
+        <p>Rocky's firewall, firewalld, rejects connections to ports that are not open in the zone, and the client sees &quot;No route to host&quot; at once. The service is fine; local curl works because the firewall does not filter the machine's own loopback traffic.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The port is not open in the zone the interface is in.</p><p class="cause-k">Check</p><pre><code>sudo firewall-cmd --get-active-zones   # the zone the interface is in
+sudo firewall-cmd --zone=public --list-all   # 8080/tcp not in ports or services</code></pre><p class="cause-k">Fix</p><p><code>sudo firewall-cmd --permanent --zone=public --add-port=8080/tcp &amp;&amp; sudo firewall-cmd --reload</code>. For a known service, <code>--add-service=http</code> reads better.</p></li>
+          <li class="cause"><p class="cause-why">Opened at runtime only, lost after --reload or reboot.</p><p class="cause-k">Check</p><pre><code>sudo firewall-cmd --permanent --list-ports   # missing here while --list-ports shows it</code></pre><p class="cause-k">Fix</p><p><code>sudo firewall-cmd --runtime-to-permanent</code>.</p></li>
+          <li class="cause"><p class="cause-why">Open on the host, but a cloud security group drops it: that times out instead of No route to host.</p><p class="cause-k">Check</p><pre><code>sudo tcpdump -ni any tcp port 8080   # no SYN arrives</code></pre><p class="cause-k">Fix</p><p>Allow the port from the client's subnet in the security group. Do not stop firewalld to make it work.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Always use --permanent plus --reload (or --runtime-to-permanent).</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/firewalld">firewalld blocks the new port</a>, then take <a href="index.html#path">Level 16 · Rocky Linux and RHEL</a>. <a href="index.html#fix/firewalld-blocks">Open in the interactive reference</a> · <a href="#firewalld-blocks">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="resize2fs-bad-magic">
+        <p class="tag">Rocky Linux and RHEL</p>
+        <h3>resize2fs: Bad magic number in super-block</h3>
+        <pre class="fix-error"><code>resize2fs: Bad magic number in super-block while trying to open /dev/mapper/rl-root</code></pre>
+        <h4>What it means</h4>
+        <p>resize2fs only understands ext2/3/4. It read the start of the volume, did not find an ext4 superblock (the &quot;magic number&quot;), and stopped. The volume is fine; it is another file system.</p>
+        <h4>Cause</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The file system is XFS, Rocky's default, not ext4.</p><p class="cause-k">Check</p><pre><code>df -hT /   # xfs</code></pre><p class="cause-k">Fix</p><p><code>sudo xfs_growfs /</code>. Next time use <code>lvextend -r</code>, which picks the right tool.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Use lvextend -r, which picks the right tool for the file system.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/lvm">Grow / on LVM and XFS</a>, then take <a href="index.html#path">Level 16 · Rocky Linux and RHEL</a>. <a href="index.html#fix/resize2fs-bad-magic">Open in the interactive reference</a> · <a href="#resize2fs-bad-magic">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="lvextend-insufficient-space">
+        <p class="tag">Rocky Linux and RHEL</p>
+        <h3>lvextend: Insufficient free space</h3>
+        <pre class="fix-error"><code>Insufficient free space: 10240 extents needed, but only 7423 available</code></pre>
+        <h4>What it means</h4>
+        <p>LVM sizes are counted in extents (blocks of usually 4 MiB). You asked for 10240 more, and the volume group has only 7423 free.</p>
+        <h4>Cause</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The volume group has less free space than requested.</p><p class="cause-k">Check</p><pre><code>sudo vgs   # VFree
+sudo pvs   # which disks have room</code></pre><p class="cause-k">Fix</p><p>Ask for less (<code>-l +100%FREE</code>), or add a disk: pvcreate, vgextend, then <code>lvextend -r</code>.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Watch VFree; plan growth per volume.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/lvm">Grow / on LVM and XFS</a>, then take <a href="index.html#path">Level 16 · Rocky Linux and RHEL</a>. <a href="index.html#fix/lvextend-insufficient-space">Open in the interactive reference</a> · <a href="#lvextend-insufficient-space">Link to this answer</a></p>
+      </section>
+    <h2 class="section-title">Performance</h2>
+      <section class="card fix problem" id="nfs-not-responding">
+        <p class="tag">Performance</p>
+        <h3>High load, idle CPU: NFS server not responding</h3>
+        <pre class="fix-error"><code>nfs: server nfs-02 not responding, still trying</code></pre>
+        <h4>What it means</h4>
+        <p>The kernel's NFS client cannot reach the server and, for a hard mount, keeps retrying forever. Every process that touches the mount waits in D state (uninterruptible), which counts in the load average, so load climbs while CPUs sit idle.</p>
+        <h4>Cause</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">A hard NFS mount whose server is down or unreachable.</p><p class="cause-k">Check</p><pre><code>sudo dmesg | grep -i nfs   # not responding, still trying
+ps -eo pid,stat,cmd | grep ' D'   # processes stuck on the mount
+df -hl   # skips network mounts, so it does not hang</code></pre><p class="cause-k">Fix</p><p>Fix the server or the network; to free the client, <code>sudo umount -f -l /mnt/reports</code>, then fix or remove its fstab line.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Mount non-essential shares with _netdev,nofail and x-systemd.automount; use df -l in scripts and monitoring.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/nfshang">High load, idle CPU: a hung NFS mount</a>, then take <a href="index.html#path">Level 14 · Performance</a>. <a href="index.html#fix/nfs-not-responding">Open in the interactive reference</a> · <a href="#nfs-not-responding">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="memory-leak">
+        <p class="tag">Performance</p>
+        <h3>Memory that only grows</h3>
+        <pre class="fix-error"><code>queue-worker   2.40G RSS, +120 MB/min</code></pre>
+        <h4>What it means</h4>
+        <p>RSS is the memory a process really holds. It climbs steadily and never comes down, until the machine swaps or the OOM killer acts.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">A leak in the program.</p><p class="cause-k">Check</p><pre><code>ps -o pid,rss,etime,cmd -p PID; sleep 60; ps -o pid,rss,etime,cmd -p PID   # RSS up every time</code></pre><p class="cause-k">Fix</p><p>Contain it: <code>sudo systemctl set-property NAME MemoryMax=1G</code> with Restart=always, and report the leak with the numbers.</p></li>
+          <li class="cause"><p class="cause-why">Not a leak: a heap or cache that grows to its cap (a JVM up to -Xmx) and then stays flat.</p><p class="cause-k">Check</p><pre><code>ps aux --sort=-rss | head   # watch for an hour: it levels off</code></pre><p class="cause-k">Fix</p><p>Set the cap to fit the machine.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>MemoryMax= on every service; alert on RSS growth, not only on free memory.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/memleak">A slow memory leak</a>, then take <a href="index.html#path">Level 14 · Performance</a>. <a href="index.html#fix/memory-leak">Open in the interactive reference</a> · <a href="#memory-leak">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="swapon-read-header">
+        <p class="tag">Performance</p>
+        <h3>swapon: read swap header failed</h3>
+        <pre class="fix-error"><code>swapon: /swapfile: read swap header failed</code></pre>
+        <h4>What it means</h4>
+        <p>swapon read the start of the file looking for a swap signature and found none. A file becomes usable as swap only after mkswap writes that header.</p>
+        <h4>Cause</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">mkswap was not run on the file.</p><p class="cause-k">Check</p><pre><code>file /swapfile   # data, not swap file</code></pre><p class="cause-k">Fix</p><p><code>sudo chmod 600 /swapfile &amp;&amp; sudo mkswap /swapfile &amp;&amp; sudo swapon /swapfile</code>, then a line in /etc/fstab.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Script swap creation: fallocate, chmod 600, mkswap, swapon, fstab.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/swapfile">No swap, and memory is tight</a>, then take <a href="index.html#path">Level 14 · Performance</a>. <a href="index.html#fix/swapon-read-header">Open in the interactive reference</a> · <a href="#swapon-read-header">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="swap-insecure-permissions">
+        <p class="tag">Performance</p>
+        <h3>swapon: insecure permissions, 0600 suggested</h3>
+        <pre class="fix-error"><code>swapon: /swapfile: insecure permissions 0644, 0600 suggested.</code></pre>
+        <h4>What it means</h4>
+        <p>Swap holds pages of memory, secrets included. swapon warns that other users can read this file and suggests 0600. It still works, but anyone could read memory contents.</p>
+        <h4>Cause</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The swap file is readable by others.</p><p class="cause-k">Check</p><pre><code>ls -l /swapfile   # -rw-r--r--</code></pre><p class="cause-k">Fix</p><p><code>sudo chmod 600 /swapfile</code>.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>chmod 600 before mkswap.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/swapfile">No swap, and memory is tight</a>, then take <a href="index.html#path">Level 14 · Performance</a>. <a href="index.html#fix/swap-insecure-permissions">Open in the interactive reference</a> · <a href="#swap-insecure-permissions">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="high-load-iowait">
+        <p class="tag">Performance</p>
+        <h3>High load, idle CPU (I/O wait)</h3>
+        <pre class="fix-error"><code>%Cpu(s):  5.6 us,  1.4 sy,  0.0 ni,  0.0 id, 81.0 wa</code></pre>
+        <h4>What it means</h4>
+        <p><code>wa</code> in top is the share of time CPUs sit idle waiting for disk. Processes waiting on I/O are in D state and count in the load, so load is high while the CPUs do almost nothing.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">A saturated disk: a backup, rsync or updatedb is reading or writing as fast as it can.</p><p class="cause-k">Check</p><pre><code>iostat -x 1 5   # %util near 100 and a high await (sysstat)
+sudo iotop -o   # which process</code></pre><p class="cause-k">Fix</p><p><code>sudo ionice -c3 -p PID</code> for the I/O hog, or reschedule it.</p></li>
+          <li class="cause"><p class="cause-why">A cloud volume at its IOPS or throughput limit (burst credits used up).</p><p class="cause-k">Check</p><pre><code>iostat -x 1 5   # flat r/s+w/s at the volume's limit with modest %util</code></pre><p class="cause-k">Fix</p><p>Raise the volume's IOPS or throughput, or move the load.</p></li>
+          <li class="cause"><p class="cause-why">A hung network mount.</p><p class="cause-k">Check</p><pre><code>ps -eo pid,stat,cmd | grep ' D'   # stuck on an NFS path</code></pre><p class="cause-k">Fix</p><p>See NFS server not responding.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Run backups with ionice -c3 nice -n19, off-peak, or on a separate disk.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/iowait">High load, idle CPU</a>, then take <a href="index.html#path">Level 14 · Performance</a>. <a href="index.html#fix/high-load-iowait">Open in the interactive reference</a> · <a href="#high-load-iowait">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="swap-thrashing">
+        <p class="tag">Performance</p>
+        <h3>Swap thrashing</h3>
+        <pre class="fix-error"><code>si 1840  so 2210</code></pre>
+        <h4>What it means</h4>
+        <p><code>si</code> and <code>so</code> in vmstat are pages swapped in and out per second. Both high at once means the working set does not fit in RAM: the kernel keeps moving pages to disk and back, and everything waits on that.</p>
+        <h4>Cause</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The working set does not fit in RAM.</p><p class="cause-k">Check</p><pre><code>vmstat 1 5   # si and so both high
+free -h   # little available
+top -o %MEM   # the biggest user</code></pre><p class="cause-k">Fix</p><p>Cap the hog: <code>sudo systemctl set-property NAME MemoryMax=1G</code>, or stop it; add RAM if the load is real.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Set MemoryMax= per service; alert on swap-in rate.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/swap">Swap thrashing</a>, then take <a href="index.html#path">Level 14 · Performance</a>. <a href="index.html#fix/swap-thrashing">Open in the interactive reference</a> · <a href="#swap-thrashing">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="status-9-kill">
+        <p class="tag">Performance</p>
+        <h3>Main process exited, code=killed, status=9/KILL</h3>
+        <pre class="fix-error"><code>reports.service: Failed with result 'oom-kill'.</code></pre>
+        <h4>What it means</h4>
+        <p>systemd says the service's main process died from signal 9 (SIGKILL), and Result says who decided: <code>oom-kill</code> means memory. The service then restarts and dies again.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The kernel OOM killer or a MemoryMax= limit.</p><p class="cause-k">Check</p><pre><code>systemctl show reports -p Result -p NRestarts   # Result=oom-kill
+sudo journalctl -k | grep -i oom</code></pre><p class="cause-k">Fix</p><p>Fit the service to memory (heap, workers), or give it more.</p></li>
+          <li class="cause"><p class="cause-why">systemd-oomd under memory pressure, where it is enabled.</p><p class="cause-k">Check</p><pre><code>journalctl -u systemd-oomd   # Killed ... due to memory pressure</code></pre><p class="cause-k">Fix</p><p>Lower the memory use, or tune oomd for that slice.</p></li>
+          <li class="cause"><p class="cause-why">A stop that ran past TimeoutStopSec=: systemd sends SIGKILL.</p><p class="cause-k">Check</p><pre><code>systemctl show reports -p Result   # Result=timeout</code></pre><p class="cause-k">Fix</p><p>Find why stopping hangs before raising TimeoutStopSec=.</p></li>
+          <li class="cause"><p class="cause-why">Someone's kill -9.</p><p class="cause-k">Check</p><pre><code>systemctl show reports -p Result   # Result=signal
+journalctl -u reports | grep -i kill</code></pre><p class="cause-k">Fix</p><p>Find who sent it.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>Never protect one service with oom_score_adj at the cost of the database.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/oom">Killed by the OOM killer</a>, then take <a href="index.html#path">Level 14 · Performance</a>. <a href="index.html#fix/status-9-kill">Open in the interactive reference</a> · <a href="#status-9-kill">Link to this answer</a></p>
+      </section>
+      <section class="card fix problem" id="too-many-open-files">
+        <p class="tag">Performance</p>
+        <h3>Too many open files</h3>
+        <pre class="fix-error"><code>accept4() failed (24: Too many open files)</code></pre>
+        <h4>What it means</h4>
+        <p>Every open file and network connection uses a file descriptor, and each process has a limit. The service reached it (EMFILE, code 24), so new connections or files fail.</p>
+        <h4>Causes, most likely first</h4>
+        <ol class="causes">
+          <li class="cause"><p class="cause-why">The service's soft open-files limit (1024 by default) is too low for its load.</p><p class="cause-k">Check</p><pre><code>cat /proc/$(pgrep -o gateway)/limits | grep 'open files'   # the limit the process really has
+ls /proc/$(pgrep -o gateway)/fd | wc -l   # at the limit</code></pre><p class="cause-k">Fix</p><p>Drop-in <code>[Service] LimitNOFILE=65535</code>, daemon-reload, restart.</p></li>
+          <li class="cause"><p class="cause-why">A file descriptor leak.</p><p class="cause-k">Check</p><pre><code>ls /proc/$(pgrep -o gateway)/fd | wc -l   # keeps climbing at low traffic: a leak</code></pre><p class="cause-k">Fix</p><p>Fix the program; a bigger limit only delays it.</p></li>
+          <li class="cause"><p class="cause-why">The program's own cap, such as nginx worker_rlimit_nofile.</p><p class="cause-k">Check</p><pre><code>grep -r worker_rlimit_nofile /etc/nginx/</code></pre><p class="cause-k">Fix</p><p>Raise that setting too.</p></li>
+        </ol>
+        <h4>Prevent it</h4>
+        <p>limits.conf does not apply to services: set LimitNOFILE= in the unit.</p>
+        <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/ulimit">Too many open files</a>, then take <a href="index.html#path">Level 14 · Performance</a>. <a href="index.html#fix/too-many-open-files">Open in the interactive reference</a> · <a href="#too-many-open-files">Link to this answer</a></p>
+      </section>
+  </main>
+  <footer class="foot">
+    <div class="wrap foot-base">
+      <p>© 2024–2026 Sandeep Komal Pothu and contributors. Open source under the MIT License. No trackers, no cookies.</p>
+      <p class="foot-tm">Linux® is the registered trademark of Linus Torvalds in the U.S. and other countries. This project is independent and not affiliated with the Linux Foundation.</p>
+    </div>
+  </footer>
+</body>
+</html>
