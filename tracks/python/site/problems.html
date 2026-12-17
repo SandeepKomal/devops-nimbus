@@ -1,0 +1,2570 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Common Python errors in automation scripts, each with the exact error text, what it means, its causes with a check and a fix for each, and how to prevent it: ModuleNotFoundError, ImportError, error, ERROR, source, Activate.ps1 cannot be loaded because running scripts is disabled and more.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Python errors and fixes for DevOps">
+  <meta property="og:description" content="76 common Python errors in automation, with cause, fix and prevention.">
+  <meta property="og:url" content="https://sandeepkomal.github.io/python_scripts/problems.html">
+  <link rel="canonical" href="https://sandeepkomal.github.io/python_scripts/problems.html">
+  <title>Python errors and fixes for DevOps</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+  <main class="wrap problems">
+    <p><a href="index.html">DevOps Nimbus · Python for DevOps</a></p>
+    <h1>Python errors and fixes for DevOps</h1>
+    <p class="lede">76 errors that automation scripts meet, each with the exact message, what it means, each cause with how to check it and its fix, and how to prevent it. Then learn it for good: break and fix each one yourself in the <a href="index.html#pg">browser playground</a>. Generated from the site's troubleshooting reference.</p>
+    <nav class="card" aria-label="Problems">
+      <h2>Install and import</h2>
+      <ul>
+        <li><a href="#modulenotfound">ModuleNotFoundError: No module named 'requests'</a></li>
+        <li><a href="#importerror">ImportError: cannot import name 'x' from 'y'</a></li>
+        <li><a href="#moduleattr">AttributeError: module 'x' has no attribute 'y'</a></li>
+        <li><a href="#pep668">error: externally-managed-environment</a></li>
+        <li><a href="#nomatch">ERROR: No matching distribution found</a></li>
+        <li><a href="#venvactivate">source: not found (activating a venv in cron or sh)</a></li>
+        <li><a href="#psscripts">Activate.ps1 cannot be loaded because running scripts is disabled</a></li>
+        <li><a href="#commandnotfound">python: command not found</a></li>
+        <li><a href="#urllib3ssl">TypeError: Retry.__init__() got an unexpected keyword argument</a></li>
+      </ul>
+      <h2>Syntax</h2>
+      <ul>
+        <li><a href="#indentexpected">IndentationError: expected an indented block</a></li>
+        <li><a href="#unexpectedindent">IndentationError: unexpected indent</a></li>
+        <li><a href="#taberror">TabError: inconsistent use of tabs and spaces</a></li>
+        <li><a href="#neverclosed">SyntaxError: '(' was never closed</a></li>
+      </ul>
+      <h2>Types and values</h2>
+      <ul>
+        <li><a href="#nameerror">NameError: name 'x' is not defined</a></li>
+        <li><a href="#unboundlocal">UnboundLocalError: cannot access local variable</a></li>
+        <li><a href="#funcargs">TypeError: f() missing 1 required positional argument</a></li>
+        <li><a href="#nonesub">TypeError: 'NoneType' object is not subscriptable</a></li>
+        <li><a href="#noneattr">AttributeError: 'NoneType' object has no attribute</a></li>
+        <li><a href="#keyerror">KeyError</a></li>
+        <li><a href="#indexerror">IndexError: list index out of range</a></li>
+        <li><a href="#valueint">ValueError: invalid literal for int() / could not convert string to float</a></li>
+        <li><a href="#strintcompare">TypeError: '&gt;' not supported between instances of 'str' and 'int'</a></li>
+        <li><a href="#unpack">ValueError: too many values to unpack</a></li>
+        <li><a href="#naiveaware">TypeError: can't compare offset-naive and offset-aware datetimes</a></li>
+        <li><a href="#bytesstr">TypeError: a bytes-like object is required, not 'str'</a></li>
+        <li><a href="#notserializable">TypeError: Object of type datetime is not JSON serializable</a></li>
+        <li><a href="#yamlerror">yaml.scanner.ScannerError: mapping values are not allowed here</a></li>
+        <li><a href="#recursion">RecursionError: maximum recursion depth exceeded</a></li>
+      </ul>
+      <h2>Files and encodings</h2>
+      <ul>
+        <li><a href="#unicodedecode">UnicodeDecodeError: 'utf-8' codec can't decode byte</a></li>
+        <li><a href="#filenotfound">FileNotFoundError: [Errno 2] No such file or directory</a></li>
+        <li><a href="#permission">PermissionError: [Errno 13] Permission denied</a></li>
+        <li><a href="#toomanyfiles">OSError: [Errno 24] Too many open files</a></li>
+        <li><a href="#nospace">OSError: [Errno 28] No space left on device</a></li>
+        <li><a href="#brokenpipe">BrokenPipeError: [Errno 32] Broken pipe</a></li>
+        <li><a href="#killed">Killed (exit status 137)</a></li>
+      </ul>
+      <h2>Network and APIs</h2>
+      <ul>
+        <li><a href="#connrefused">ConnectionRefusedError: [Errno 111] Connection refused</a></li>
+        <li><a href="#connecttimeout">ConnectTimeout: connection timed out</a></li>
+        <li><a href="#sslverify">SSLError: CERTIFICATE_VERIFY_FAILED</a></li>
+        <li><a href="#readtimeout">ReadTimeout / TimeoutError: timed out</a></li>
+        <li><a href="#jsondecode">JSONDecodeError: Expecting value: line 1 column 1 (char 0)</a></li>
+        <li><a href="#gaierror">socket.gaierror: [Errno -2] Name or service not known</a></li>
+        <li><a href="#http429">429 Too Many Requests</a></li>
+        <li><a href="#addrinuse">OSError: [Errno 98] Address already in use</a></li>
+      </ul>
+      <h2>Databases</h2>
+      <ul>
+        <li><a href="#mysqldenied">MySQL 1045: Access denied for user</a></li>
+        <li><a href="#mysqlconnect">MySQL 2003: Can't connect to MySQL server</a></li>
+        <li><a href="#mysqlnodb">MySQL 1049: Unknown database</a></li>
+        <li><a href="#mysqltoomany">MySQL 1040: Too many connections</a></li>
+        <li><a href="#mysqlgone">MySQL 2006 / 2013: server has gone away, lost connection during query</a></li>
+        <li><a href="#pgauth">PostgreSQL: password authentication failed for user</a></li>
+        <li><a href="#pgconnect">PostgreSQL: could not connect to server: Connection refused</a></li>
+        <li><a href="#pgnodb">PostgreSQL: FATAL: database does not exist</a></li>
+        <li><a href="#pgssl">PostgreSQL: no pg_hba.conf entry for host ... no encryption (SSL required)</a></li>
+        <li><a href="#pgtoomany">PostgreSQL: sorry, too many clients already</a></li>
+        <li><a href="#sqlitelocked">sqlite3.OperationalError: database is locked</a></li>
+        <li><a href="#sqlapool">SQLAlchemy: QueuePool limit of size 5 overflow 10 reached, connection timed out</a></li>
+        <li><a href="#dbdriver">No module named 'MySQLdb' or 'psycopg2': database driver not installed</a></li>
+      </ul>
+      <h2>Processes and runtime</h2>
+      <ul>
+        <li><a href="#calledprocess">CalledProcessError: returned non-zero exit status</a></li>
+        <li><a href="#subprocessnotfound">FileNotFoundError: No such file or directory: 'kubectl'</a></li>
+        <li><a href="#timeoutexpired">subprocess.TimeoutExpired</a></li>
+        <li><a href="#neverawaited">RuntimeWarning: coroutine was never awaited</a></li>
+        <li><a href="#distutilsgone">ModuleNotFoundError: No module named 'distutils'</a></li>
+      </ul>
+      <h2>AWS and boto3</h2>
+      <ul>
+        <li><a href="#awsnocreds">NoCredentialsError: Unable to locate credentials</a></li>
+        <li><a href="#awsnoregion">NoRegionError: You must specify a region.</a></li>
+        <li><a href="#awsexpired">ExpiredToken: The security token included in the request is expired</a></li>
+        <li><a href="#awsbadkey">InvalidClientTokenId or SignatureDoesNotMatch</a></li>
+        <li><a href="#awsdenied">AccessDenied or UnauthorizedOperation</a></li>
+        <li><a href="#awsthrottle">Throttling: Rate exceeded (reached max retries)</a></li>
+        <li><a href="#awsendpoint">EndpointConnectionError: Could not connect to the endpoint URL</a></li>
+        <li><a href="#awsparam">ParamValidationError: Parameter validation failed</a></li>
+        <li><a href="#dryrunop">DryRunOperation: Request would have succeeded, but DryRun flag is set.</a></li>
+        <li><a href="#awspaging">Only the first page: exactly 1,000 S3 objects, or one page of a describe call</a></li>
+        <li><a href="#awswaiter">WaiterError: Waiter InstanceStopped failed: Max attempts exceeded</a></li>
+      </ul>
+      <h2>Data hygiene</h2>
+      <ul>
+        <li><a href="#piiinlogs">Personal data in logs: Aadhaar, phone numbers or emails in application output</a></li>
+        <li><a href="#unencryptedbackup">Unencrypted backups or snapshots of personal data</a></li>
+        <li><a href="#noretention">No retention limit: personal data kept for ever</a></li>
+        <li><a href="#prodtestdata">Production personal data copied into test or staging</a></li>
+      </ul>
+    </nav>
+    <section class="card fix" id="modulenotfound">
+      <h2>ModuleNotFoundError: No module named 'requests'</h2>
+      <pre class="err-text"><code>ModuleNotFoundError: No module named 'requests'</code></pre>
+      <h3>What it means</h3>
+      <p>Python looked for a module called requests in every folder on its search path (sys.path) and found none. The search path belongs to the interpreter that runs the script, so the usual surprise is that it works in your terminal and fails under cron, systemd, sudo or CI, or right after a new venv is created.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>A different interpreter runs the script than the one you installed into, for example the system python3 instead of the venv's. Each interpreter has its own site-packages, so the package is simply not on this one's path.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 -c 'import sys; print(sys.executable)'   # run it the way the job runs: a path outside your venv is this cause
+head -1 script.py   # which interpreter the shebang names</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Run the script with the environment's own interpreter (<code>/opt/app/.venv/bin/python script.py</code>) in the crontab, unit file or CI step.</p>
+        </li>
+        <li class="cause">
+          <p>The package was never installed in this environment, so no interpreter here can import it.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 -m pip show requests   # 'Package(s) not found': it is not installed for this interpreter</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Install it into the interpreter that runs the script: <code>python3 -m pip install requests</code> (inside the venv), and add it to requirements.txt.</p>
+        </li>
+        <li class="cause">
+          <p>The import name differs from the package name, so installing the name you import installs nothing useful: <code>import yaml</code> comes from PyYAML.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 -m pip show PyYAML   # installed under its distribution name?</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Install the distribution that provides the module (<code>pip install PyYAML</code> for yaml, <code>opencv-python</code> for cv2).</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>One venv per application, a pinned requirements.txt, and absolute interpreter paths in crontabs and unit files.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/cronvenv">Cron uses the wrong Python</a>, <a href="index.html#play/pkgname">No matching distribution for yaml</a>, then take <a href="index.html#path/10">Level 10 · Packaging and environments</a>. Interactive version: <a href="index.html#fix/modulenotfound">#fix/modulenotfound</a>.</p>
+    </section>
+    <section class="card fix" id="importerror">
+      <h2>ImportError: cannot import name 'x' from 'y'</h2>
+      <pre class="err-text"><code>ImportError: cannot import name 'Retry' from 'requests.packages.urllib3' (unknown location)</code></pre>
+      <h3>What it means</h3>
+      <p>The module was found and imported, but the name you asked for is not in it. <code>(unknown location)</code> means Python could not even tell where the module came from, a sign that it is a namespace or a vendored alias rather than the file you expected.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>The name moved or was removed in a new major version of the library, so the module exists but no longer has it.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 -c 'import y; print(y.__file__, getattr(y, &quot;__version__&quot;, &quot;?&quot;))'   # a newer version than your code was written for
+pip index versions y</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Import from the library's current location, or pin the version your code was written for until you update the code.</p>
+        </li>
+        <li class="cause">
+          <p>A local file shadows the library (a json.py or requests.py next to your script): Python imports your file, which does not have the name.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>ls *.py   # anything named like the library?
+python3 -c 'import y; print(y.__file__)'   # your folder, not site-packages: this cause</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Rename the local file and delete its __pycache__.</p>
+        </li>
+        <li class="cause">
+          <p>A circular import: two of your modules import each other, so one asks for a name before the other has finished defining it.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>Read the traceback: the same two modules of yours appear in the import chain</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Move the shared code into a third module that both import.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Pin dependencies, read changelogs before major upgrades, and never name your files after modules.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/pinning">An unpinned dependency breaks the deploy</a>, then take <a href="index.html#path/10">Level 10 · Packaging and environments</a>. Interactive version: <a href="index.html#fix/importerror">#fix/importerror</a>.</p>
+    </section>
+    <section class="card fix" id="moduleattr">
+      <h2>AttributeError: module 'x' has no attribute 'y'</h2>
+      <pre class="err-text"><code>AttributeError: partially initialized module 'requests' has no attribute 'get' (most likely due to a circular import)</code></pre>
+      <h3>What it means</h3>
+      <p>The module was imported, but it does not have the attribute you used. <code>partially initialized</code> means the module was still being loaded when the name was looked up, usually because of a circular import or a file of yours with the library's name.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>A file of yours has the library's name (requests.py, json.py, email.py), so <code>import requests</code> imports your file, which imports itself.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 -c 'import requests; print(requests.__file__)'   # your folder, not site-packages: this cause
+ls *.py</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Rename the file that shadows the library, and delete its __pycache__.</p>
+        </li>
+        <li class="cause">
+          <p>The module and a class in it share a name: after <code>import datetime</code>, now() is <code>datetime.datetime.now()</code>.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 -c 'import datetime; print(dir(datetime))'</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Call the name where it lives (<code>from datetime import datetime</code>).</p>
+        </li>
+        <li class="cause">
+          <p>Two of your modules import each other, so one is used before it has finished loading.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>Read the traceback: the same two modules of yours appear twice</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Move shared code into a third module to break the cycle.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Never name your files after modules you use, and keep imports one-directional.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/02">Level 02 · Functions, modules and scripts</a>. Interactive version: <a href="index.html#fix/moduleattr">#fix/moduleattr</a>.</p>
+    </section>
+    <section class="card fix" id="pep668">
+      <h2>error: externally-managed-environment</h2>
+      <pre class="err-text"><code>error: externally-managed-environment
+
+× This environment is externally managed</code></pre>
+      <h3>What it means</h3>
+      <p>pip refused to install into the system Python because the operating system marks it as managed by its own package manager (PEP 668), so pip could overwrite files apt or dnf installed. This happens on Debian 12 or later, Ubuntu 23.04 or later and other distributions that ship the marker; <code>--user</code> and sudo are refused too.</p>
+      <h3>Cause</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>You are running the system pip, so the install would go into the OS's Python.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 -m pip --version   # a path under /usr/lib: the system Python
+ls /usr/lib/python3*/EXTERNALLY-MANAGED   # the marker file pip obeys</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Create a venv and use its pip and python: <code>python3 -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt</code>. For command-line tools, <code>pipx install &lt;tool&gt;</code>. Use apt for OS-wide Python packages. Avoid <code>--break-system-packages</code>: a later apt upgrade can break the OS's tools or your packages.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Never install into the system Python; avoid --break-system-packages.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/pep668">externally-managed-environment</a>, then take <a href="index.html#path/10">Level 10 · Packaging and environments</a>. Interactive version: <a href="index.html#fix/pep668">#fix/pep668</a>.</p>
+    </section>
+    <section class="card fix" id="nomatch">
+      <h2>ERROR: No matching distribution found</h2>
+      <pre class="err-text"><code>ERROR: Could not find a version that satisfies the requirement yaml==6.0.2 (from versions: none)
+ERROR: No matching distribution found for yaml==6.0.2</code></pre>
+      <h3>What it means</h3>
+      <p>pip asked the package index for that name and version and got nothing it can install. <code>(from versions: none)</code> means no version at all matched for this Python and platform, which usually points at the name rather than the version.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>The distribution has another name on PyPI, so the name you asked for does not exist: yaml is PyYAML, cv2 is opencv-python.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>pip index versions PyYAML   # versions listed under the real name: this cause</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Use the PyPI distribution name in requirements.txt.</p>
+        </li>
+        <li class="cause">
+          <p>The pinned version does not exist, or has no wheel for this Python version or platform, so pip filters it out.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>pip index versions PyYAML   # is your pinned version in the list?
+python3 -V; pip debug --verbose | head   # the Python version and platform tags pip accepts</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Pin a version that exists for your Python, or use a Python version the package supports.</p>
+        </li>
+        <li class="cause">
+          <p>A private index or proxy is not configured, so pip searches an index that does not have the package.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>pip config list   # index-url and extra-index-url in effect</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Configure the index in pip.conf or with PIP_INDEX_URL where the job runs.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Generate requirements with pip freeze from a working venv.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/pkgname">No matching distribution for yaml</a>, then take <a href="index.html#path/10">Level 10 · Packaging and environments</a>. Interactive version: <a href="index.html#fix/nomatch">#fix/nomatch</a>.</p>
+    </section>
+    <section class="card fix" id="venvactivate">
+      <h2>source: not found (activating a venv in cron or sh)</h2>
+      <pre class="err-text"><code>/bin/sh: 1: source: not found</code></pre>
+      <h3>What it means</h3>
+      <p>The shell running the line has no command called <code>source</code>. That is /bin/sh: on Debian and Ubuntu it is dash, which only knows the POSIX spelling <code>.</code>. Cron and many CI steps run lines with /bin/sh, not bash.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>cron or the CI step runs /bin/sh, and dash has no <code>source</code>.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>ls -l /bin/sh   # -&gt; dash: this cause</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Do not activate at all in automation (see the next cause); in sh scripts, <code>.</code> (dot) is the POSIX spelling of source.</p>
+        </li>
+        <li class="cause">
+          <p>Activation was never needed: it only puts the venv's bin first on PATH for the current shell. Calling the venv's interpreter directly does the same job.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>/opt/app/.venv/bin/python -c 'import sys; print(sys.prefix)'   # prints the venv: the interpreter alone uses it</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Call <code>/opt/app/.venv/bin/python script.py</code> directly.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Use absolute venv interpreter paths in crontabs, systemd units and CI steps.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/cronvenv">Cron uses the wrong Python</a>, then take <a href="index.html#path/00">Level 00 · Run Python the right way</a>. Interactive version: <a href="index.html#fix/venvactivate">#fix/venvactivate</a>.</p>
+    </section>
+    <section class="card fix" id="psscripts">
+      <h2>Activate.ps1 cannot be loaded because running scripts is disabled</h2>
+      <pre class="err-text"><code>.venv\Scripts\Activate.ps1 cannot be loaded because running scripts is disabled on this system.</code></pre>
+      <h3>What it means</h3>
+      <p>PowerShell refused to run the venv's activation script because its execution policy forbids running scripts. Restricted, the default on Windows client editions, runs none at all.</p>
+      <h3>Cause</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>The effective execution policy is Restricted (or AllSigned), so Activate.ps1 is blocked before it starts.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>Get-ExecutionPolicy -List   # the first scope that is not Undefined wins</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Allow local scripts for your user: <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>, or skip activation and run <code>.venv\Scripts\python.exe script.py</code>.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Document the venv's python.exe path for Windows build agents.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/00">Level 00 · Run Python the right way</a>. Interactive version: <a href="index.html#fix/psscripts">#fix/psscripts</a>.</p>
+    </section>
+    <section class="card fix" id="commandnotfound">
+      <h2>python: command not found</h2>
+      <pre class="err-text"><code>bash: python: command not found</code></pre>
+      <h3>What it means</h3>
+      <p>The shell searched every folder in PATH for a program called python and found none. Current Linux distributions ship python3, and the bare <code>python</code> name is optional.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>Only python3 is installed, so the name <code>python</code> does not exist.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>command -v python3 python   # only python3 printed: this cause</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Call python3 (or the venv's bin/python). On Debian and Ubuntu, <code>apt install python-is-python3</code> adds the <code>python</code> name if you need it.</p>
+        </li>
+        <li class="cause">
+          <p>PATH under cron or sudo is shorter than your shell's, so a Python in /usr/local/bin or your home is not found there.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>echo $PATH   # compare with the job's PATH (cron: /usr/bin:/bin)</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Use absolute interpreter paths in automation, or set PATH where the job is defined.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Use <code>#!/usr/bin/env python3</code> shebangs and absolute paths in automation.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/cronpath">No such file: 'kubectl'</a>, then take <a href="index.html#path/00">Level 00 · Run Python the right way</a>. Interactive version: <a href="index.html#fix/commandnotfound">#fix/commandnotfound</a>.</p>
+    </section>
+    <section class="card fix" id="urllib3ssl">
+      <h2>TypeError: Retry.__init__() got an unexpected keyword argument</h2>
+      <pre class="err-text"><code>TypeError: Retry.__init__() got an unexpected keyword argument 'method_whitelist'</code></pre>
+      <h3>What it means</h3>
+      <p>Code (often your own retry setup) passed an argument that the installed urllib3 no longer accepts. method_whitelist was renamed allowed_methods and removed in urllib3 2.0, so a fresh install that pulled the new major version breaks code that did not change.</p>
+      <h3>Cause</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>An unpinned transitive dependency (urllib3, pulled in by requests) moved to a new major version that removed the argument.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>pip freeze | grep -i urllib3   # 2.x: this cause
+pip show requests | grep Requires</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Pin every package to the versions you tested (pip freeze), then update the code to the new API (allowed_methods) in its own change.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Lock all dependencies, including transitive ones, and upgrade on purpose with tests.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/pinning">An unpinned dependency breaks the deploy</a>, then take <a href="index.html#path/10">Level 10 · Packaging and environments</a>. Interactive version: <a href="index.html#fix/urllib3ssl">#fix/urllib3ssl</a>.</p>
+    </section>
+    <section class="card fix" id="indentexpected">
+      <h2>IndentationError: expected an indented block</h2>
+      <pre class="err-text"><code>IndentationError: expected an indented block after 'if' statement on line 11</code></pre>
+      <h3>What it means</h3>
+      <p>Python reached a line ending in a colon (if, for, def, with, try) and the next line was not indented further, so the block has no body. The file is rejected before anything runs; the message names the header line.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>The body of the block is not indented further than its header.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 -m py_compile script.py   # names the line</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Indent the block by four spaces more than its header line.</p>
+        </li>
+        <li class="cause">
+          <p>An editor mixed in tabs, so a line that looks indented is not indented the way Python counts it.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>cat -A script.py | sed -n '9,14p'   # tabs show as ^I</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Replace tabs with spaces and set the editor to four spaces.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Configure your editor for four spaces, and run py_compile or a linter in CI.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/indent">IndentationError</a>, then take <a href="index.html#path/01">Level 01 · Values, collections and control flow</a>. Interactive version: <a href="index.html#fix/indentexpected">#fix/indentexpected</a>.</p>
+    </section>
+    <section class="card fix" id="unexpectedindent">
+      <h2>IndentationError: unexpected indent</h2>
+      <pre class="err-text"><code>IndentationError: unexpected indent</code></pre>
+      <h3>What it means</h3>
+      <p>A line is indented more than the block it belongs to, so Python cannot tell which block it is in. <code>unindent does not match any outer indentation level</code> is the same mistake the other way round.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>A line is indented more than the statements around it.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 -m py_compile script.py   # names the line</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Align the line with the other statements of its block.</p>
+        </li>
+        <li class="cause">
+          <p>Code pasted from a chat or web page brought extra leading spaces or non-breaking spaces.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>cat -A script.py | sed -n '1,20p'   # unexpected characters before the code</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Re-indent the pasted lines, or run a formatter.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Format with a formatter and check syntax in CI.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/indent">IndentationError</a>, then take <a href="index.html#path/01">Level 01 · Values, collections and control flow</a>. Interactive version: <a href="index.html#fix/unexpectedindent">#fix/unexpectedindent</a>.</p>
+    </section>
+    <section class="card fix" id="taberror">
+      <h2>TabError: inconsistent use of tabs and spaces</h2>
+      <pre class="err-text"><code>TabError: inconsistent use of tabs and spaces in indentation</code></pre>
+      <h3>What it means</h3>
+      <p>Some lines in the block are indented with tabs and others with spaces. Python 3 refuses to guess how wide a tab is, so lines that look aligned are rejected.</p>
+      <h3>Cause</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>Tabs and spaces are mixed in the same block.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>grep -nP '^\t' script.py   # every line that starts with a tab</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Replace tabs with four spaces throughout (<code>expand -t 4</code>), or let your editor convert them.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>An .editorconfig with indent_style = space for *.py.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/indent">IndentationError</a>, then take <a href="index.html#path/01">Level 01 · Values, collections and control flow</a>. Interactive version: <a href="index.html#fix/taberror">#fix/taberror</a>.</p>
+    </section>
+    <section class="card fix" id="neverclosed">
+      <h2>SyntaxError: '(' was never closed</h2>
+      <pre class="err-text"><code>SyntaxError: '(' was never closed</code></pre>
+      <h3>What it means</h3>
+      <p>Python reached the end of the file with an opening bracket still open. It points at the opening bracket, which is often lines above the real mistake: the missing closing one is somewhere after it.</p>
+      <h3>Cause</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>A closing bracket or quote is missing in a long call or literal.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 -m py_compile script.py   # names the opening bracket</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Close the bracket Python points at; check the lines after it for the missing one.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Keep calls short, one argument per line for long ones, and an editor that matches brackets.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/01">Level 01 · Values, collections and control flow</a>. Interactive version: <a href="index.html#fix/neverclosed">#fix/neverclosed</a>.</p>
+    </section>
+    <section class="card fix" id="nameerror">
+      <h2>NameError: name 'x' is not defined</h2>
+      <pre class="err-text"><code>NameError: name 'json' is not defined. Did you forget to import 'json'?</code></pre>
+      <h3>What it means</h3>
+      <p>The line uses a name that does not exist at that point. Python only finds this when the line runs, so it can appear on one path through the code only.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>A missing import.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>grep -n 'json' script.py   # used, but never imported?</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Import the name at the top of the module.</p>
+        </li>
+        <li class="cause">
+          <p>A typo in the name, or a different case (<code>Path</code> and <code>path</code>).</p>
+          <p class="cause-k">Check</p>
+          <pre><code>grep -n -i 'path' script.py</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Use the name exactly as it is defined.</p>
+        </li>
+        <li class="cause">
+          <p>The name is set only inside an if branch, a loop that did not run, or another function.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 -m py_compile script.py   # passes: a NameError only appears when the line runs</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Set the variable before the branches that may skip it.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>A linter in CI (pyflakes or ruff) reports undefined names before the script runs.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/02">Level 02 · Functions, modules and scripts</a>. Interactive version: <a href="index.html#fix/nameerror">#fix/nameerror</a>.</p>
+    </section>
+    <section class="card fix" id="unboundlocal">
+      <h2>UnboundLocalError: cannot access local variable</h2>
+      <pre class="err-text"><code>UnboundLocalError: cannot access local variable 'total' where it is not associated with a value</code></pre>
+      <h3>What it means</h3>
+      <p>The function reads a local variable that has not been given a value yet. Before Python 3.11 the message was <code>local variable 'total' referenced before assignment</code>.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>Assigning to a name anywhere in a function makes it local in the whole function, so <code>total += 1</code> cannot read the module-level total.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>Find every assignment to the name inside the function: each one makes it local</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Pass the value in and return the new one. Use <code>global</code> or <code>nonlocal</code> only when you really mean to share it.</p>
+        </li>
+        <li class="cause">
+          <p>The variable is assigned only in a branch or in a try block that failed, and read afterwards (often <code>conn</code> in a finally block).</p>
+          <p class="cause-k">Check</p>
+          <pre><code>Read the branch or try block that sets it: can it be skipped?</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Initialise it before the branch or the try (<code>conn = None</code>, then <code>if conn is not None: conn.close()</code> in finally).</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Keep state in function arguments and return values rather than module globals.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/02">Level 02 · Functions, modules and scripts</a>. Interactive version: <a href="index.html#fix/unboundlocal">#fix/unboundlocal</a>.</p>
+    </section>
+    <section class="card fix" id="funcargs">
+      <h2>TypeError: f() missing 1 required positional argument</h2>
+      <pre class="err-text"><code>TypeError: send_alert() missing 1 required positional argument: 'channel'</code></pre>
+      <h3>What it means</h3>
+      <p>The call does not match the function's parameters. The message names the function and what is wrong: a missing argument, an unexpected keyword, or too many positional arguments.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>A parameter was added, renamed or removed and not every caller was updated.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 -c 'import inspect, alerts; print(inspect.signature(alerts.send_alert))'   # what it takes now</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Call it with the parameters it has now; give a new parameter a default so old callers keep working.</p>
+        </li>
+        <li class="cause">
+          <p>A library changed its signature in a new version.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>pip show &lt;library&gt;   # which version is installed</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Read the signature of the installed version, or pin the version your code was written for.</p>
+        </li>
+        <li class="cause">
+          <p>A method defined without <code>self</code>, or called on the class instead of an instance, so the arguments shift by one.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>Read the def line and the call</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Add self, or call it on an instance.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Keyword arguments for anything beyond the obvious first one, pinned dependencies, and tests that call each function.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/02">Level 02 · Functions, modules and scripts</a>. Interactive version: <a href="index.html#fix/funcargs">#fix/funcargs</a>.</p>
+    </section>
+    <section class="card fix" id="nonesub">
+      <h2>TypeError: 'NoneType' object is not subscriptable</h2>
+      <pre class="err-text"><code>TypeError: 'NoneType' object is not subscriptable</code></pre>
+      <h3>What it means</h3>
+      <p>The code did <code>x[...]</code> and x was None. None is what a function gives back when it finds nothing or ends without return, so the crash is on the indexing line but the real cause is wherever x was set.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>A function returned None: it found nothing, or reached its end without return.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>print(repr(x)) just before the line
+Read the function: every path should return something</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Check for None where you call the function (<code>if host is None:</code>), report it, and continue or exit.</p>
+        </li>
+        <li class="cause">
+          <p>A dict .get() returned None for a missing key.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>print(repr(d.get(key)))   # None for some records</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Give .get() a default, or handle the missing key explicitly.</p>
+        </li>
+        <li class="cause">
+          <p>The result of an in-place method was assigned: list.sort() and dict.update() change the object and return None.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>grep -n '= .*\.sort()' script.py</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Call the method on its own line, or use sorted() which returns a new list.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Return explicit values, or raise a clear exception when nothing is found.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/none">'NoneType' object is not subscriptable</a>, then take <a href="index.html#path/01">Level 01 · Values, collections and control flow</a>. Interactive version: <a href="index.html#fix/nonesub">#fix/nonesub</a>.</p>
+    </section>
+    <section class="card fix" id="noneattr">
+      <h2>AttributeError: 'NoneType' object has no attribute</h2>
+      <pre class="err-text"><code>AttributeError: 'NoneType' object has no attribute 'append'</code></pre>
+      <h3>What it means</h3>
+      <p>The code called a method or read an attribute on a variable that holds None. The line in the traceback is where it was used; the cause is where it was set.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>A default of None that is never replaced with a real value.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>print(repr(x))   # None at that point</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Create the value when it is None (<code>if tags is None: tags = []</code>).</p>
+        </li>
+        <li class="cause">
+          <p>re.match(), re.search() or .get() found nothing and returned None.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>print(repr(m))   # None for the input that failed</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Check the match before using it (<code>if m is None: ...</code>).</p>
+        </li>
+        <li class="cause">
+          <p>An assignment from a method that returns None (<code>items = items.append(x)</code>).</p>
+          <p class="cause-k">Check</p>
+          <pre><code>Read the line that sets the variable</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Call the method without assigning its result.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Use None as the default for mutable arguments, and handle the no-match case of every search.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/mutable">Tags leak between hosts</a>, then take <a href="index.html#path/02">Level 02 · Functions, modules and scripts</a>. Interactive version: <a href="index.html#fix/noneattr">#fix/noneattr</a>.</p>
+    </section>
+    <section class="card fix" id="keyerror">
+      <h2>KeyError</h2>
+      <pre class="err-text"><code>KeyError: 'email'</code></pre>
+      <h3>What it means</h3>
+      <p>A dict (or os.environ) was asked for a key it does not have. The message shows the missing key.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>An optional field is absent from some records, and the code indexes it with [].</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 -c &quot;import json; print([u for u in json.load(open('users.json')) if 'email' not in u][:3])&quot;   # records without the key</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Use .get(key, default) for optional keys.</p>
+        </li>
+        <li class="cause">
+          <p>os.environ['X'] for a variable that is not set; cron and CI start with few variables.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>env | cut -d= -f1 | sort   # the variable names this process has, without their values</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Set the variable where the job is defined; for required settings, fail early with a clear message.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Validate input at the edge; document which keys and variables are required.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/keyerror">KeyError on optional data</a>, then take <a href="index.html#path/01">Level 01 · Values, collections and control flow</a>. Interactive version: <a href="index.html#fix/keyerror">#fix/keyerror</a>.</p>
+    </section>
+    <section class="card fix" id="indexerror">
+      <h2>IndexError: list index out of range</h2>
+      <pre class="err-text"><code>IndexError: list index out of range</code></pre>
+      <h3>What it means</h3>
+      <p>The code asked for position n of a list, tuple or string that has fewer items. It usually comes from input that is shorter than expected.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>sys.argv[1] when the script was run without an argument.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>print(sys.argv)</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Use argparse, which reports a missing argument clearly.</p>
+        </li>
+        <li class="cause">
+          <p>line.split()[n] on an empty or truncated line.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>print(len(fields), repr(line))   # fewer fields than expected</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Catch (ValueError, IndexError) per line and count the skipped ones.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Treat external input as untrusted; test with empty and truncated lines.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/badline">One bad line stops the report</a>, then take <a href="index.html#path/08">Level 08 · Errors and logging</a>. Interactive version: <a href="index.html#fix/indexerror">#fix/indexerror</a>.</p>
+    </section>
+    <section class="card fix" id="valueint">
+      <h2>ValueError: invalid literal for int() / could not convert string to float</h2>
+      <pre class="err-text"><code>ValueError: could not convert string to float: '/api/ca'</code></pre>
+      <h3>What it means</h3>
+      <p>int() or float() was given text that is not a number. The message shows the exact value, which tells you which field or line was wrong.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>A truncated or malformed line, so another field ends up where the number should be.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>grep -n -v -E '[0-9.]+$' access.log | head   # lines that do not end in a number</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Validate each value where you read it; skip and count bad records instead of stopping.</p>
+        </li>
+        <li class="cause">
+          <p>A unit or a separator in the value (&quot;80%&quot;, &quot;1,024&quot;).</p>
+          <p class="cause-k">Check</p>
+          <pre><code>print(repr(value))</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Strip the unit or separator explicitly before converting.</p>
+        </li>
+        <li class="cause">
+          <p>The line is split in the wrong place, for example a comma inside a quoted CSV field.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>print(line.split(','))</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Parse structured formats with their modules (csv, json).</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Parse structured formats with their modules (csv, json), and log what was skipped.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/badline">One bad line stops the report</a>, <a href="index.html#play/csvsplit">too many values to unpack</a>, then take <a href="index.html#path/08">Level 08 · Errors and logging</a>. Interactive version: <a href="index.html#fix/valueint">#fix/valueint</a>.</p>
+    </section>
+    <section class="card fix" id="strintcompare">
+      <h2>TypeError: '&gt;' not supported between instances of 'str' and 'int'</h2>
+      <pre class="err-text"><code>TypeError: '&gt;' not supported between instances of 'int' and 'str'</code></pre>
+      <h3>What it means</h3>
+      <p>The code compared (or added) a str and an int. Python does not convert between them; values from outside the program are text until you convert them.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>os.environ values, input(), sys.argv and CSV fields are always strings.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>print(repr(limit), type(limit))   # '90' &lt;class 'str'&gt;</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Convert once where the value is read: <code>limit = int(os.environ.get(&quot;DISK_ALERT_PERCENT&quot;, &quot;90&quot;))</code>; for text, <code>f&quot;{count} hosts&quot;</code> instead of <code>+</code>.</p>
+        </li>
+        <li class="cause">
+          <p>An argparse option without <code>type=int</code>.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>grep -n 'add_argument' script.py</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Add <code>type=int</code> to the option.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Validate settings at start-up and fail with a clear message if they are not numbers.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/envtype">'&gt;' not supported for str</a>, then take <a href="index.html#path/05">Level 05 · Command-line tools</a>. Interactive version: <a href="index.html#fix/strintcompare">#fix/strintcompare</a>.</p>
+    </section>
+    <section class="card fix" id="unpack">
+      <h2>ValueError: too many values to unpack</h2>
+      <pre class="err-text"><code>ValueError: too many values to unpack (expected 2)</code></pre>
+      <h3>What it means</h3>
+      <p>The code unpacked a sequence into a fixed number of names (<code>a, b = ...</code>) and the sequence had a different number of items. The message says how many were expected (and, for too few, how many it got).</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>A field contains the separator: a comma inside a quoted CSV value, a colon in an IPv6 address.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>print(repr(line), line.split(','))</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Use the csv module for CSV; split with a limit (<code>line.rsplit(':', 1)</code>).</p>
+        </li>
+        <li class="cause">
+          <p>A blank, short or comment line.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>grep -n -v -E '^[^,]+,[^,]+$' hosts.csv | head</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Skip and count lines with the wrong number of fields.</p>
+        </li>
+        <li class="cause">
+          <p>A dict iterated without .items(), so each item is a key string.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>Read the for line</code></pre>
+          <p class="cause-k">Fix</p>
+          <p><code>for k, v in d.items()</code>.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Parse structured formats with their modules and test with awkward lines.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/csvsplit">too many values to unpack</a>, then take <a href="index.html#path/06">Level 06 · Data formats and time</a>. Interactive version: <a href="index.html#fix/unpack">#fix/unpack</a>.</p>
+    </section>
+    <section class="card fix" id="naiveaware">
+      <h2>TypeError: can't compare offset-naive and offset-aware datetimes</h2>
+      <pre class="err-text"><code>TypeError: can't subtract offset-naive and offset-aware datetimes</code></pre>
+      <h3>What it means</h3>
+      <p>The code compared or subtracted a datetime that has a time zone (aware) and one that has none (naive). Python refuses because it cannot know which zone the naive one is in.</p>
+      <h3>Cause</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>datetime.now() and utcnow() are naive, while ISO times with +00:00 from an API are aware.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 -c &quot;from datetime import datetime; print(datetime.now().tzinfo)&quot;   # None: naive</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Use aware times throughout: <code>datetime.now(timezone.utc)</code>; attach a zone to naive inputs with .replace(tzinfo=...) only when you know it.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Store and compare in UTC; convert to local time only for display.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/tz">Naive and aware datetimes</a>, then take <a href="index.html#path/06">Level 06 · Data formats and time</a>. Interactive version: <a href="index.html#fix/naiveaware">#fix/naiveaware</a>.</p>
+    </section>
+    <section class="card fix" id="bytesstr">
+      <h2>TypeError: a bytes-like object is required, not 'str'</h2>
+      <pre class="err-text"><code>TypeError: a bytes-like object is required, not 'str'</code></pre>
+      <h3>What it means</h3>
+      <p>An operation got text (str) where it needs bytes, or the other way round. Python 3 never converts between them silently, and comparing the two is always False, which can hide the bug.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>subprocess.run without text=True returns bytes.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>print(type(out), repr(out[:40]))   # &lt;class 'bytes'&gt;, b'...'</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Ask for text: <code>subprocess.run(..., capture_output=True, text=True)</code>.</p>
+        </li>
+        <li class="cause">
+          <p>A file or socket opened in binary mode ('rb', or a raw socket) is being mixed with str.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>print(f.mode)   # 'rb'</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Open in text mode with an encoding, or decode once with .decode('utf-8').</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Decide at the edge whether data is bytes or text; never compare the two.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/bytes">The alert that never fires</a>, then take <a href="index.html#path/04">Level 04 · Processes and subprocess</a>. Interactive version: <a href="index.html#fix/bytesstr">#fix/bytesstr</a>.</p>
+    </section>
+    <section class="card fix" id="notserializable">
+      <h2>TypeError: Object of type datetime is not JSON serializable</h2>
+      <pre class="err-text"><code>TypeError: Object of type datetime is not JSON serializable</code></pre>
+      <h3>What it means</h3>
+      <p>json.dump met a value that JSON has no type for. JSON knows strings, numbers, booleans, null, lists and objects; not datetime, set, Decimal or Path.</p>
+      <h3>Cause</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>A datetime, set, Decimal or Path is in the data being dumped.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>print({k: type(v).__name__ for k, v in report.items()})   # the type the message names</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Convert first: <code>.isoformat()</code> for datetimes, list() for sets, str() for paths; or <code>json.dumps(obj, default=str)</code>.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Build report dicts from JSON-ready values; test the dump in CI.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/jsondump">Not JSON serializable</a>, then take <a href="index.html#path/06">Level 06 · Data formats and time</a>. Interactive version: <a href="index.html#fix/notserializable">#fix/notserializable</a>.</p>
+    </section>
+    <section class="card fix" id="yamlerror">
+      <h2>yaml.scanner.ScannerError: mapping values are not allowed here</h2>
+      <pre class="err-text"><code>yaml.scanner.ScannerError: mapping values are not allowed here
+  in &quot;deploy.yaml&quot;, line 7, column 17</code></pre>
+      <h3>What it means</h3>
+      <p>The YAML parser found text it cannot read as YAML at that line and column. <code>mapping values are not allowed here</code> means a <code>: </code> appeared where YAML did not expect a new key; the real mistake is often on the line before.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>An unquoted value that contains <code>: </code> (a URL with a port is fine, <code>note: run at: 02:00</code> is not).</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 -c &quot;import sys, yaml; yaml.safe_load(open(sys.argv[1]))&quot; deploy.yaml   # line and column</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Quote the value (<code>note: &quot;run at: 02:00&quot;</code>).</p>
+        </li>
+        <li class="cause">
+          <p>Indentation that does not line up, or a tab: <code>found character '\t' that cannot start any token</code>.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>sed -n '5,8p' deploy.yaml | cat -A   # tabs show as ^I</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Indent with spaces only, aligned with the sibling keys.</p>
+        </li>
+        <li class="cause">
+          <p>A value that starts with a character YAML reserves (<code>*</code>, <code>&amp;</code>, <code>@</code>, a backtick, <code>%</code>) and is not quoted.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>sed -n '7p' deploy.yaml</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Quote the value.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Load configuration with yaml.safe_load in a CI check, and an editor that shows YAML indentation.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/yamlunsafe">yaml.load runs code</a>, then take <a href="index.html#path/06">Level 06 · Data formats and time</a>. Interactive version: <a href="index.html#fix/yamlerror">#fix/yamlerror</a>.</p>
+    </section>
+    <section class="card fix" id="recursion">
+      <h2>RecursionError: maximum recursion depth exceeded</h2>
+      <pre class="err-text"><code>RecursionError: maximum recursion depth exceeded</code></pre>
+      <h3>What it means</h3>
+      <p>A function called itself (directly or through others) more than about a thousand levels deep, Python's default limit. The traceback shows the repeating frame.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>No base case, or one that is never reached.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>Read the repeated frame in the traceback: &quot;[Previous line repeated 996 more times]&quot;</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Fix the base case, or turn the recursion into a loop with an explicit stack.</p>
+        </li>
+        <li class="cause">
+          <p>Following a cycle: symlinks, parent links, a property that calls itself.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>find /path -type l   # symlinks that point back up</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Track what you have visited; for directory trees use os.walk, which does not follow symlinks by default. Do not raise sys.setrecursionlimit to hide it: it moves the crash and can crash the interpreter.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Do not raise sys.setrecursionlimit to hide it; it moves the crash and can crash the interpreter.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/symlinks">Too many levels of symbolic links</a>, then take <a href="index.html#path/03">Level 03 · Files and paths</a>. Interactive version: <a href="index.html#fix/recursion">#fix/recursion</a>.</p>
+    </section>
+    <section class="card fix" id="unicodedecode">
+      <h2>UnicodeDecodeError: 'utf-8' codec can't decode byte</h2>
+      <pre class="err-text"><code>UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe9 in position 1832: invalid continuation byte</code></pre>
+      <h3>What it means</h3>
+      <p>Python read the file as UTF-8 and met a byte sequence that is not valid UTF-8. The byte and position in the message point at the first such character, often an accented letter written in another encoding.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>The file is not UTF-8, often Windows-1252 or Latin-1 from another system.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>file -i customers_export.csv   # charset=iso-8859-1 or unknown-8bit
+python3 -c &quot;print(open('customers_export.csv','rb').read()[1820:1840])&quot;   # the bytes around the position in the message</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Open with the encoding the file was written in: <code>open(path, encoding='cp1252')</code>.</p>
+        </li>
+        <li class="cause">
+          <p>open() without encoding= uses the machine's locale, so the same script reads differently on another machine.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 -c 'import locale; print(locale.getpreferredencoding())'</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Always pass encoding=. errors='ignore' only hides corrupted data.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Always pass encoding=; agree on UTF-8 for exchange files. errors='ignore' only hides corrupted data.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/unicode">UnicodeDecodeError</a>, then take <a href="index.html#path/03">Level 03 · Files and paths</a>. Interactive version: <a href="index.html#fix/unicodedecode">#fix/unicodedecode</a>.</p>
+    </section>
+    <section class="card fix" id="filenotfound">
+      <h2>FileNotFoundError: [Errno 2] No such file or directory</h2>
+      <pre class="err-text"><code>FileNotFoundError: [Errno 2] No such file or directory: 'config.json'</code></pre>
+      <h3>What it means</h3>
+      <p>The operating system has no file at that path. A relative path like 'config.json' is looked up from the current working directory, which is the folder you start the job in, not the script's folder.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>A relative path resolves against the working directory, which differs under cron, systemd or CI.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 -c 'import os; print(os.getcwd())'   # run the way the job runs: not the script's folder</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Anchor files that ship with the script to it: <code>Path(__file__).resolve().parent / 'config.json'</code>.</p>
+        </li>
+        <li class="cause">
+          <p>A parent directory is missing, or the path is not the one you meant.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>ls -l &quot;$(dirname script.py)&quot;
+print(repr(path))</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Create the directory first (<code>path.parent.mkdir(parents=True, exist_ok=True)</code>) and build paths with pathlib.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Never rely on the working directory in scheduled jobs; pass paths as arguments.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/cwd">Works by hand, fails in cron</a>, <a href="index.html#play/pathjoin">Path glued together</a>, then take <a href="index.html#path/03">Level 03 · Files and paths</a>. Interactive version: <a href="index.html#fix/filenotfound">#fix/filenotfound</a>.</p>
+    </section>
+    <section class="card fix" id="permission">
+      <h2>PermissionError: [Errno 13] Permission denied</h2>
+      <pre class="err-text"><code>PermissionError: [Errno 13] Permission denied: '/srv/archive2026-10-30.zip'</code></pre>
+      <h3>What it means</h3>
+      <p>The operating system refused the read or write for the user the process runs as. Check the exact path in the message first: here a missing separator put the file in /srv instead of /srv/archive.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>The path is not what you meant (a missing separator puts the file in the parent directory), and that directory is not writable.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>print(repr(path)) before the write</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Build paths with pathlib (<code>Path('/srv/archive') / name</code>).</p>
+        </li>
+        <li class="cause">
+          <p>The job runs as a different user than in your test, or the directory is owned by root.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>id; ls -ld /srv /srv/archive   # who you are, and who may write there</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Write where the job's user owns the directory, or give that user its own directory. Not chmod 777.</p>
+        </li>
+        <li class="cause">
+          <p>SELinux or AppArmor denies it although the mode bits allow it (common for services on RHEL and Fedora).</p>
+          <p class="cause-k">Check</p>
+          <pre><code>ls -Z /srv/archive; ausearch -m avc -ts recent   # as root: an AVC denial names the process and the path</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Give the directory the right label (<code>semanage fcontext</code> and <code>restorecon</code>), never <code>setenforce 0</code>.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Run jobs as a dedicated user with its own directories; avoid sudo in scripts.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/pathjoin">Path glued together</a>, then take <a href="index.html#path/03">Level 03 · Files and paths</a>. Interactive version: <a href="index.html#fix/permission">#fix/permission</a>.</p>
+    </section>
+    <section class="card fix" id="toomanyfiles">
+      <h2>OSError: [Errno 24] Too many open files</h2>
+      <pre class="err-text"><code>OSError: [Errno 24] Too many open files</code></pre>
+      <h3>What it means</h3>
+      <p>The process hit its limit on open file descriptors. Files, sockets and pipes all count, so a long run that never closes them fails after hours.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>Files or responses are opened and never closed.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>ls /proc/&lt;pid&gt;/fd | wc -l   # rising over time: a leak</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Open files and responses in with blocks.</p>
+        </li>
+        <li class="cause">
+          <p>A new connection per request without a session or pool.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>ls -l /proc/&lt;pid&gt;/fd | grep -c socket</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Reuse a requests.Session.</p>
+        </li>
+        <li class="cause">
+          <p>The limit itself is low for this service: the soft limit is often 1024 (systemd: LimitNOFILE=).</p>
+          <p class="cause-k">Check</p>
+          <pre><code>grep 'open files' /proc/&lt;pid&gt;/limits   # the running process's limit, not your shell's (ulimit -n)</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Raise the limit (LimitNOFILE= in the unit) only for a service that really needs many files, after any leak is fixed.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>with for every resource; watch the open-file count in monitoring.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/flush">The empty report</a>, then take <a href="index.html#path/03">Level 03 · Files and paths</a>. Interactive version: <a href="index.html#fix/toomanyfiles">#fix/toomanyfiles</a>.</p>
+    </section>
+    <section class="card fix" id="nospace">
+      <h2>OSError: [Errno 28] No space left on device</h2>
+      <pre class="err-text"><code>OSError: [Errno 28] No space left on device</code></pre>
+      <h3>What it means</h3>
+      <p>A write failed because the file system had no room left. The file being written is left truncated.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>The file system is full.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>df -h /backups   # 100% used
+du -xh --max-depth=1 /backups | sort -h | tail   # what fills it</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Free space or write elsewhere; write to a temporary name and rename only when the write succeeded, so no truncated file is left as if complete.</p>
+        </li>
+        <li class="cause">
+          <p>There is free space but no free inodes (millions of small files).</p>
+          <p class="cause-k">Check</p>
+          <pre><code>df -i /backups   # IUse% 100%</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Delete or archive the small files.</p>
+        </li>
+        <li class="cause">
+          <p>Deleted files are still held open by a running process, so their space is not freed.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>lsof +L1   # deleted files still open</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Restart or signal the process that holds them (for a logger, reopen its log).</p>
+        </li>
+        <li class="cause">
+          <p>/tmp is a small tmpfs in memory.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>df -h /tmp   # tmpfs</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Write large temporary files to a disk-backed directory (<code>tempfile.mkdtemp(dir=...)</code>).</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Check free space before large writes (<code>shutil.disk_usage</code>), alert on disk usage with disk_report.py, and rotate and expire old files.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/atomic">Readers see a half-written file</a>, then take <a href="index.html#path/03">Level 03 · Files and paths</a>. Interactive version: <a href="index.html#fix/nospace">#fix/nospace</a>.</p>
+    </section>
+    <section class="card fix" id="brokenpipe">
+      <h2>BrokenPipeError: [Errno 32] Broken pipe</h2>
+      <pre class="err-text"><code>BrokenPipeError: [Errno 32] Broken pipe</code></pre>
+      <h3>What it means</h3>
+      <p>The script wrote to a pipe or socket whose reader had already closed it. With <code>| head</code>, head stops reading after its lines, and Python raises on the next write.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>The reader closed the pipe early (head, grep -q), and Python raises on the next write to stdout.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 list_hosts.py | head -1; echo &quot;${PIPESTATUS[0]}&quot;   # non-zero with a traceback</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Catch it at the top level: <code>except BrokenPipeError:</code> then <code>os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())</code> and <code>sys.exit(1)</code>, as the Python documentation for the signal module shows.</p>
+        </li>
+        <li class="cause">
+          <p>For sockets: the other side closed the connection.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>Did the server restart or time out the connection at that moment?</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Treat it as a closed connection and reconnect if that makes sense.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Command-line tools that handle a closed stdout quietly; network clients that expect connections to close.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/05">Level 05 · Command-line tools</a>. Interactive version: <a href="index.html#fix/brokenpipe">#fix/brokenpipe</a>.</p>
+    </section>
+    <section class="card fix" id="killed">
+      <h2>Killed (exit status 137)</h2>
+      <pre class="err-text"><code>Killed</code></pre>
+      <h3>What it means</h3>
+      <p>The process received SIGKILL, so it stopped without a traceback; 137 is 128 + 9, the signal number. Almost always the kernel's out-of-memory killer.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>The kernel's out-of-memory killer: the machine ran out of memory and chose this process.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>dmesg -T | grep -i -E 'killed process|out of memory'   # names the process</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Stream input line by line, process in batches, and bound caches.</p>
+        </li>
+        <li class="cause">
+          <p>A container or cgroup memory limit, lower than the host's free memory (Kubernetes reports OOMKilled).</p>
+          <p class="cause-k">Check</p>
+          <pre><code>dmesg -T | grep -i 'memory cgroup out of memory'
+kubectl get pod &lt;pod&gt; -o jsonpath='{.status.containerStatuses[0].lastState.terminated.reason}'   # OOMKilled</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Reduce memory use as above, or raise the container's limit to what you measured.</p>
+        </li>
+        <li class="cause">
+          <p>Reading a whole large file, or an unbounded cache, makes memory grow with the input.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>/usr/bin/time -v python3 script.py   # Maximum resident set size</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Iterate over the file instead of read(); give caches a size limit.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Measure peak memory on realistic data before it reaches production.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/bigfile">Killed: the 10 GB log</a>, <a href="index.html#play/cache">Memory grows until the OOM killer</a>, then take <a href="index.html#path/03">Level 03 · Files and paths</a>. Interactive version: <a href="index.html#fix/killed">#fix/killed</a>.</p>
+    </section>
+    <section class="card fix" id="connrefused">
+      <h2>ConnectionRefusedError: [Errno 111] Connection refused</h2>
+      <pre class="err-text"><code>requests.exceptions.ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8080): Max retries exceeded with url: / (Caused by NewConnectionError(&quot;HTTPConnection(host='127.0.0.1', port=8080): Failed to establish a new connection: [Errno 111] Connection refused&quot;))</code></pre>
+      <h3>What it means</h3>
+      <p>The client reached the host, and the host answered at once that nothing accepts connections on that port (a TCP reset). Because the answer is immediate, the network path works; the problem is the service or the address.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>Nothing listens on that host and port: the service is down, or the port is wrong.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 scripts/port_check.py host:8080   # refused from here
+ss -ltnp | grep 8080   # on the server: no line means nothing listens</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Start the service, or use the right host and port.</p>
+        </li>
+        <li class="cause">
+          <p>The service listens on 127.0.0.1 only, so connections from other hosts are refused.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>ss -ltnp | grep 8080   # on the server: 127.0.0.1:8080 means local only</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Make it listen on the right interface, and allow only the hosts that need it in the firewall.</p>
+        </li>
+        <li class="cause">
+          <p>A firewall rejects the traffic with a reset rather than dropping it.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>sudo iptables -S | grep -i reject   # or nft list ruleset</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Allow the traffic from the client's address.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Health checks with port_check.py or http_monitor.py after every deploy.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/timeout">Hangs for ever</a>, then take <a href="index.html#path/07">Level 07 · HTTP and APIs</a>. Interactive version: <a href="index.html#fix/connrefused">#fix/connrefused</a>.</p>
+    </section>
+    <section class="card fix" id="connecttimeout">
+      <h2>ConnectTimeout: connection timed out</h2>
+      <pre class="err-text"><code>requests.exceptions.ConnectTimeout: HTTPSConnectionPool(host='api.example.internal', port=443): Max retries exceeded with url: /v1/status (Caused by ConnectTimeoutError(&lt;urllib3.connection.HTTPSConnection object at 0x7f2c&gt;, 'Connection to api.example.internal timed out. (connect timeout=5)'))</code></pre>
+      <h3>What it means</h3>
+      <p>The client sent the connection request and nothing came back at all before the connect timeout (5 seconds here): no answer, no refusal. Something on the way drops the packets, or the address leads nowhere. Without requests it is <code>TimeoutError: [Errno 110] Connection timed out</code>.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>A firewall, security group or network ACL silently drops the traffic.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 scripts/port_check.py api.example.internal:443   # timed out, not refused
+nc -vz -w 5 api.example.internal 443</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Allow the traffic from the client's address in the security group or firewall.</p>
+        </li>
+        <li class="cause">
+          <p>The address is not reachable from here: a private IP from outside the VPC or VPN, no route, no NAT gateway.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>ip route get &lt;address&gt;   # which route, if any</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Use an address that is reachable from where the script runs, or add the route or NAT gateway.</p>
+        </li>
+        <li class="cause">
+          <p>A proxy is required (HTTPS_PROXY) and not set, or is set and not reachable.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>env | grep -i -o '^[a-z_]*proxy'   # which proxy variables are set</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Set the proxy where the job runs.</p>
+        </li>
+        <li class="cause">
+          <p>The host is down and nothing answers for it.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>Does it time out from other hosts too?</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Bring the host back; keep a short connect timeout, separate from the read timeout: <code>timeout=(5, 30)</code>.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Test connectivity from new hosts and subnets before the first job runs, and report unreachable services clearly instead of retrying for ever.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/timeout">Hangs for ever</a>, then take <a href="index.html#path/07">Level 07 · HTTP and APIs</a>. Interactive version: <a href="index.html#fix/connecttimeout">#fix/connecttimeout</a>.</p>
+    </section>
+    <section class="card fix" id="sslverify">
+      <h2>SSLError: CERTIFICATE_VERIFY_FAILED</h2>
+      <pre class="err-text"><code>requests.exceptions.SSLError: ... [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)</code></pre>
+      <h3>What it means</h3>
+      <p>The TLS connection was made, but Python could not build a chain of trust from the server's certificate to a certificate authority it trusts. <code>unable to get local issuer certificate</code> means the issuer is missing from the trust store or from the chain the server sent.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>The server uses a private CA that requests does not trust: requests uses the certifi bundle, not the system store.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>openssl s_client -connect host:443 -servername host -showcerts &lt;/dev/null   # the issuer at the top of the chain</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Trust the right CA: <code>verify='/etc/ssl/certs/corp-root-ca.pem'</code> or REQUESTS_CA_BUNDLE. Never verify=False: it accepts any certificate, including an attacker's.</p>
+        </li>
+        <li class="cause">
+          <p>The server does not send its intermediate certificate, so clients that do not cache it cannot complete the chain.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>openssl s_client -connect host:443 -servername host -showcerts &lt;/dev/null | grep -c 'BEGIN CERTIFICATE'   # 1: only the leaf was sent</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Fix the server's chain: configure the full chain file.</p>
+        </li>
+        <li class="cause">
+          <p>The certificate expired or does not name the host.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 scripts/cert_checker.py host:443   # expiry and names</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Renew the certificate, or connect with the name it was issued for.</p>
+        </li>
+        <li class="cause">
+          <p>A TLS-inspecting proxy replaces the certificate with one signed by its own CA.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>openssl s_client -connect host:443 -servername host &lt;/dev/null | grep issuer   # the proxy's CA</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Trust the proxy's CA explicitly where the job runs.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Distribute the company CA bundle to hosts and CI; monitor expiry with cert_checker.py.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/verify">CERTIFICATE_VERIFY_FAILED</a>, then take <a href="index.html#path/07">Level 07 · HTTP and APIs</a>. Interactive version: <a href="index.html#fix/sslverify">#fix/sslverify</a>.</p>
+    </section>
+    <section class="card fix" id="readtimeout">
+      <h2>ReadTimeout / TimeoutError: timed out</h2>
+      <pre class="err-text"><code>requests.exceptions.ReadTimeout: HTTPConnectionPool(host='status.internal', port=8080): Read timed out. (read timeout=10)</code></pre>
+      <h3>What it means</h3>
+      <p>The connection was made and the request sent, but no answer arrived within the read timeout (10 seconds here). The server is reachable; it is slow, stuck, or the connection died silently.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>The server accepted the connection but answers slowly or not at all.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>curl -m 10 -sv http://status.internal:8080/api/health   # connects, then waits
+time python3 status_check.py</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Keep the timeout, catch requests.exceptions.RequestException, report the service as down, and exit non-zero; retry with backoff if it makes sense.</p>
+        </li>
+        <li class="cause">
+          <p>A dropped connection with no reset (a NAT or firewall forgot it), so only a timeout notices.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>Does it fail after an idle period and work on retry?</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Retry idempotent calls once with a new connection, and keep the timeout.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>A timeout on every network call: requests, urlopen, sockets and subprocess.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/timeout">Hangs for ever</a>, <a href="index.html#play/hang">One host hangs the whole run</a>, then take <a href="index.html#path/07">Level 07 · HTTP and APIs</a>. Interactive version: <a href="index.html#fix/readtimeout">#fix/readtimeout</a>.</p>
+    </section>
+    <section class="card fix" id="jsondecode">
+      <h2>JSONDecodeError: Expecting value: line 1 column 1 (char 0)</h2>
+      <pre class="err-text"><code>requests.exceptions.JSONDecodeError: Expecting value: line 1 column 1 (char 0)</code></pre>
+      <h3>What it means</h3>
+      <p>resp.json() was called on a body that is not JSON. <code>line 1 column 1 (char 0)</code> means the very first character was wrong: the body is empty or HTML.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>The body is an HTML error page (502, 503) or empty, because the call failed.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>curl -s -o /dev/null -w '%{http_code} %{content_type}\n' URL   # not 200, or text/html</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Call <code>resp.raise_for_status()</code> (or check status_code) before <code>resp.json()</code>.</p>
+        </li>
+        <li class="cause">
+          <p>A login redirect returned an HTML page instead of the API's answer.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>print(resp.status_code, resp.url, resp.headers.get('Content-Type'))   # a login URL</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Send the credentials the API expects, and treat a redirect to a login page as an authentication failure.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Never treat a failed call as an empty result; alert on the status.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/jsonhtml">JSONDecodeError on an error page</a>, then take <a href="index.html#path/07">Level 07 · HTTP and APIs</a>. Interactive version: <a href="index.html#fix/jsondecode">#fix/jsondecode</a>.</p>
+    </section>
+    <section class="card fix" id="gaierror">
+      <h2>socket.gaierror: [Errno -2] Name or service not known</h2>
+      <pre class="err-text"><code>socket.gaierror: [Errno -2] Name or service not known</code></pre>
+      <h3>What it means</h3>
+      <p>The name could not be turned into an address: getaddrinfo failed before any connection was tried. <code>Name or service not known</code> means DNS said the name does not exist; <code>Temporary failure in name resolution</code> means no DNS server answered.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>A typo, or an internal name used outside the network or VPN where it exists.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>getent hosts db.internal   # no output: the name does not resolve here</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Use a name that resolves where the script runs.</p>
+        </li>
+        <li class="cause">
+          <p>DNS is not configured in this container or CI runner.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>cat /etc/resolv.conf   # nameserver lines</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Fix DNS for that environment (the container's network or the runner's resolver).</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Read host names from configuration per environment.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/07">Level 07 · HTTP and APIs</a>. Interactive version: <a href="index.html#fix/gaierror">#fix/gaierror</a>.</p>
+    </section>
+    <section class="card fix" id="http429">
+      <h2>429 Too Many Requests</h2>
+      <pre class="err-text"><code>requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: https://config.internal/v1/hosts/self</code></pre>
+      <h3>What it means</h3>
+      <p>The API refused the request because this client (or every client sharing the key or address) sent too many requests in its time window. The server may say when to try again in a Retry-After header.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>Retries in a tight loop multiply the request rate exactly when the API is struggling.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>Count requests per minute in the API's logs
+resp.headers.get('Retry-After')</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Limit attempts, back off exponentially with random jitter, and honour Retry-After.</p>
+        </li>
+        <li class="cause">
+          <p>Many hosts retry in step after an outage, all at the same moment.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>Do the 429s start right after a restart or outage, from many hosts?</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Add random jitter to retries and schedules.</p>
+        </li>
+        <li class="cause">
+          <p>No pagination or caching: the script re-fetches everything each time.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>Count calls per run</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Page through results once, and cache what does not change.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>One shared retry helper with backoff and jitter for every API client.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/backoff">Retries take the API down</a>, <a href="index.html#play/pagination">Only the first 100</a>, then take <a href="index.html#path/07">Level 07 · HTTP and APIs</a>. Interactive version: <a href="index.html#fix/http429">#fix/http429</a>.</p>
+    </section>
+    <section class="card fix" id="addrinuse">
+      <h2>OSError: [Errno 98] Address already in use</h2>
+      <pre class="err-text"><code>OSError: [Errno 98] Address already in use</code></pre>
+      <h3>What it means</h3>
+      <p>The program tried to listen on a port that another socket already holds. macOS says <code>[Errno 48]</code>.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>Another process, often an older copy of the same script, already listens on the port.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>ss -ltnp 'sport = :9100'   # the process that holds it
+lsof -i :9100</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Stop the old process or choose another port.</p>
+        </li>
+        <li class="cause">
+          <p>The previous run's socket is in TIME_WAIT and the server does not set SO_REUSEADDR.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>ss -tan 'sport = :9100'   # TIME-WAIT lines, no LISTEN</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Set <code>sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)</code> before bind (socketserver: <code>allow_reuse_address = True</code>).</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Run services under systemd so only one copy runs, and make the port a setting.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/07">Level 07 · HTTP and APIs</a>. Interactive version: <a href="index.html#fix/addrinuse">#fix/addrinuse</a>.</p>
+    </section>
+    <section class="card fix" id="mysqldenied">
+      <h2>MySQL 1045: Access denied for user</h2>
+      <pre class="err-text"><code>pymysql.err.OperationalError: (1045, &quot;Access denied for user 'app'@'10.0.3.15' (using password: YES)&quot;)</code></pre>
+      <h3>What it means</h3>
+      <p>The server received your login but no account accepted it. <code>'app'@'10.0.3.15'</code> is the user name your client sent and the address the server saw you connect from (after any NAT or proxy). <code>using password: YES</code> means a password was sent; <code>NO</code> means none was. The same message covers a wrong password, no matching account and another account matching first, so it does not by itself mean the password is wrong. Code 1698 with the same text is root on a server that signs root in through the Unix socket.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>The password is wrong or was rotated, or the variable that holds it is empty or not set where the job runs (cron, CI, the container). The server finds the account, the password does not match, and it answers 1045.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>mysql -h db.example.internal -P 3306 -u app -p -e 'SELECT USER(), CURRENT_USER();'   # with the password from the secret store: works here, so the script gets another password
+python3 -c &quot;import os; print(repr(os.environ.get('DB_USER')), bool(os.environ.get('DB_PASSWORD')))&quot;   # run it the way the job runs: shows whether the credentials reach the process, without printing the password; False: empty or not set</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Give the process the current password from the environment or a secret store. In a URL, percent-encode an @, : or / in the password.</p>
+        </li>
+        <li class="cause">
+          <p>Another account matched first. MySQL sorts accounts by host, most specific first ('10.0.3.15', then '10.0.3.%', then '%'), and uses the first that matches, so 'app'@'%' with the password you know can lose to a more specific 'app' row with another password, or to an anonymous ''@'localhost' when you connect from the server itself.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>mysql -h db.example.internal -P 3306 -u app -p -e 'SELECT USER(), CURRENT_USER();'   # USER() is the identity the client supplied (user@client-host as the server sees it); CURRENT_USER() is the account actually used to authenticate. ''@'localhost' or another host than you expect: another account matched
+SELECT user, host, plugin FROM mysql.user WHERE user IN ('app', '') ORDER BY host;   # as an administrator: every account that could match; user '' is an anonymous account</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Remove the anonymous accounts (<code>DROP USER ''@'localhost';</code>, as mysql_secure_installation does) or the stale, more specific row, then check CURRENT_USER() again.</p>
+        </li>
+        <li class="cause">
+          <p>No account exists for this user from this host: 'app'@'localhost' does not let app in from 10.0.3.15. The client's address may also not be the one you expect (NAT, a proxy, a new subnet). With no row to match, the server answers 1045.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>SELECT user, host FROM mysql.user WHERE user = 'app';   # as an administrator: no host pattern covers the address in the message</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>As an administrator, create an account for the application's network, for example <code>CREATE USER 'app'@'10.0.3.%' IDENTIFIED BY ...</code> and <code>GRANT SELECT, INSERT ON shop.* TO 'app'@'10.0.3.%'</code>. The server still picks the account by its host-matching rules and the accounts that exist, so run the CURRENT_USER() check afterwards to see which one it chose.</p>
+        </li>
+        <li class="cause">
+          <p>Socket and TCP are different paths: the mysql client and mysqlclient reach localhost through the Unix socket and 127.0.0.1 through TCP, so the two can match different accounts.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>mysql -u app -p -e 'SELECT CURRENT_USER()'; mysql -h 127.0.0.1 -u app -p -e 'SELECT CURRENT_USER()'   # different accounts, or one refused</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Connect the way the account was set up, or create the account for the host the server sees.</p>
+        </li>
+        <li class="cause">
+          <p>The account signs in another way. Root on Debian, Ubuntu and MariaDB uses the unix_socket or auth_socket plugin, so a password login as root is refused (1698). An Amazon RDS account with IAM authentication needs a fresh token (valid for 15 minutes) over TLS, not a password.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>SELECT user, host, plugin FROM mysql.user WHERE user IN ('app', 'root');   # unix_socket, auth_socket or AWSAuthenticationPlugin</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>For root, create an application user instead of changing root's plugin; with RDS IAM authentication, connect with a token from <code>aws rds generate-db-auth-token</code> over TLS.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>One database user per application with only the privileges it needs, no anonymous accounts, credentials from the environment or a secret store, and a start-up check that fails with one clear line when they are missing.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/05">Level 05 · Command-line tools</a>. Interactive version: <a href="index.html#fix/mysqldenied">#fix/mysqldenied</a>.</p>
+    </section>
+    <section class="card fix" id="mysqlconnect">
+      <h2>MySQL 2003: Can't connect to MySQL server</h2>
+      <pre class="err-text"><code>pymysql.err.OperationalError: (2003, &quot;Can't connect to MySQL server on 'db.example.internal' ([Errno 111] Connection refused)&quot;)</code></pre>
+      <h3>What it means</h3>
+      <p>The client could not open a network connection to the MySQL server, so no login was tried. The reason in brackets tells the causes apart: <code>Connection refused</code> comes back at once, <code>timed out</code> after a pause, <code>Name or service not known</code> is DNS. 2002 <code>Can't connect to local MySQL server through socket</code> is the local socket.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>The server is not running, or the host or port (3306) is wrong, so the host answers with a refusal.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 scripts/port_check.py db.example.internal:3306   # from where the script runs: refused
+systemctl status mysql   # on the server (or mysqld, mariadb): inactive</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Start the server, or use the right host and port.</p>
+        </li>
+        <li class="cause">
+          <p>The server listens on 127.0.0.1 only (<code>bind-address = 127.0.0.1</code>, which the Debian and Ubuntu packages set) or has skip_networking on, so other hosts are refused.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>mysql -e &quot;SHOW VARIABLES WHERE Variable_name IN ('bind_address', 'port', 'skip_networking', 'socket')&quot;   # on the server: what it actually uses
+ss -ltnp | grep 3306   # on the server: 127.0.0.1:3306 means local connections only</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Set bind-address to the private interface, restart, and allow only the application's hosts in the firewall or security group.</p>
+        </li>
+        <li class="cause">
+          <p>A firewall or security group drops the traffic, so nothing answers and the client times out.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 scripts/port_check.py db.example.internal:3306   # timed out, not refused</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Allow port 3306 from the application's hosts only.</p>
+        </li>
+        <li class="cause">
+          <p>The host name does not resolve from where the script runs.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>getent hosts db.example.internal   # no output: DNS, not MySQL</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Use a name that resolves where the script runs.</p>
+        </li>
+        <li class="cause">
+          <p>For localhost (2002), the mysql client and mysqlclient use the Unix socket, and its path differs from the server's or the server is down. PyMySQL uses TCP unless you pass unix_socket=.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>mysql -e 'SHOW VARIABLES LIKE &quot;socket&quot;'   # on the server: the path it uses</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Connect to 127.0.0.1, or pass the server's socket path (<code>unix_socket=</code>).</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>A connect timeout on every connection (<code>connect_timeout=5</code>), a port check after each deploy, and the database host and port in configuration per environment.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/07">Level 07 · HTTP and APIs</a>. Interactive version: <a href="index.html#fix/mysqlconnect">#fix/mysqlconnect</a>.</p>
+    </section>
+    <section class="card fix" id="mysqlnodb">
+      <h2>MySQL 1049: Unknown database</h2>
+      <pre class="err-text"><code>pymysql.err.OperationalError: (1049, &quot;Unknown database 'shop_prod'&quot;)</code></pre>
+      <h3>What it means</h3>
+      <p>The login worked, but the database named in the connection settings does not exist on this server. The server says 1049 only when the account has a privilege that covers that name; otherwise it answers 1044 <code>Access denied for user 'app'@'%' to database 'shop_prod'</code>, whether or not the database exists.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>A typo, the name for another environment (shop_prod and shop), or a space or newline left in the variable.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 -c &quot;import os; print(repr(os.environ.get('DB_NAME')))&quot;   # the exact name the script gets: repr shows case, spaces and newlines</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Use the right name for this environment.</p>
+        </li>
+        <li class="cause">
+          <p>The database was never created on this server: provisioning or the first migration has not run.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>SHOW DATABASES LIKE 'shop%';   # as an administrator: not there, or there under another name</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Create it: <code>CREATE DATABASE shop CHARACTER SET utf8mb4;</code> and grant the application user access to it.</p>
+        </li>
+        <li class="cause">
+          <p>The host or port points at another server than you think, such as another environment's.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>mysql -h db.example.internal -u app -p -e 'SELECT @@hostname, @@port; SHOW DATABASES'   # which server you reached, and the databases this user may see</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Fix the host and port in the configuration for this environment.</p>
+        </li>
+        <li class="cause">
+          <p>Database names are case-sensitive on Linux servers by default, so Shop is not shop.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>SHOW DATABASES;   # the exact case</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Use the name exactly as it is listed.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Create databases in provisioning code, and keep the database name in configuration per environment.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/05">Level 05 · Command-line tools</a>. Interactive version: <a href="index.html#fix/mysqlnodb">#fix/mysqlnodb</a>.</p>
+    </section>
+    <section class="card fix" id="mysqltoomany">
+      <h2>MySQL 1040: Too many connections</h2>
+      <pre class="err-text"><code>pymysql.err.OperationalError: (1040, 'Too many connections')</code></pre>
+      <h3>What it means</h3>
+      <p>The server already has <code>max_connections</code> client connections open and refuses new ones, usually for every application sharing it. The server keeps one extra connection for an account with SUPER or CONNECTION_ADMIN, so an administrator can still get in to look.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>Connections opened per request, thread or loop and never closed, so they pile up until the limit.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>SELECT user, SUBSTRING_INDEX(host, ':', 1) AS client, command, COUNT(*) FROM information_schema.processlist GROUP BY 1, 2, 3 ORDER BY 4 DESC;   # many Sleep from one client: a leak</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Close every connection in a finally block (or <code>contextlib.closing</code>).</p>
+        </li>
+        <li class="cause">
+          <p>Pools in many processes and workers add up to more than <code>max_connections</code> (default 151).</p>
+          <p class="cause-k">Check</p>
+          <pre><code>SHOW VARIABLES LIKE 'max_connections';
+SHOW GLOBAL STATUS LIKE 'Threads_connected';   # at the limit, spread over many clients</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Use one small pool per process and size it so processes × pool size stays well under max_connections.</p>
+        </li>
+        <li class="cause">
+          <p>Slow queries or a lock wait: every request holds its connection longer, so connections pile up although nothing leaks.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>SELECT id, user, time, state FROM information_schema.processlist WHERE command = 'Query' ORDER BY time DESC LIMIT 10;   # many long-running queries, or waiting for a lock</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Fix the slow query or the lock that holds everyone up. Raising max_connections only buys time: each connection costs server memory.</p>
+        </li>
+        <li class="cause">
+          <p>Idle connections held for hours, kept until <code>wait_timeout</code> (8 hours by default).</p>
+          <p class="cause-k">Check</p>
+          <pre><code>The processlist above: many Sleep with a large time</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Return connections to the pool promptly, and recycle idle ones.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Alert on Threads_connected against max_connections, and size concurrency from the scarcest shared resource.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/pool">Too many clients already</a>, then take <a href="index.html#path/09">Level 09 · Concurrency</a>. Interactive version: <a href="index.html#fix/mysqltoomany">#fix/mysqltoomany</a>.</p>
+    </section>
+    <section class="card fix" id="mysqlgone">
+      <h2>MySQL 2006 / 2013: server has gone away, lost connection during query</h2>
+      <pre class="err-text"><code>pymysql.err.OperationalError: (2013, 'Lost connection to MySQL server during query')</code></pre>
+      <h3>What it means</h3>
+      <p>The connection to the server was closed underneath the client: 2006 when it found out before sending, 2013 when the connection dropped during a query. It typically hits the first query after a quiet period, or one very large query.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>The connection sat idle longer than the server's <code>wait_timeout</code> (8 hours by default) or something on the path: a proxy, a load balancer or NAT (an AWS NAT gateway drops idle connections after 350 seconds). The server or the middlebox closed it, and the next query finds it gone.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>SELECT @@global.wait_timeout;   # what a script's connection gets; in the mysql shell, the session's wait_timeout comes from interactive_timeout instead
+Compare the idle time before the failing query with these timeouts</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Do not keep connections idle across long waits: connect per run, or check before use (in PyMySQL, <code>conn.ping()</code> and a new connection if it raises; its <code>reconnect=True</code> is deprecated in recent versions; in SQLAlchemy, <code>pool_pre_ping=True</code> and <code>pool_recycle</code> below the shortest idle timeout on the path).</p>
+        </li>
+        <li class="cause">
+          <p>A query or row larger than <code>max_allowed_packet</code> (64 MB by default in MySQL 8.0, 16 MB in MariaDB): the server drops the connection instead of reading it.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>SELECT @@global.max_allowed_packet;   # smaller than the statement or row you send</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Send large data in batches, or raise max_allowed_packet on the server.</p>
+        </li>
+        <li class="cause">
+          <p>The server restarted, failed over, or was killed (the OOM killer), which closes every connection.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>SHOW GLOBAL STATUS LIKE 'Uptime';   # seconds since the server started: shorter than the job has run means it restarted
+journalctl -u mysql --since '1 hour ago'   # on the server (or mysqld, mariadb): a restart, a crash, the OOM killer</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Find why it restarted; retry work that is safe to repeat.</p>
+        </li>
+        <li class="cause">
+          <p>The client reads a large result more slowly than <code>net_write_timeout</code> (60 seconds) allows, so the server gives up on it.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>SELECT @@global.net_write_timeout;</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Read results faster (stream them with an unbuffered cursor and process in batches), or fetch less at once.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Pools that test connections before use, and a retry for work that is safe to repeat.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/07">Level 07 · HTTP and APIs</a>. Interactive version: <a href="index.html#fix/mysqlgone">#fix/mysqlgone</a>.</p>
+    </section>
+    <section class="card fix" id="pgauth">
+      <h2>PostgreSQL: password authentication failed for user</h2>
+      <pre class="err-text"><code>psycopg2.OperationalError: connection to server at &quot;db.example.internal&quot; (10.0.3.20), port 5432 failed: FATAL:  password authentication failed for user &quot;app&quot;</code></pre>
+      <h3>What it means</h3>
+      <p>The server reached the password check and refused the login. PostgreSQL sends this same message for a wrong password, a role that does not exist, a role with no password and an expired password, so the client cannot tell them apart; the server's log can. <code>fe_sendauth: no password supplied</code> means the client sent no password at all.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>The password is wrong or was rotated, or its variable is empty in this environment.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>psql &quot;host=db.example.internal port=5432 dbname=shop user=app&quot; -c 'SELECT current_user'   # with the password from the secret store: works, so the job gets a different one
+grep -A1 'password authentication failed' /var/log/postgresql/postgresql-*.log | tail -4   # on the server (Debian, Ubuntu; managed services have their own log): for a wrong password the DETAIL line names the pg_hba.conf line it matched</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Give the job the current password from the environment or a secret store.</p>
+        </li>
+        <li class="cause">
+          <p>The role does not exist on this server (another environment's server, or never created), has no password, or its VALID UNTIL date has passed.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>grep -A1 'password authentication failed' /var/log/postgresql/postgresql-*.log | tail -4   # DETAIL: Role &quot;app&quot; does not exist, has no password assigned, or has an expired password
+SELECT rolname, rolvaliduntil, rolpassword IS NULL AS no_password FROM pg_authid WHERE rolname = 'app';   # as a superuser; no row: the role does not exist here</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Connect to the right server, or create the role, set its password, or move VALID UNTIL, as the log says.</p>
+        </li>
+        <li class="cause">
+          <p>A stale PGPASSWORD in the environment wins over ~/.pgpass. ~/.pgpass is ignored when its group or others can read it (it needs mode 0600), or the job runs as another user with another HOME.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>env | grep -o '^PG[A-Z]*'   # PGPASSWORD set? Names only, not values
+ls -l ~/.pgpass   # must be -rw------- and owned by the job's user</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Unset the stale PGPASSWORD; <code>chmod 600 ~/.pgpass</code> for the job's user.</p>
+        </li>
+        <li class="cause">
+          <p>A password with @, : or / inside a postgresql:// URL that is not percent-encoded, so the URL is cut in the wrong place and the server gets part of it.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>Does the password contain @, :, / or %?</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Pass connection settings as keyword arguments, or encode the password with <code>urllib.parse.quote(password, safe=&quot;&quot;)</code> in the URL.</p>
+        </li>
+        <li class="cause">
+          <p>The server requires scram-sha-256 but the role's password was stored as MD5 before an upgrade, so it can never match.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>SELECT rolname, rolpassword LIKE 'SCRAM%' AS scram FROM pg_authid WHERE rolname = 'app';   # as a superuser: false</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Set the role's password again (<code>\password app</code> in psql) with password_encryption = scram-sha-256.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Rotate passwords through the secret store that the jobs read, and check the database login at start-up so a rotation fails loudly.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/checktrue">Backup complete (it was not)</a>, then take <a href="index.html#path/05">Level 05 · Command-line tools</a>. Interactive version: <a href="index.html#fix/pgauth">#fix/pgauth</a>.</p>
+    </section>
+    <section class="card fix" id="pgconnect">
+      <h2>PostgreSQL: could not connect to server: Connection refused</h2>
+      <pre class="err-text"><code>psycopg2.OperationalError: connection to server at &quot;db.example.internal&quot; (10.0.3.20), port 5432 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?</code></pre>
+      <h3>What it means</h3>
+      <p>The client could not open a connection to the PostgreSQL server, so no login was tried. <code>Connection refused</code> comes back at once; <code>timeout expired</code> means nothing answered; <code>could not translate host name</code> is DNS; <code>connection to server on socket ... No such file or directory</code> is the local Unix socket. Older clients say <code>could not connect to server: Connection refused</code>.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>The server is not running, or the host or port (5432) is wrong.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>pg_isready -h db.example.internal -p 5432   # accepting connections, rejecting connections, or no response</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Start the server, or use the right host and port.</p>
+        </li>
+        <li class="cause">
+          <p>The server listens on localhost only: <code>listen_addresses</code> defaults to localhost, so connections from other hosts are refused.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>psql -c 'SHOW listen_addresses'   # on the server: the value it actually uses
+ss -ltnp | grep 5432   # on the server: 127.0.0.1:5432 means local only</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Set <code>listen_addresses</code> to the private interface, add a pg_hba.conf line for the application's network, restart, and allow only those hosts in the firewall.</p>
+        </li>
+        <li class="cause">
+          <p>A firewall or security group drops the traffic, so nothing answers (a time-out, not a refusal).</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 scripts/port_check.py db.example.internal:5432   # timed out</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Allow port 5432 from the application's hosts only.</p>
+        </li>
+        <li class="cause">
+          <p>The host name does not resolve from where the script runs.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>getent hosts db.example.internal   # no output: DNS</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Use a name that resolves there.</p>
+        </li>
+        <li class="cause">
+          <p>No host given, so the client uses the local Unix socket; or <code>localhost</code> inside a container, which is the container itself.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>env | grep -E '^PGHOST='   # empty: the socket is used</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Give the host explicitly; in containers, connect to the database's service name, not localhost.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p><code>connect_timeout=5</code> on every connection, pg_isready in health checks, and host and port in configuration per environment.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/07">Level 07 · HTTP and APIs</a>. Interactive version: <a href="index.html#fix/pgconnect">#fix/pgconnect</a>.</p>
+    </section>
+    <section class="card fix" id="pgnodb">
+      <h2>PostgreSQL: FATAL: database does not exist</h2>
+      <pre class="err-text"><code>psycopg2.OperationalError: connection to server at &quot;db.example.internal&quot; (10.0.3.20), port 5432 failed: FATAL:  database &quot;shop_prod&quot; does not exist</code></pre>
+      <h3>What it means</h3>
+      <p>The server answered and accepted the login, but no database has the name you asked for on this server.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>A typo, or the name for another environment.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>env | grep -E '^PG(DATABASE|HOST|PORT)='</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Name the right database (<code>dbname=shop</code>).</p>
+        </li>
+        <li class="cause">
+          <p>No database given, so the client uses one named after the user (<code>database &quot;app&quot; does not exist</code>).</p>
+          <p class="cause-k">Check</p>
+          <pre><code>Is dbname set in the connection settings?</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Set dbname explicitly.</p>
+        </li>
+        <li class="cause">
+          <p>Case: the name in connection settings is used exactly, but SQL folds unquoted names to lower case, so <code>CREATE DATABASE Shop</code> made shop and dbname=Shop does not find it.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>psql -h db.example.internal -U app -d postgres -c '\l'   # the exact names</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Use the name exactly as it is listed.</p>
+        </li>
+        <li class="cause">
+          <p>It exists on another server, cluster or port.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>psql -h db.example.internal -U app -d postgres -c 'SELECT inet_server_addr(), inet_server_port()'   # which server you reached</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Fix the host and port, or create it here: <code>createdb -h db.example.internal -O app shop</code>.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Create databases in provisioning code and keep the name in configuration per environment.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/05">Level 05 · Command-line tools</a>. Interactive version: <a href="index.html#fix/pgnodb">#fix/pgnodb</a>.</p>
+    </section>
+    <section class="card fix" id="pgssl">
+      <h2>PostgreSQL: no pg_hba.conf entry for host ... no encryption (SSL required)</h2>
+      <pre class="err-text"><code>psycopg2.OperationalError: connection to server at &quot;db.example.internal&quot; (10.0.3.20), port 5432 failed: FATAL:  no pg_hba.conf entry for host &quot;10.0.3.15&quot;, user &quot;app&quot;, database &quot;shop&quot;, no encryption</code></pre>
+      <h3>What it means</h3>
+      <p>The server checked pg_hba.conf, its list of who may connect from where and how, and no line allows this address, user and database over this kind of connection. The end of the message says how the client connected: <code>no encryption</code> (older servers: <code>SSL off</code>) or <code>SSL encryption</code>. Some managed services answer <code>SSL connection is required</code> instead.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>The server accepts this client only over TLS (hostssl lines; on Amazon RDS, the rds.force_ssl parameter), and the client connected without it (sslmode=disable, or a driver default).</p>
+          <p class="cause-k">Check</p>
+          <pre><code>psql &quot;host=db.example.internal dbname=shop user=app sslmode=require&quot; -c 'SELECT ssl, version FROM pg_stat_ssl WHERE pid = pg_backend_pid()'   # works: the server needed TLS
+env | grep -E '^PGSSL'</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Connect with TLS and check the server's certificate: <code>psycopg2.connect(..., sslmode=&quot;verify-full&quot;, sslrootcert=&quot;/etc/ssl/certs/db-ca.pem&quot;)</code> (sslmode=require encrypts but does not verify).</p>
+        </li>
+        <li class="cause">
+          <p>There is no pg_hba.conf line for this client's address, user and database at all, or only one for another database or user.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>psql -c 'SELECT line_number, type, database, user_name, address, error FROM pg_hba_file_rules'   # on the server, as a superuser: the file as it is now (reload after a change)</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>On a server you run, add a hostssl line for the application's network and reload (<code>SELECT pg_reload_conf()</code>).</p>
+        </li>
+        <li class="cause">
+          <p>The client's address is not what you expect (a new subnet, NAT, a container network), so a line that exists does not match.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>The host in the message: the address the server saw</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Allow the network the client really comes from, no wider.</p>
+        </li>
+        <li class="cause">
+          <p>The other way round: the client demands TLS and the server has ssl off: <code>server does not support SSL, but SSL was required</code>.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>psql -c 'SHOW ssl'   # on the server: off</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Turn on TLS on the server with a certificate; do not lower the client's sslmode.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>sslmode=verify-full in every connection setting, the provider's CA bundle shipped with the application, and pg_hba.conf managed as code.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/12">Level 12 · Security for automation</a>. Interactive version: <a href="index.html#fix/pgssl">#fix/pgssl</a>.</p>
+    </section>
+    <section class="card fix" id="pgtoomany">
+      <h2>PostgreSQL: sorry, too many clients already</h2>
+      <pre class="err-text"><code>psycopg.OperationalError: connection failed: connection to server at &quot;10.0.3.20&quot;, port 5432 failed: FATAL:  sorry, too many clients already</code></pre>
+      <h3>What it means</h3>
+      <p>The server already has <code>max_connections</code> connections and refuses new ones for everyone; <code>remaining connection slots are reserved</code> means only the slots kept for administrators are left.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>Thread or process pools in which each worker opens its own connection.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>psql -c 'SELECT usename, application_name, count(*) FROM pg_stat_activity GROUP BY 1, 2 ORDER BY 3 DESC'   # as a superuser (the reserved slots let you in): which application holds them</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>A small pool per process (psycopg_pool or SQLAlchemy) shared by its threads, and PgBouncer in front when many processes connect.</p>
+        </li>
+        <li class="cause">
+          <p>Connections that are never closed, or left idle in a transaction.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>psql -c 'SELECT state, wait_event_type, count(*) FROM pg_stat_activity GROUP BY 1, 2 ORDER BY 3 DESC'   # many idle: leaks or oversized pools; idle in transaction: transactions left open</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Close connections with <code>with</code>; set idle_in_transaction_session_timeout so forgotten transactions end.</p>
+        </li>
+        <li class="cause">
+          <p>More processes × pool size than <code>max_connections</code> (default 100).</p>
+          <p class="cause-k">Check</p>
+          <pre><code>psql -c 'SHOW max_connections'</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Size pools from the limit, leaving room for other applications and administrators. Raising max_connections needs a restart and costs memory per connection.</p>
+        </li>
+        <li class="cause">
+          <p>Slow queries or lock waits: each request holds its connection longer, so connections pile up.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>The state query above: many active, waiting on Lock</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Fix the query or lock that holds everyone up.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Alert on connections against max_connections, and leave room for the other applications and for administrators.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/pool">Too many clients already</a>, then take <a href="index.html#path/09">Level 09 · Concurrency</a>. Interactive version: <a href="index.html#fix/pgtoomany">#fix/pgtoomany</a>.</p>
+    </section>
+    <section class="card fix" id="sqlitelocked">
+      <h2>sqlite3.OperationalError: database is locked</h2>
+      <pre class="err-text"><code>sqlite3.OperationalError: database is locked</code></pre>
+      <h3>What it means</h3>
+      <p>SQLite allows one writer at a time. This connection needed the write lock, another connection held it, and the wait (5 seconds by default) ran out. Failing at once, without the wait, points at a transaction that read first and then tried to write.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>Another connection holds a write transaction longer than this one's timeout: a transaction never committed, or a long batch.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>fuser -v jobs.db   # or: lsof jobs.db: which processes have it open
+ls -l jobs.db*   # a -journal or -wal file next to it</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Commit promptly (<code>with conn:</code> commits or rolls back the transaction; it does not close the connection); allow a longer wait with <code>sqlite3.connect(path, timeout=30)</code>.</p>
+        </li>
+        <li class="cause">
+          <p>Overlapping cron runs, or several threads or processes writing at once.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>pgrep -af job.py   # more than one copy</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Stop runs from overlapping (<code>flock -n /run/lock/job.lock python3 job.py</code>) and keep one writer at a time.</p>
+        </li>
+        <li class="cause">
+          <p>A transaction that began by reading and then writes cannot wait for the lock (in WAL mode, its snapshot is out of date), so it fails at once.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>sqlite3 jobs.db 'PRAGMA journal_mode;'   # wal
+Does it fail immediately, not after the timeout?</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Start write transactions with BEGIN IMMEDIATE (<code>isolation_level=&quot;IMMEDIATE&quot;</code>) so they wait for the lock up front.</p>
+        </li>
+        <li class="cause">
+          <p>A database browser left open on the file holds a lock.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>fuser -v jobs.db   # a GUI tool or sqlite3 shell</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Close it; switch to WAL (<code>PRAGMA journal_mode=WAL</code>) so readers do not block the writer.</p>
+        </li>
+        <li class="cause">
+          <p>The file is on a network file system (NFS, SMB), where locking is unreliable.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>findmnt -T jobs.db   # FSTYPE nfs or cifs</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Keep SQLite on local disk, or move to a database server.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Keep SQLite on local disk, stop cron runs from overlapping (<code>flock -n /run/lock/job.lock python3 job.py</code>), and move to a database server when many processes write.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/09">Level 09 · Concurrency</a>. Interactive version: <a href="index.html#fix/sqlitelocked">#fix/sqlitelocked</a>.</p>
+    </section>
+    <section class="card fix" id="sqlapool">
+      <h2>SQLAlchemy: QueuePool limit of size 5 overflow 10 reached, connection timed out</h2>
+      <pre class="err-text"><code>sqlalchemy.exc.TimeoutError: QueuePool limit of size 5 overflow 10 reached, connection timed out, timeout 30.00 (Background on this error at: https://sqlalche.me/e/20/3o7r)</code></pre>
+      <h3>What it means</h3>
+      <p>Every connection in SQLAlchemy's pool (pool_size 5 plus max_overflow 10) was checked out, and none came back within pool_timeout (30 seconds). The database itself is usually fine; the application holds on to connections.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>Connections or sessions are checked out and never returned: a Session not closed, <code>engine.connect()</code> without <code>with</code>.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>print(engine.pool.status())   # checked out at the limit while the database is idle: connections are not returned
+create_engine(url, echo_pool=&quot;debug&quot;)   # logs every checkout and return</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Return connections: <code>with Session(engine) as session:</code> and <code>with engine.connect() as conn:</code>.</p>
+        </li>
+        <li class="cause">
+          <p>More threads or tasks than pool_size + max_overflow need a connection at once.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>Count worker threads against 15</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Size pool_size and max_overflow to the real concurrency, within the database's connection limit.</p>
+        </li>
+        <li class="cause">
+          <p>Slow queries or long transactions hold connections, or a session stays open across other slow work (an HTTP call, a sleep).</p>
+          <p class="cause-k">Check</p>
+          <pre><code>echo_pool=&quot;debug&quot; above: long gaps between checkout and return</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Keep sessions out of slow non-database work, and fix slow queries.</p>
+        </li>
+        <li class="cause">
+          <p>A new engine created per request, each with its own pool.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>grep -n 'create_engine' *.py   # called inside a function that runs per request</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Create one engine per process.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>One engine per process, sessions scoped to a unit of work, and pool usage in your metrics.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/pool">Too many clients already</a>, then take <a href="index.html#path/09">Level 09 · Concurrency</a>. Interactive version: <a href="index.html#fix/sqlapool">#fix/sqlapool</a>.</p>
+    </section>
+    <section class="card fix" id="dbdriver">
+      <h2>No module named 'MySQLdb' or 'psycopg2': database driver not installed</h2>
+      <pre class="err-text"><code>ModuleNotFoundError: No module named 'MySQLdb'</code></pre>
+      <h3>What it means</h3>
+      <p>The database driver module is not installed for the Python that runs the script. It is often raised from SQLAlchemy's create_engine: <code>mysql://</code> uses mysqlclient (imported as MySQLdb), and <code>postgresql://</code> uses psycopg2 up to SQLAlchemy 2.0 and psycopg (version 3) from 2.1, unless the URL names a driver.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>The driver is not installed in the interpreter that runs the script.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 -c 'import sys; print(sys.executable)'
+python3 -m pip show sqlalchemy mysqlclient PyMySQL psycopg2-binary psycopg   # which are missing</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Install the driver into the environment that runs the script (<code>.venv/bin/pip install PyMySQL</code> or <code>&quot;psycopg[binary]&quot;</code>).</p>
+        </li>
+        <li class="cause">
+          <p>The URL selects another driver than the one you installed: no driver in the URL means the default, and an upgrade to SQLAlchemy 2.1 changed the PostgreSQL default to psycopg.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 -c &quot;import os; from sqlalchemy.engine import make_url; u = make_url(os.environ['DATABASE_URL']); print(u.drivername, u.get_dialect().driver)&quot;   # the driver the URL selects; the password is not printed</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Name the driver in the URL: <code>mysql+pymysql://...</code> or <code>postgresql+psycopg://...</code>.</p>
+        </li>
+        <li class="cause">
+          <p>The import name differs from the package: MySQLdb is mysqlclient, mysql.connector is mysql-connector-python, psycopg is psycopg (version 3).</p>
+          <p class="cause-k">Check</p>
+          <pre><code>The module name in the message</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Install the package that provides that module.</p>
+        </li>
+        <li class="cause">
+          <p><code>pip install psycopg2</code> builds from source and needs pg_config (&quot;pg_config executable not found&quot;); mysqlclient needs the MySQL client headers and a compiler.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>The pip install output</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Use a binary wheel (psycopg2-binary, <code>psycopg[binary]</code>) or PyMySQL, or install the build dependencies.</p>
+        </li>
+        <li class="cause">
+          <p>A <code>postgres://</code> URL: SQLAlchemy 1.4 and later only know <code>postgresql://</code> (&quot;Can't load plugin: sqlalchemy.dialects:postgres&quot;).</p>
+          <p class="cause-k">Check</p>
+          <pre><code>The URL's scheme</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Rewrite <code>postgres://</code> to <code>postgresql://</code>.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>The driver pinned in requirements.txt next to SQLAlchemy, a driver named in every URL, and binary wheels where you cannot build.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/pkgname">No matching distribution for yaml</a>, then take <a href="index.html#path/10">Level 10 · Packaging and environments</a>. Interactive version: <a href="index.html#fix/dbdriver">#fix/dbdriver</a>.</p>
+    </section>
+    <section class="card fix" id="calledprocess">
+      <h2>CalledProcessError: returned non-zero exit status</h2>
+      <pre class="err-text"><code>subprocess.CalledProcessError: Command '['pg_dump', '--format=custom', '--file', '/backups/shop-2026-10-30.dump', 'shop']' returned non-zero exit status 1.</code></pre>
+      <h3>What it means</h3>
+      <p>A command the script ran exited with a non-zero status, and check=True turned that into an exception. This is the good outcome: the failure was not ignored. The real reason is in the command's own error output.</p>
+      <h3>Cause</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>The command itself failed; its stderr, printed above the traceback or captured, says why.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>Run the exact command from the error in a shell
+subprocess.run(..., capture_output=True, text=True) and print .stderr</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Fix the command's cause; catch CalledProcessError only where you can do something useful, and exit non-zero otherwise.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>check=True on every subprocess.run, so failures are never silent.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/checktrue">Backup complete (it was not)</a>, <a href="index.html#play/futures">Lost exceptions in futures</a>, then take <a href="index.html#path/04">Level 04 · Processes and subprocess</a>. Interactive version: <a href="index.html#fix/calledprocess">#fix/calledprocess</a>.</p>
+    </section>
+    <section class="card fix" id="subprocessnotfound">
+      <h2>FileNotFoundError: No such file or directory: 'kubectl'</h2>
+      <pre class="err-text"><code>FileNotFoundError: [Errno 2] No such file or directory: 'kubectl'</code></pre>
+      <h3>What it means</h3>
+      <p>subprocess tried to start a program called kubectl and the operating system found no such file. Without a shell, the program is looked up in PATH of this process, which under cron is just /usr/bin:/bin.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>The program is not on PATH for this process (cron: /usr/bin:/bin).</p>
+          <p class="cause-k">Check</p>
+          <pre><code>env -i PATH=/usr/bin:/bin sh -c 'command -v kubectl'   # no output: cron cannot find it</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Use the absolute path (<code>/usr/local/bin/kubectl</code>), or set PATH where the job is defined.</p>
+        </li>
+        <li class="cause">
+          <p>A whole command line was passed as one string without a shell, so Python looks for a program named 'kubectl get pods'.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>print(args) before the call   # one string instead of a list</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Pass a list of arguments: <code>['kubectl', 'get', 'pods']</code>.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Absolute paths to tools in scheduled scripts.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/cronpath">No such file: 'kubectl'</a>, <a href="index.html#play/shellinj">Shell injection</a>, then take <a href="index.html#path/04">Level 04 · Processes and subprocess</a>. Interactive version: <a href="index.html#fix/subprocessnotfound">#fix/subprocessnotfound</a>.</p>
+    </section>
+    <section class="card fix" id="timeoutexpired">
+      <h2>subprocess.TimeoutExpired</h2>
+      <pre class="err-text"><code>subprocess.TimeoutExpired: Command '['ssh', 'nfs-01', 'df', '-h', '/']' timed out after 30 seconds</code></pre>
+      <h3>What it means</h3>
+      <p>The command ran longer than the timeout you gave it, so Python killed it and raised. The command never finished, so its result is unknown.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>A stuck remote host or mount (an NFS server that does not answer).</p>
+          <p class="cause-k">Check</p>
+          <pre><code>Run the command by hand with `timeout 30`</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Catch subprocess.TimeoutExpired per host, report it, and carry on with the others.</p>
+        </li>
+        <li class="cause">
+          <p>The command is waiting for input or a password prompt that nobody will answer.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>ssh -o BatchMode=yes host true   # fails instead of prompting</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Use BatchMode for ssh and pass input explicitly (<code>stdin=subprocess.DEVNULL</code>).</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>A timeout on every command that touches the network; BatchMode for ssh.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/hang">One host hangs the whole run</a>, then take <a href="index.html#path/04">Level 04 · Processes and subprocess</a>. Interactive version: <a href="index.html#fix/timeoutexpired">#fix/timeoutexpired</a>.</p>
+    </section>
+    <section class="card fix" id="neverawaited">
+      <h2>RuntimeWarning: coroutine was never awaited</h2>
+      <pre class="err-text"><code>RuntimeWarning: coroutine 'sleep' was never awaited</code></pre>
+      <h3>What it means</h3>
+      <p>A coroutine was created and then thrown away without being run. Calling an async function only builds the coroutine; nothing happens until it is awaited or scheduled.</p>
+      <h3>Cause</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>The call is missing await.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 -X dev script.py   # shows where the coroutine was created</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Add await (<code>await asyncio.sleep(1)</code>), or schedule it with asyncio.create_task and keep a reference to the task.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Run asyncio code with -X dev in tests; it reports blocking calls and unawaited coroutines.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/asyncblock">time.sleep inside async code</a>, then take <a href="index.html#path/09">Level 09 · Concurrency</a>. Interactive version: <a href="index.html#fix/neverawaited">#fix/neverawaited</a>.</p>
+    </section>
+    <section class="card fix" id="distutilsgone">
+      <h2>ModuleNotFoundError: No module named 'distutils'</h2>
+      <pre class="err-text"><code>ModuleNotFoundError: No module named 'distutils'</code></pre>
+      <h3>What it means</h3>
+      <p>The script imports a standard-library module that no longer exists in this Python. distutils was removed in 3.12 (PEP 632); many old modules were removed in 3.12 and 3.13 (PEP 594).</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>The OS or the image moved to Python 3.12 or later, which no longer has distutils, imp, asynchat, asyncore or smtpd.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 -V   # 3.12 or later</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Replace the module: version comparison with tuples of ints or packaging.version; imp with importlib.</p>
+        </li>
+        <li class="cause">
+          <p>On 3.13 also cgi, crypt, telnetlib, pipes and others were removed.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 -W error::DeprecationWarning script.py   # on the old version: what will break</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>pipes.quote becomes shlex.quote; cgi parsing moves to email.message or a framework.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Run tests with deprecation warnings as errors before upgrading.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/distutils">No module named 'distutils'</a>, then take <a href="index.html#path/13">Level 13 · Boss level: the night shift</a>. Interactive version: <a href="index.html#fix/distutilsgone">#fix/distutilsgone</a>.</p>
+    </section>
+    <section class="card fix" id="awsnocreds">
+      <h2>NoCredentialsError: Unable to locate credentials</h2>
+      <pre class="err-text"><code>botocore.exceptions.NoCredentialsError: Unable to locate credentials</code></pre>
+      <h3>What it means</h3>
+      <p>boto3 went through its whole credential chain (environment variables, ~/.aws files, SSO, container and instance roles) and found nothing, so it did not send any request. Typically it works on your laptop and fails in cron, a container, CI or on a new server.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>Nothing in the credential chain is set for this process: no AWS_* variables, no profile in ~/.aws, no SSO session, no role.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>aws configure list   # where each setting comes from; keys shown masked; &lt;not set&gt; everywhere: this cause
+env | grep -o '^AWS_[A-Z_]*'   # which AWS variables are set, without their values</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Give the process an identity the standard way: a role on the instance, task or pod (best), <code>--profile</code> or AWS_PROFILE, or <code>aws sso login</code>. Never paste keys into the script.</p>
+        </li>
+        <li class="cause">
+          <p>cron, systemd and sudo run with another HOME or a clean environment, so ~/.aws and your exported variables are not there.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>sudo -u &lt;job-user&gt; env HOME=&lt;job-home&gt; aws sts get-caller-identity   # fails as the job's user</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Configure the profile for the job's user, or set AWS_PROFILE and HOME in the job's definition.</p>
+        </li>
+        <li class="cause">
+          <p>A container on EC2 cannot reach the instance metadata service: IMDSv2 with a hop limit of 1 stops one network hop short of the container.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>aws ec2 describe-instances --instance-ids &quot;$INSTANCE_ID&quot; --query 'Reservations[].Instances[].MetadataOptions'   # HttpPutResponseHopLimit 1</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Raise the IMDSv2 hop limit to 2, or better give the container its own role.</p>
+        </li>
+        <li class="cause">
+          <p>The task or pod has no role attached (ECS task role, EKS IRSA or Pod Identity).</p>
+          <p class="cause-k">Check</p>
+          <pre><code>aws ecs describe-task-definition --task-definition &lt;name&gt; --query 'taskDefinition.taskRoleArn'   # null: no task role</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Attach a role with the minimum policy the script needs.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Run automation with roles, not long-lived keys; test a new job with the same user and environment cron will use; make credential errors exit 2 with one clear line (<code>awskit.run</code>).</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/14">Level 14 · boto3: credentials, regions and errors</a>. Interactive version: <a href="index.html#fix/awsnocreds">#fix/awsnocreds</a>.</p>
+    </section>
+    <section class="card fix" id="awsnoregion">
+      <h2>NoRegionError: You must specify a region.</h2>
+      <pre class="err-text"><code>botocore.exceptions.NoRegionError: You must specify a region.</code></pre>
+      <h3>What it means</h3>
+      <p>boto3 could not work out which AWS region to talk to, so it could not even build the client. Regions come from the code, AWS_REGION or AWS_DEFAULT_REGION, or the profile's config.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>No region_name in the code, and no AWS_REGION or AWS_DEFAULT_REGION in this environment.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>env | grep -E '^AWS_(DEFAULT_)?REGION='
+python3 -c 'import boto3; print(boto3.Session().region_name)'   # None: this cause</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Pass the region explicitly (<code>boto3.client(&quot;ec2&quot;, region_name=args.region)</code>), or set AWS_REGION where the job is defined.</p>
+        </li>
+        <li class="cause">
+          <p>The region was exported in ~/.bashrc, which cron does not read.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>grep -n AWS_ ~/.bashrc ~/.profile</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Set the region in the crontab or unit file, or in the profile's config.</p>
+        </li>
+        <li class="cause">
+          <p>The profile in ~/.aws/config has no region line, or a different profile is used.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>aws configure get region   # empty for this profile</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Add <code>region = ...</code> to the profile, or select the right profile.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Give every script a --region option (and --all-regions), and fail with exit 2 and a clear message when none is set.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/awsregion">NoRegionError under cron</a>, then take <a href="index.html#path/14">Level 14 · boto3: credentials, regions and errors</a>. Interactive version: <a href="index.html#fix/awsnoregion">#fix/awsnoregion</a>.</p>
+    </section>
+    <section class="card fix" id="awsexpired">
+      <h2>ExpiredToken: The security token included in the request is expired</h2>
+      <pre class="err-text"><code>botocore.exceptions.ClientError: An error occurred (ExpiredToken) when calling the GetCallerIdentity operation: The security token included in the request is expired</code></pre>
+      <h3>What it means</h3>
+      <p>The request was signed with temporary credentials whose session has ended. The identity is fine; its time ran out. SSO users may see <code>Error when retrieving token from sso: Token has expired and refresh failed</code>.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>Temporary credentials (SSO, assume-role, MFA sessions) expire at the end of their session, often after an hour.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>aws sts get-caller-identity   # fails with the same error</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Refresh: <code>aws sso login --profile &lt;name&gt;</code>, or assume the role again. Profiles that assume a role (<code>role_arn</code> with <code>source_profile</code>) are refreshed by botocore automatically.</p>
+        </li>
+        <li class="cause">
+          <p>Old AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and AWS_SESSION_TOKEN values left in the environment win over the refreshed profile.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>env | grep -o '^AWS_[A-Z_]*'   # AWS_SESSION_TOKEN set
+aws configure list   # Type env for the keys</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Unset the stale AWS_* variables so the profile is used.</p>
+        </li>
+        <li class="cause">
+          <p>The job runs longer than the role's maximum session duration.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>aws iam get-role --role-name &lt;role&gt; --query Role.MaxSessionDuration</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Use a profile or instance role that botocore refreshes, split the job, or raise the role's maximum session duration.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Use profiles or instance roles instead of exported keys, so botocore refreshes them; split very long jobs or raise the role's maximum session duration.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/14">Level 14 · boto3: credentials, regions and errors</a>. Interactive version: <a href="index.html#fix/awsexpired">#fix/awsexpired</a>.</p>
+    </section>
+    <section class="card fix" id="awsbadkey">
+      <h2>InvalidClientTokenId or SignatureDoesNotMatch</h2>
+      <pre class="err-text"><code>botocore.exceptions.ClientError: An error occurred (InvalidClientTokenId) when calling the GetCallerIdentity operation: The security token included in the request is invalid.</code></pre>
+      <h3>What it means</h3>
+      <p>AWS does not recognise the access key (InvalidClientTokenId), or the signature made with the secret key does not match (SignatureDoesNotMatch). Every call fails at once, often right after a key rotation, a copy and paste, or switching accounts.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>InvalidClientTokenId: the access key was deleted or deactivated, belongs to another partition, or is a temporary (ASIA...) key used without its session token.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>aws configure list   # which key (masked) and where it comes from
+aws iam list-access-keys --user-name &quot;$USER_NAME&quot;   # from a working identity: is the key Active?</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Replace a deleted key; pass the session token with temporary keys.</p>
+        </li>
+        <li class="cause">
+          <p>SignatureDoesNotMatch: the secret key is wrong, or was copied with a space or a line break.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>aws configure list   # the source of the secret key</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Set the secret key again from its source, without whitespace.</p>
+        </li>
+        <li class="cause">
+          <p>Stale AWS_* variables in the environment override the profile you meant.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>env | grep -o '^AWS_[A-Z_]*'</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Unset the AWS_* variables or fix the profile: use one source of credentials.</p>
+        </li>
+        <li class="cause">
+          <p>The region is not enabled for the account (EC2 answers AuthFailure); a skewed clock gives &quot;Signature expired&quot; instead.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>aws account list-regions --region-opt-status-contains ENABLED ENABLED_BY_DEFAULT --query 'Regions[].RegionName'
+date -u   # compare with the real time</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Enable the region or use another; sync the clock (chrony or systemd-timesyncd).</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Prefer roles and SSO to static keys; when a key must exist, rotate it with a check (<code>get-caller-identity</code>) before deleting the old one.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/14">Level 14 · boto3: credentials, regions and errors</a>. Interactive version: <a href="index.html#fix/awsbadkey">#fix/awsbadkey</a>.</p>
+    </section>
+    <section class="card fix" id="awsdenied">
+      <h2>AccessDenied or UnauthorizedOperation</h2>
+      <pre class="err-text"><code>botocore.exceptions.ClientError: An error occurred (UnauthorizedOperation) when calling the StopInstances operation: You are not authorized to perform this operation. User: arn:aws:sts::111122223333:assumed-role/ops-scheduler/cron is not authorized to perform: ec2:StopInstances on resource: arn:aws:ec2:eu-west-1:111122223333:instance/i-0abc123 because no identity-based policy allows the ec2:StopInstances action. Encoded authorization failure message: ...</code></pre>
+      <h3>What it means</h3>
+      <p>AWS knows who you are (the credentials work), but a policy does not allow this action on this resource. The message names the identity, the action and the resource, and often which kind of policy refused it.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>The identity's policies do not allow this action, or not on this resource or under this condition (a tag, a region).</p>
+          <p class="cause-k">Check</p>
+          <pre><code>aws sts get-caller-identity   # the identity actually used
+aws iam simulate-principal-policy --policy-source-arn &quot;$ROLE_ARN&quot; --action-names ec2:StopInstances   # implicitDeny: no policy allows it</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Grant exactly the missing action on the resources it needs (each script's header lists its minimum policy).</p>
+        </li>
+        <li class="cause">
+          <p>A service control policy, a permission boundary or a session policy denies it, even though the identity's policy allows it.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>aws sts decode-authorization-message --encoded-message &quot;$MSG&quot; --query DecodedMessage --output text   # EC2's encoded message names the denying policy type</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Change the SCP or boundary with its owner, or run the job in an account where it is allowed.</p>
+        </li>
+        <li class="cause">
+          <p>A resource policy denies it: an S3 bucket policy, a KMS key policy (encrypted volumes and buckets need key permissions too).</p>
+          <p class="cause-k">Check</p>
+          <pre><code>CloudTrail: the event's errorCode and errorMessage</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Fix the bucket or key policy, or grant the kms: actions the operation needs.</p>
+        </li>
+        <li class="cause">
+          <p>A different identity is used than you think.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>aws sts get-caller-identity   # another role or account than expected</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Select the right profile or role.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Start from the documented least-privilege policy, dry-run (DryRun=True) before the run that matters, and handle one denied region without stopping the rest.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/awsdryrun">A clean-up with no dry run</a>, then take <a href="index.html#path/14">Level 14 · boto3: credentials, regions and errors</a>. Interactive version: <a href="index.html#fix/awsdenied">#fix/awsdenied</a>.</p>
+    </section>
+    <section class="card fix" id="awsthrottle">
+      <h2>Throttling: Rate exceeded (reached max retries)</h2>
+      <pre class="err-text"><code>botocore.exceptions.ClientError: An error occurred (Throttling) when calling the GetMetricStatistics operation (reached max retries: 4): Rate exceeded</code></pre>
+      <h3>What it means</h3>
+      <p>AWS rate-limited the calls, and the client gave up after its retries (4 here). Limits are per account, region and API, shared by every job using them. EC2 calls it RequestLimitExceeded, DynamoDB ProvisionedThroughputExceededException, S3 SlowDown.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>Too many requests per second for the account, region and API.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>CloudTrail: events with errorCode Throttling or RequestLimitExceeded at that time   # other jobs too?
+aws service-quotas list-service-quotas --service-code ec2 --query 'Quotas[].QuotaName' | head</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Fewer and bigger calls (paginators, filters, batch APIs), and jobs spread out in time.</p>
+        </li>
+        <li class="cause">
+          <p>The default (legacy) retry mode gives up after four retries.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>grep -c 'reached max retries' job.log</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Create the client with <code>Config(retries={&quot;mode&quot;: &quot;adaptive&quot;, &quot;max_attempts&quot;: 10})</code>: exponential backoff with jitter, and adaptive mode also slows the client down when throttled.</p>
+        </li>
+        <li class="cause">
+          <p>Many threads each retrying on their own make the burst worse.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>How many threads call the API at once?</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Share one client between threads and keep the pool small.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Retries configured on every client, fewer and bigger calls (paginators, filters, batch APIs), and jobs spread out in time instead of all at minute 0.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/awsretry">Throttling: reached max retries</a>, then take <a href="index.html#path/15">Level 15 · Inventory and audits at scale</a>. Interactive version: <a href="index.html#fix/awsthrottle">#fix/awsthrottle</a>.</p>
+    </section>
+    <section class="card fix" id="awsendpoint">
+      <h2>EndpointConnectionError: Could not connect to the endpoint URL</h2>
+      <pre class="err-text"><code>botocore.exceptions.EndpointConnectionError: Could not connect to the endpoint URL: &quot;https://ec2.eu-centrl-1.amazonaws.com/&quot;</code></pre>
+      <h3>What it means</h3>
+      <p>botocore could not open a connection to the AWS endpoint at all, so there is no AWS error code. The URL in the message shows the host it tried, which includes the region.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>A misspelt or non-existent region name, so the host name does not resolve.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 -c &quot;import socket; print(socket.getaddrinfo('ec2.eu-west-1.amazonaws.com', 443)[0][4])&quot;   # works for the right region</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Correct the region.</p>
+        </li>
+        <li class="cause">
+          <p>The server has no route to AWS: a private subnet with no NAT gateway and no VPC endpoint for that service.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>curl -sS -o /dev/null -w '%{http_code}\n' https://sts.eu-west-1.amazonaws.com/   # times out from this host</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Add a NAT gateway or interface VPC endpoints for the services the job calls.</p>
+        </li>
+        <li class="cause">
+          <p>A proxy is required (HTTPS_PROXY) or is set but unreachable; a firewall blocks port 443.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>env | grep -i -o '^[a-z_]*proxy'</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Set HTTPS_PROXY (and NO_PROXY for 169.254.169.254) where a proxy is required.</p>
+        </li>
+        <li class="cause">
+          <p>The service is not offered in that region.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>The AWS regional services list for that service</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Use a region that has the service.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Validate --region against <code>describe_regions</code>, set connect and read timeouts in Config, and test new subnets with a one-line <code>aws sts get-caller-identity</code>.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/14">Level 14 · boto3: credentials, regions and errors</a>. Interactive version: <a href="index.html#fix/awsendpoint">#fix/awsendpoint</a>.</p>
+    </section>
+    <section class="card fix" id="awsparam">
+      <h2>ParamValidationError: Parameter validation failed</h2>
+      <pre class="err-text"><code>botocore.exceptions.ParamValidationError: Parameter validation failed:
+Invalid type for parameter MaxResults, value: 50, type: &lt;class 'str'&gt;, valid types: &lt;class 'int'&gt;</code></pre>
+      <h3>What it means</h3>
+      <p>botocore checked the request against the API's model before sending it, and a parameter is the wrong type, missing, or unknown. Nothing reached AWS, so nothing is in CloudTrail.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>A value from argparse or the environment is still a string where the API wants a number or a list.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>The message: `Invalid type for parameter MaxResults, value: 50, type: &lt;class 'str'&gt;`</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Convert values once where you read them (<code>type=int</code> in argparse), and pass lists where the API takes lists.</p>
+        </li>
+        <li class="cause">
+          <p>A required parameter is missing: <code>Missing required parameter in input: &quot;Bucket&quot;</code>.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>aws ec2 stop-instances help   # required parameters</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Pass it.</p>
+        </li>
+        <li class="cause">
+          <p>A parameter name in Python style instead of the API's: <code>Unknown parameter in input: &quot;instance_ids&quot;, must be one of: InstanceIds, ...</code>.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 -c &quot;import boto3; m = boto3.client('ec2', region_name='eu-west-1').meta.service_model; print(list(m.operation_model('StopInstances').input_shape.members))&quot;   # the exact names</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Use the API's exact parameter names (InstanceIds, not instance_ids).</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Unit tests with botocore's Stubber: it validates every request against the API model, without the network.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/15">Level 15 · Inventory and audits at scale</a>. Interactive version: <a href="index.html#fix/awsparam">#fix/awsparam</a>.</p>
+    </section>
+    <section class="card fix" id="dryrunop">
+      <h2>DryRunOperation: Request would have succeeded, but DryRun flag is set.</h2>
+      <pre class="err-text"><code>botocore.exceptions.ClientError: An error occurred (DryRunOperation) when calling the StopInstances operation: Request would have succeeded, but DryRun flag is set.</code></pre>
+      <h3>What it means</h3>
+      <p>EC2 checked the call with DryRun=True and says it would have succeeded. EC2 reports every dry run as an error code, so boto3 raises ClientError even for the good answer.</p>
+      <h3>Cause</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>The script calls with DryRun=True but does not catch ClientError; EC2 answers DryRunOperation when the call would succeed and UnauthorizedOperation when it would be refused.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>aws ec2 stop-instances --instance-ids &quot;$ID&quot; --dry-run   # the CLI prints the same message</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Catch ClientError and look at <code>e.response[&quot;Error&quot;][&quot;Code&quot;]</code>: DryRunOperation means it would succeed (report &quot;would stop&quot;); re-raise or report anything else.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Keep one helper for it (<code>awskit.dry_run</code>), make the dry run the default and real changes need <code>--apply</code>.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/awsdryrun">A clean-up with no dry run</a>, then take <a href="index.html#path/16">Level 16 · Changing AWS safely</a>. Interactive version: <a href="index.html#fix/dryrunop">#fix/dryrunop</a>.</p>
+    </section>
+    <section class="card fix" id="awspaging">
+      <h2>Only the first page: exactly 1,000 S3 objects, or one page of a describe call</h2>
+      <pre class="err-text"><code>checked 1000 objects, 12.7 GB   # the bucket holds 48,213</code></pre>
+      <h3>What it means</h3>
+      <p>No error is raised: the list or describe call returned its first page and the script stopped there. A suspiciously round count (1,000 objects, 50 or 100 items) is the sign.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>List and describe calls return one page at a time (list_objects_v2 at most 1,000 keys), and the script never follows NextToken, NextContinuationToken or Marker.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>aws s3api list-objects-v2 --bucket &quot;$BUCKET&quot; --prefix orders/ --query 'length(Contents)'   # the CLI pages for you: a bigger number
+python3 -c &quot;import boto3; print(boto3.client('s3').can_paginate('list_objects_v2'))&quot;</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Use a paginator for every list call: <code>for page in client.get_paginator(&quot;list_objects_v2&quot;).paginate(Bucket=b): ...</code>, or <code>.search(&quot;Contents[]&quot;)</code>. Note <code>page.get(&quot;Contents&quot;, [])</code>: an empty page has no Contents key.</p>
+        </li>
+        <li class="cause">
+          <p>Asking for a bigger page only works up to the API's cap.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>The API reference's maximum for MaxKeys or MaxResults</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Paginate instead of raising the page size.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Paginate by default, even where today's data fits in one page; test with Stubber responses that carry a NextToken.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/awspager">Exactly 1,000 objects</a>, then take <a href="index.html#path/15">Level 15 · Inventory and audits at scale</a>. Interactive version: <a href="index.html#fix/awspaging">#fix/awspaging</a>.</p>
+    </section>
+    <section class="card fix" id="awswaiter">
+      <h2>WaiterError: Waiter InstanceStopped failed: Max attempts exceeded</h2>
+      <pre class="err-text"><code>botocore.exceptions.WaiterError: Waiter InstanceStopped failed: Max attempts exceeded</code></pre>
+      <h3>What it means</h3>
+      <p>The waiter polled the resource its maximum number of times and it never reached the state you waited for. <code>Waiter encountered a terminal failure state</code> means the resource went somewhere it will never come back from.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>The resource takes longer than the waiter's default (EC2 instance waiters poll every 15 seconds, 40 times: 10 minutes).</p>
+          <p class="cause-k">Check</p>
+          <pre><code>aws ec2 describe-instances --instance-ids &quot;$ID&quot; --query 'Reservations[].Instances[].[State.Name,StateTransitionReason]'   # still on its way</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Pass <code>WaiterConfig={&quot;Delay&quot;: 15, &quot;MaxAttempts&quot;: 80}</code>.</p>
+        </li>
+        <li class="cause">
+          <p>The resource is stuck (an instance stuck in stopping, a shutdown script that hangs).</p>
+          <p class="cause-k">Check</p>
+          <pre><code>aws ec2 describe-instance-status --instance-ids &quot;$ID&quot; --include-all-instances</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Look at the resource before retrying; catch WaiterError and report which resource did not get there instead of crashing the whole run.</p>
+        </li>
+        <li class="cause">
+          <p>It reached a failure state: the instance was terminated while you waited for running.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>The State.Name above: terminated</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Report it as failed; do not retry the wait.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Wait only when the next step needs it, set WaiterConfig deliberately, and treat a timeout as a finding to report.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/16">Level 16 · Changing AWS safely</a>. Interactive version: <a href="index.html#fix/awswaiter">#fix/awswaiter</a>.</p>
+    </section>
+    <section class="card fix" id="piiinlogs">
+      <h2>Personal data in logs: Aadhaar, phone numbers or emails in application output</h2>
+      <pre class="err-text"><code>INFO verifying customer {'id': 'c-1042', 'name': 'Asha Rao', 'phone': '+91 9XXXXXXXXX', 'aadhaar': '...'}</code></pre>
+      <h3>What it means</h3>
+      <p>Personal data such as Aadhaar or PAN numbers, phone numbers or emails was written to logs, traces or error reports. Logs are copied widely and kept long, so each line is a copy of the data outside its intended store.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>Whole request bodies, records or exception locals are logged &quot;for debugging&quot;.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 scripts/pii_scanner.py /var/log/app/   # which files and kinds of data
+python3 scripts/pii_scanner.py --loose /var/log/app/ | tail -1   # also numbers without a context word</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Log identifiers, not records (<code>customer[&quot;id&quot;]</code>); mask at the source; redact what is already written (<code>log_redactor.py --apply</code> on rotated files).</p>
+        </li>
+        <li class="cause">
+          <p>Logs are copied to more systems (shipping, SIEM, support tickets) and kept longer than the data itself.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>List every log store the application ships to</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Purge the copies in every log store. Treat a leak to an outside system as a possible breach and follow the incident runbook.</p>
+        </li>
+        <li class="cause">
+          <p>Nobody owns a rule for what may be logged.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>Is there a logging rule in the code review checklist?</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Write the rule down and check it in review.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>A logging rule in code review, the scanner in CI over test output and sample logs, short log retention, and redaction in the log pipeline.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/piilog">Aadhaar numbers in the log</a>, then take <a href="index.html#path/17">Level 17 · Data hygiene: personal data in logs, files and storage</a>. Interactive version: <a href="index.html#fix/piiinlogs">#fix/piiinlogs</a>.</p>
+    </section>
+    <section class="card fix" id="unencryptedbackup">
+      <h2>Unencrypted backups or snapshots of personal data</h2>
+      <pre class="err-text"><code>FIX  arn:aws:rds:ap-south-1:111122223333:db:customers  - storage not encrypted</code></pre>
+      <h3>What it means</h3>
+      <p>A database, volume, snapshot or bucket that holds personal data is not encrypted at rest, or a dump of it sits on a plain server or laptop.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>The resource was created before encryption was the default, or restored from an unencrypted snapshot.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 scripts/aws/pii_storage_audit.py --all-regions
+aws rds describe-db-instances --query 'DBInstances[].[DBInstanceIdentifier,StorageEncrypted]'
+aws ec2 get-ebs-encryption-by-default</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Encrypt by copying: an encrypted copy of the snapshot (<code>aws rds copy-db-snapshot --kms-key-id ...</code>), restore from it, switch over, then delete the unencrypted originals. Turn on EBS encryption by default in every region.</p>
+        </li>
+        <li class="cause">
+          <p>Dumps and exports are made outside the managed backup and land wherever there is space.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 scripts/pii_scanner.py /srv/dumps   # personal data in plain dump files</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Take backups only through the managed, encrypted path, and delete the stray dumps.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Encryption by default, the storage audit in a scheduled job, and backups only through the managed, encrypted path with access logging.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/17">Level 17 · Data hygiene: personal data in logs, files and storage</a>. Interactive version: <a href="index.html#fix/unencryptedbackup">#fix/unencryptedbackup</a>.</p>
+    </section>
+    <section class="card fix" id="noretention">
+      <h2>No retention limit: personal data kept for ever</h2>
+      <pre class="err-text"><code>delete   exports/orders-2025-01.csv  (640 days old; Aadhaar number 212, Indian mobile number 4310)</code></pre>
+      <h3>What it means</h3>
+      <p>Files or records with personal data are kept with no end date: nothing erases them once their purpose is served.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>Data is collected for a purpose, but no job erases it when the purpose is served.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 scripts/pii_retention.py /srv/exports --days 180   # what is past the period</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Agree a retention period per kind of data with its owner, then enforce it: database deletion jobs, and <code>pii_retention.py --apply</code> for file shares, with the dry-run report reviewed first.</p>
+        </li>
+        <li class="cause">
+          <p>Copies (exports, backups, test environments) are outside every retention rule.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>aws s3api get-bucket-lifecycle-configuration --bucket &quot;$BUCKET&quot;   # NoSuchLifecycleConfiguration: no rule</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Add S3 lifecycle rules and retention to backups and every copy.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>A retention period recorded for every data store when it is created, enforced by a scheduled job whose report someone reads; erasure requests handled by the same code path.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/17">Level 17 · Data hygiene: personal data in logs, files and storage</a>. Interactive version: <a href="index.html#fix/noretention">#fix/noretention</a>.</p>
+    </section>
+    <section class="card fix" id="prodtestdata">
+      <h2>Production personal data copied into test or staging</h2>
+      <pre class="err-text"><code>staging-db: 1,204,331 rows with real phone numbers and PAN, readable by every developer</code></pre>
+      <h3>What it means</h3>
+      <p>Real customers' data is in a test or staging environment, usually from a &quot;quick&quot; restore of a production backup. Test environments are less protected, so the data is exposed to more people.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>Restoring production is the easiest way to get realistic data.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 scripts/pii_scanner.py tests/fixtures/ seed/</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Replace it with synthetic data or an irreversibly masked copy, then delete the copied data everywhere it went (snapshots, dumps, laptops).</p>
+        </li>
+        <li class="cause">
+          <p>Test environments have weaker access control, logging and retention than production.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 scripts/aws/pii_storage_audit.py --all-regions   # with test resources tagged too</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Make production backups restorable only into production accounts, and add a masking step as the only path to test.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>A masking step in the only allowed path from production to test, the scanner in CI over fixtures, and production backups restorable only into production accounts.</p>
+      <p><strong>Now learn it:</strong> take <a href="index.html#path/17">Level 17 · Data hygiene: personal data in logs, files and storage</a>. Interactive version: <a href="index.html#fix/prodtestdata">#fix/prodtestdata</a>.</p>
+    </section>
+  </main>
+  <footer class="foot">
+    <div class="wrap foot-base">
+      <p>© 2024–2026 Sandeep Komal Pothu and contributors. Open source under the MIT License. No trackers, no cookies.</p>
+      <p class="foot-tm">Python® is a registered trademark of the Python Software Foundation. This project is independent and not affiliated with the PSF.</p>
+    </div>
+  </footer>
+</body>
+</html>
