@@ -1,0 +1,2495 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Every common Terraform error with its exact message, what it means, each likely cause with a check that proves it and its fix, and how to prevent it: 75 entries.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Terraform errors and fixes · DevOps Nimbus">
+  <meta property="og:description" content="Exact Terraform error messages with causes, fixes and prevention.">
+  <link rel="canonical" href="https://sandeepkomal.github.io/Terraform-HashiCorp/problems.html">
+  <title>Terraform errors and fixes</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+  <main class="wrap problems-page">
+    <p class="eyebrow"><code class="eyebrow-cmd" aria-hidden="true"><span>$</span> terraform plan</code><a href="./">DevOps Nimbus · Terraform</a></p>
+    <h1>Terraform errors and fixes</h1>
+    <p class="lede">75 errors and surprises, each with the exact message, what it means, each likely cause with a check that proves it and its fix, and how to prevent it. Then learn it for good: break and fix each one yourself in the <a href="./#play/noinit">browser playground</a>. The <a href="./#doctor">interactive version</a> also searches pasted error text and opens each fix in a practice scenario.</p>
+    <nav aria-label="Problems">
+      <h2>Init, providers and versions</h2>
+      <ul>
+        <li><a href="#inconsistent-lock">Inconsistent dependency lock file</a></li>
+        <li><a href="#plugins-not-installed">Required plugins are not installed</a></li>
+        <li><a href="#provider-query">Failed to query available provider packages</a></li>
+        <li><a href="#provider-checksum">Provider package doesn't match the lock file checksums</a></li>
+        <li><a href="#core-version">Unsupported Terraform Core version</a></li>
+        <li><a href="#newer-state">State was written by a newer provider version</a></li>
+        <li><a href="#module-not-installed">Module not installed</a></li>
+        <li><a href="#module-version">Module version requirements have changed</a></li>
+        <li><a href="#credentials">No valid credential sources found</a></li>
+        <li><a href="#deprecated-argument">Warning: Argument is deprecated</a></li>
+        <li><a href="#cli-not-found">terraform: command not found</a></li>
+        <li><a href="#no-config">No configuration files</a></li>
+        <li><a href="#module-download">Failed to download module</a></li>
+        <li><a href="#expired-token">Security token expired or invalid</a></li>
+        <li><a href="#inconsistent-result">Provider produced inconsistent result</a></li>
+      </ul>
+      <h2>Configuration errors</h2>
+      <ul>
+        <li><a href="#unsupported-argument">Unsupported argument</a></li>
+        <li><a href="#unsupported-block">Unsupported block type</a></li>
+        <li><a href="#missing-argument">Missing required argument</a></li>
+        <li><a href="#invalid-reference">Invalid reference</a></li>
+        <li><a href="#undeclared-resource">Reference to undeclared resource</a></li>
+        <li><a href="#undeclared-variable">Reference to undeclared input variable</a></li>
+        <li><a href="#unsupported-attribute">Unsupported attribute</a></li>
+        <li><a href="#missing-instance-key">Missing resource instance key</a></li>
+        <li><a href="#cycle">Cycle</a></li>
+        <li><a href="#invalid-for-each">Invalid for_each argument</a></li>
+        <li><a href="#invalid-count">Invalid count argument</a></li>
+        <li><a href="#provider-not-present">Provider configuration not present</a></li>
+        <li><a href="#test-assertion">Test assertion failed (terraform test)</a></li>
+        <li><a href="#duplicate-resource">Duplicate resource configuration</a></li>
+        <li><a href="#unknown-function">Call to unknown function</a></li>
+        <li><a href="#argument-required">Argument or block definition required</a></li>
+        <li><a href="#unclosed-block">Unclosed configuration block</a></li>
+        <li><a href="#invalid-expression">Invalid expression</a></li>
+        <li><a href="#incorrect-type">Incorrect attribute value type</a></li>
+        <li><a href="#invalid-index">Invalid index</a></li>
+      </ul>
+      <h2>Variables and outputs</h2>
+      <ul>
+        <li><a href="#no-value-variable">No value for required variable</a></li>
+        <li><a href="#invalid-variable">Invalid value for variable</a></li>
+        <li><a href="#sensitive-output">Output refers to sensitive values</a></li>
+        <li><a href="#no-outputs">No outputs found</a></li>
+        <li><a href="#fmt-check">terraform fmt -check exits with code 3</a></li>
+        <li><a href="#undeclared-var-value">Value for undeclared variable</a></li>
+      </ul>
+      <h2>State, backends and locking</h2>
+      <ul>
+        <li><a href="#state-lock">Error acquiring the state lock</a></li>
+        <li><a href="#backend-init">Backend initialization required</a></li>
+        <li><a href="#backend-changed">Backend configuration changed</a></li>
+        <li><a href="#backend-bucket">S3 bucket does not exist (backend)</a></li>
+        <li><a href="#stale-plan">Saved plan is stale</a></li>
+        <li><a href="#import-missing">Cannot import non-existent remote object</a></li>
+        <li><a href="#already-managed">Resource already managed by Terraform</a></li>
+        <li><a href="#workspace-missing">Workspace doesn't exist</a></li>
+        <li><a href="#empty-state">Plan wants to create everything that already exists</a></li>
+        <li><a href="#state-push-serial">cannot import state with serial … over newer state</a></li>
+        <li><a href="#state-digest">State data in S3 does not have the expected content</a></li>
+      </ul>
+      <h2>Plans that surprise you</h2>
+      <ul>
+        <li><a href="#forces-replacement">Plan shows -/+ … # forces replacement</a></li>
+        <li><a href="#prevent-destroy">Instance cannot be destroyed</a></li>
+        <li><a href="#drift">Objects have changed outside of Terraform</a></li>
+        <li><a href="#count-shift">Removing one list item changes or destroys others</a></li>
+        <li><a href="#renamed-resource">Renamed resource plans destroy and create</a></li>
+        <li><a href="#known-after-apply">Data source read during apply causes replacement</a></li>
+        <li><a href="#targeting">Resource targeting is in effect</a></li>
+        <li><a href="#tainted">Plan says the resource is tainted, so must be replaced</a></li>
+        <li><a href="#perpetual-diff">The plan always shows the same change</a></li>
+      </ul>
+      <h2>AWS errors during apply</h2>
+      <ul>
+        <li><a href="#dependency-violation">DependencyViolation when deleting a security group</a></li>
+        <li><a href="#duplicate-group">InvalidGroup.Duplicate</a></li>
+        <li><a href="#bucket-exists">BucketAlreadyOwnedByYou / BucketAlreadyExists</a></li>
+        <li><a href="#bucket-not-empty">BucketNotEmpty</a></li>
+        <li><a href="#deletion-protection">Cannot delete protected DB Instance</a></li>
+        <li><a href="#acl-not-supported">AccessControlListNotSupported</a></li>
+        <li><a href="#viewer-certificate">InvalidViewerCertificate (CloudFront)</a></li>
+        <li><a href="#data-not-found">no matching EC2 VPC found</a></li>
+        <li><a href="#throttling">RequestLimitExceeded or Rate exceeded during apply</a></li>
+        <li><a href="#create-timeout">timeout while waiting for state to become 'available'</a></li>
+        <li><a href="#duplicate-permission">InvalidPermission.Duplicate</a></li>
+        <li><a href="#access-denied">AccessDenied / UnauthorizedOperation (403)</a></li>
+        <li><a href="#ami-not-found">InvalidAMIID.NotFound</a></li>
+        <li><a href="#vcpu-limit">VcpuLimitExceeded</a></li>
+      </ul>
+    </nav>
+    <section class="card problem" id="inconsistent-lock">
+      <h2>Inconsistent dependency lock file</h2>
+      <pre class="err"><code>Error: Inconsistent dependency lock file
+
+The following dependency selections recorded in the lock file are
+inconsistent with the current configuration:
+  - provider registry.terraform.io/hashicorp/aws: required by this configuration but no version is selected</code></pre>
+      <h3>What it means</h3>
+      <p>Before any plan, Terraform compares the providers your code requires with the exact versions recorded in .terraform.lock.hcl (the lock file). They disagree. The indented line names the provider and says which way: &quot;no version is selected&quot; means the lock has no entry for it; &quot;doesn't match the updated version constraints&quot; means the locked version is no longer allowed.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">terraform init was never run in this checkout, or a new provider or module was added. Only init writes lock entries, so the new requirement has none.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep 'provider &quot;' .terraform.lock.hcl   # the provider named in the error is missing from this list
+terraform providers   # shows which module requires it</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">terraform init, then commit the changed .terraform.lock.hcl.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">A version constraint was raised above the locked version. init keeps the locked version on purpose, so the lock and the new constraint conflict.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -A1 'hashicorp/aws' .terraform.lock.hcl   # version = &quot;5.31.0&quot; while required_providers asks for ~&gt; 5.80</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">terraform init -upgrade, review the lock file diff, and commit it in the same pull request as the constraint change.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">You switched between Terraform and OpenTofu. Terraform locks registry.terraform.io/hashicorp/aws and OpenTofu locks registry.opentofu.org/hashicorp/aws, so the other tool finds no entry for its own address.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep 'provider &quot;' .terraform.lock.hcl   # registry host differs from the one in the error
+terraform version; tofu version 2&gt;/dev/null   # which tool you ran</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Run init with the tool the repository uses, and use that one tool everywhere, CI included.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Commit .terraform.lock.hcl</li><li>Change constraints and run init -upgrade in the same pull request</li><li>Use one tool, terraform or tofu, per repository and in CI</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/noinit">Forgot terraform init</a>, <a href="./#play/lockedversion">Lock file pins an old provider</a>, then take <a href="./#path">Level 00 · init, plan, apply</a>. <a href="./#fix/inconsistent-lock">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="plugins-not-installed">
+      <h2>Required plugins are not installed</h2>
+      <pre class="err"><code>Error: Required plugins are not installed
+
+The installed provider plugins are not consistent with the packages
+selected in the dependency lock file</code></pre>
+      <h3>What it means</h3>
+      <p>The lock file selects provider versions, but the provider programs (plugins) are not in this directory's .terraform folder. Terraform never downloads them during plan or apply; only init does.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">A fresh clone, a new CI runner, or a deleted .terraform folder. The lock file is committed, the downloaded plugins are not.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>ls .terraform/providers/*/hashicorp/aws/ 2&gt;/dev/null   # no output: nothing is installed</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">terraform init. In CI, make it the first step of every job.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The lock file changed (a pull, or a teammate's upgrade) and init has not run since, so the installed version is the old one.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -A1 'hashicorp/aws' .terraform.lock.hcl   # the version the lock selects
+ls .terraform/providers/*/hashicorp/aws/   # a different version is installed</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">terraform init (no -upgrade needed: it installs what the lock file says).</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">Terraform looks in another data directory. TF_DATA_DIR, or a CI cache restored to a different path, points away from the .terraform that init filled.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>echo &quot;$TF_DATA_DIR&quot;   # set: Terraform uses that directory, not .terraform</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Unset TF_DATA_DIR, or run init with the same value the later steps use.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Run terraform init as the first step of every CI job</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/noinit">Forgot terraform init</a>, then take <a href="./#path">Level 00 · init, plan, apply</a>. <a href="./#fix/plugins-not-installed">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="provider-query">
+      <h2>Failed to query available provider packages</h2>
+      <pre class="err"><code>Error: Failed to query available provider packages
+
+Could not retrieve the list of available versions for provider
+hashicorp/aws: no available releases match the given constraints ~&gt; 5.0, &gt;= 6.0</code></pre>
+      <h3>What it means</h3>
+      <p>terraform init asked the registry (or your mirror) for the versions of a provider and could not pick one. The text after &quot;for provider ...:&quot; names the reason: no release satisfies every constraint, the lock file is in the way, the provider does not exist, or the registry could not be reached.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">The root module and a child module require incompatible versions, for example the root says ~&gt; 5.0 and a module says &gt;= 6.0. All constraints must hold at once, so no release fits.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform providers   # each module's constraint, side by side</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Pin the module to a release that supports your provider major, or move the root constraint in a reviewed change.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The lock file pins a version the constraints no longer allow. The message then says &quot;must use terraform init -upgrade&quot;.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -A1 'hashicorp/aws' .terraform.lock.hcl   # the locked version</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">terraform init -upgrade, then commit the lock file.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">A module uses a third-party provider without declaring it in its own required_providers, or the source has a typo. Terraform then looks for hashicorp/&lt;name&gt;, which does not exist (&quot;does not have a provider named&quot;).</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform providers   # a hashicorp/&lt;name&gt; line you did not expect
+grep -rn -A4 required_providers --include='*.tf' .   # a module without the provider's source</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Declare the real source (for example datadog/datadog) in every module that uses it.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">No route to the registry: a proxy, an offline runner, or a provider_installation block that sends Terraform to a mirror without this provider.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>cat &quot;$HOME/.terraformrc&quot; 2&gt;/dev/null   # provider_installation or network_mirror (or the file in TF_CLI_CONFIG_FILE)
+curl -sI https://registry.terraform.io/.well-known/terraform.json | head -1   # no HTTP 200: no route</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Fix the proxy settings, or add the provider to the mirror.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Pin module versions</li><li>Upgrade provider majors deliberately, one pull request each</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/provconflict">Provider version conflict</a>, <a href="./#play/lockedversion">Lock file pins an old provider</a>, then take <a href="./#path">Level 10 · Providers and versions</a>. <a href="./#fix/provider-query">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="provider-checksum">
+      <h2>Provider package doesn't match the lock file checksums</h2>
+      <pre class="err"><code>Error: Failed to install provider
+
+Error while installing hashicorp/aws v5.80.0: the current package for
+registry.terraform.io/hashicorp/aws 5.80.0 doesn't match any of the
+checksums previously recorded in the dependency lock file</code></pre>
+      <h3>What it means</h3>
+      <p>Every provider package is checked against the hashes in .terraform.lock.hcl. This package matches none of them. &quot;h1:&quot; hashes cover one platform each; &quot;zh:&quot; hashes come from the registry for every platform. A lock file with only an h1: line was written from a mirror or cache on one machine, and other platforms fail this check.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">The lock file was written on another platform (a Mac) through a mirror or plugin cache, so it only has that platform's h1: hash, and Linux CI fails.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -A12 'hashicorp/aws' .terraform.lock.hcl   # one or two h1: lines and no zh: lines
+terraform version   # this machine's platform, such as linux_amd64</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">terraform providers lock -platform=darwin_arm64 -platform=linux_amd64 -platform=windows_amd64 (it asks the origin registry by default), review the diff, commit.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The mirror serves a different build than the registry, rebuilt or tampered with. The hashes are doing their job.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>git log -p -- .terraform.lock.hcl | grep -m5 h1:   # hashes for a platform that used to work have changed</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Stop and check the mirror's copy against the registry before trusting it. Do not just regenerate the lock file.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The lock file was edited by hand or merged badly, so the hash list is wrong.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>git diff origin/main -- .terraform.lock.hcl   # hashes removed or mixed between versions</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Take the lock file from main and run terraform providers lock again for every platform.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Run providers lock for every platform whenever a provider version changes</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/platformlock">Lock file checksums for one platform</a>, then take <a href="./#path">Level 10 · Providers and versions</a>. <a href="./#fix/provider-checksum">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="core-version">
+      <h2>Unsupported Terraform Core version</h2>
+      <pre class="err"><code>Error: Unsupported Terraform Core version
+
+This configuration does not support Terraform version 1.10.5.</code></pre>
+      <h3>What it means</h3>
+      <p>A terraform block has required_version, and the CLI you are running is outside it. If the message starts with &quot;Module ... (from ...)&quot;, the constraint is in a downloaded module, not your code.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">Your CLI is older or newer than the pin, often a narrow pin such as ~&gt; 1.5.0 that allows 1.5.x only.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform version   # the CLI version
+grep -rn required_version --include='*.tf' .   # the constraint, including modules in .terraform/modules</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Install a matching CLI (tfenv install and tfenv use), or widen the constraint in a reviewed change and upgrade CI with it.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">A module requires a newer CLI than you have. Its constraint applies too.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -rn required_version .terraform/modules   # the module's constraint</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Upgrade the CLI, or pin the module to a release that supports your version.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">You ran OpenTofu against a constraint written for Terraform. tofu checks required_version against its own version number, which is not Terraform's.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>tofu version 2&gt;/dev/null; command -v terraform   # which binary actually ran</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Use the tool the repository is written for, or keep tofu-specific constraints in .tofu files (OpenTofu 1.8+).</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Pin to a tested range (~&gt; 1.10) and keep CI and laptops on the same version (.terraform-version)</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/requiredversion">Unsupported Terraform Core version</a>, then take <a href="./#path">Level 10 · Providers and versions</a>. <a href="./#fix/core-version">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="newer-state">
+      <h2>State was written by a newer provider version</h2>
+      <pre class="err"><code>Error: Resource instance managed by newer provider version
+
+The current state of aws_s3_bucket.site was created by a newer provider version than is
+currently selected. Upgrade the aws provider to work with this state.</code></pre>
+      <h3>What it means</h3>
+      <p>Terraform asked the provider to read a resource from state, and the provider your lock file selects says the record was written by a newer version of itself, in a schema (storage layout) it does not know. The Terraform CLI version is rarely the cause in 1.x: every 1.x release writes state format 4 and reads the others' state. The message &quot;state snapshot was created by Terraform vX, which is newer than current&quot; comes from old 0.x releases.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">CI or a teammate upgraded the provider and applied, and your checkout still has the older lock file, or you pulled the new one and did not run init.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform version   # the provider versions this checkout uses
+git diff origin/main -- .terraform.lock.hcl   # main selects a newer aws provider</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Pull the newer lock file and run terraform init, or terraform init -upgrade within your constraints.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The provider was pinned back after a bad release, but the state was already written by the newer one. Providers cannot read schemas from their future.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws s3api list-object-versions --bucket &lt;bucket&gt; --prefix &lt;key&gt; --max-items 5   # when the state changed, to match with the upgrade</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Stay on the newer provider, or restore the state version written before the upgrade (S3 versioning). Never edit schema_version by hand.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">Terraform 0.x only: a newer CLI wrote the state, and old CLIs refused it.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform state pull | jq -r .terraform_version   # the CLI that last wrote the state</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Upgrade the CLI to that version or later.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Commit .terraform.lock.hcl and upgrade providers in one reviewed pull request that CI applies</li><li>Pin the CLI too (.terraform-version, terraform_version in setup-terraform) so people and CI match</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/newerstate">State written by a newer provider</a>, then take <a href="./#path">Level 10 · Providers and versions</a>. <a href="./#fix/newer-state">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="module-not-installed">
+      <h2>Module not installed</h2>
+      <pre class="err"><code>Error: Module not installed
+
+This module is not yet installed. Run &quot;terraform init&quot; to install all
+modules required by this configuration.</code></pre>
+      <h3>What it means</h3>
+      <p>A module block points at code that terraform init has not downloaded into .terraform/modules. Plan never downloads modules itself.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">A new module call was added, or the source address of one changed, since the last init.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>cat .terraform/modules/modules.json   # the module key from the error is missing, or has an old source</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">terraform init.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">A fresh clone, a new CI runner, or a deleted .terraform folder. Modules are downloaded per directory and not committed.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>ls .terraform/modules 2&gt;/dev/null   # nothing there</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">terraform init as the first step of every job.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Run init after pulling changes that touch module blocks</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/modoutput">Module output that does not exist</a>, then take <a href="./#path">Level 09 · Modules</a>. <a href="./#fix/module-not-installed">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="module-version">
+      <h2>Module version requirements have changed</h2>
+      <pre class="err"><code>Error: Module version requirements have changed
+
+The version requirements have changed since this module was installed and
+the installed version is no longer acceptable. Run &quot;terraform init&quot; to install all modules
+required by this configuration.</code></pre>
+      <h3>What it means</h3>
+      <p>The version argument of a module block no longer allows the version that init downloaded earlier, so Terraform stops instead of using the wrong code.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">Someone changed or added the module's version constraint, and this directory still has the older download.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>cat .terraform/modules/modules.json   # the installed version
+grep -n -A2 'source *=' main.tf   # the version the code asks for</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">terraform init, which downloads a version that matches.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The module has no version pin, and a teammate's init -upgrade moved it, so code and download drift apart between machines.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -n -A2 'source *=' main.tf   # no version line under a registry source</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Add an explicit version to the module block, then terraform init.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Always set version on registry modules</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/modpin">Unpinned module upgraded itself</a>, then take <a href="./#path">Level 09 · Modules</a>. <a href="./#fix/module-version">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="credentials">
+      <h2>No valid credential sources found</h2>
+      <pre class="err"><code>Error: No valid credential sources found
+
+Please see https://registry.terraform.io/providers/hashicorp/aws
+for more information about providing credentials.</code></pre>
+      <h3>What it means</h3>
+      <p>The AWS provider looked through its credential chain (environment variables, the shared config profile, SSO, a container or instance role) and found nothing to sign requests with. &quot;no EC2 IMDS role found&quot; means the last step, the instance metadata service, gave nothing either.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">Nothing is set in this shell or job: AWS_PROFILE is unset and there is no default profile or key.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws configure list   # profile &lt;not set&gt; and no access_key: the chain is empty (keys are masked)
+env | grep -o '^AWS_[A-Z_]*'   # variable names only, never values</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">export AWS_PROFILE=&lt;profile&gt;; for SSO profiles run aws sso login --profile &lt;profile&gt; first.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">In GitHub Actions, there is no aws-actions/configure-aws-credentials step, or the job lacks permissions: id-token: write, so no role is assumed.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -rn -B2 -A6 'configure-aws-credentials' .github/workflows   # missing step, or no id-token: write</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Add the step with role-to-assume and grant permissions: id-token: write to the job.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">On EC2, ECS or in a container there is no role, or IMDSv2's hop limit of 1 stops a container from reaching the metadata service.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws sts get-caller-identity   # fails inside the container, works on the host: hop limit</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Give the task or pod its own role (ECS task role, EKS Pod Identity or IRSA). Raising the hop limit to 2 also works, but hands the node's role to every container.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The CLI finds credentials, but the provider does not, because the provider block sets profile, shared_credentials_files or assume_role differently from your shell.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws sts get-caller-identity   # works in this shell
+grep -n -A6 'provider &quot;aws&quot;' *.tf   # a profile or file that does not exist here</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Make the provider block match the environment, or drop the hard-coded profile and set AWS_PROFILE per environment.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Never put access_key or secret_key in provider blocks</li><li>Start each CI job with aws sts get-caller-identity so a missing role fails first and clearly</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/credentials">No valid credential sources found</a>, then take <a href="./#path">Level 15 · Secure by default</a>. <a href="./#fix/credentials">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="unsupported-argument">
+      <h2>Unsupported argument</h2>
+      <pre class="err"><code>Error: Unsupported argument
+
+An argument named &quot;instance_typ&quot; is not expected here. Did you mean
+&quot;instance_type&quot;?</code></pre>
+      <h3>What it means</h3>
+      <p>Terraform checked the block against the schema (the list of arguments a resource, data source or module accepts) and found a name it does not define. The error points at the file and line, and &quot;Did you mean&quot; suggests the closest real name.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">A typo in the argument name.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform validate   # the same error with a &quot;Did you mean&quot; suggestion</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Use the suggested name.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The argument exists, but only in a newer provider than the one locked: the docs you read are for the latest version.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform version   # the provider version in use; open the docs for that version</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Upgrade the provider (raise the constraint, terraform init -upgrade) in a reviewed change.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The argument was removed or renamed in the provider version you upgraded to.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>git diff origin/main -- .terraform.lock.hcl   # a provider major version changed</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Follow the provider's upgrade guide for the new name.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">For a module block: the installed module version does not declare that input variable.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -n 'variable &quot;' .terraform/modules/&lt;name&gt;/variables.tf   # the input is not there</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Pin the module version the code was written for, or use its new input name.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>terraform validate in CI and in your editor</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/unsupported">Unsupported argument</a>, <a href="./#play/modpin">Unpinned module upgraded itself</a>, <a href="./#play/awsv5upgrade">AWS provider major upgrade</a>, then take <a href="./#path">Level 01 · Speaking HCL</a>. <a href="./#fix/unsupported-argument">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="unsupported-block">
+      <h2>Unsupported block type</h2>
+      <pre class="err"><code>Error: Unsupported block type
+
+Blocks of type &quot;ingres&quot; are not expected here. Did you mean &quot;ingress&quot;?</code></pre>
+      <h3>What it means</h3>
+      <p>A nested or top-level block uses a name the schema does not define. Arguments are written name = value; blocks are written name { }, and the two are not interchangeable.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">A typo in the block name.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform validate   # &quot;Did you mean&quot; names the real block</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Use the suggested name.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">An argument written as a block, such as tags { } instead of tags = { }.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -n 'tags {' *.tf   # a map argument written without =</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Write it as an argument: tags = { Name = &quot;web&quot; }.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">A block newer than your Terraform or provider: import blocks need Terraform 1.5, removed blocks 1.7.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform version   # older than the version that added the block</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Upgrade the CLI or provider, or use the command-line equivalent (terraform import).</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>terraform fmt and validate before pushing</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/unsupported">Unsupported argument</a>, then take <a href="./#path">Level 01 · Speaking HCL</a>. <a href="./#fix/unsupported-block">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="missing-argument">
+      <h2>Missing required argument</h2>
+      <pre class="err"><code>Error: Missing required argument
+
+The argument &quot;ami&quot; is required, but no definition was found.</code></pre>
+      <h3>What it means</h3>
+      <p>A required argument, or a module input variable without a default, has no value in this block.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">The argument was forgotten or deleted.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform validate   # names the argument and the block</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Set the argument.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">A module upgrade added a new required input.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>git diff origin/main -- '*.tf' | grep version   # the module version changed
+grep -n -A3 'variable &quot;' .terraform/modules/&lt;name&gt;/variables.tf   # the new input has no default</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Pass the new input, after reading the module's changelog.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Read module changelogs before upgrading</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/modpin">Unpinned module upgraded itself</a>, then take <a href="./#path">Level 01 · Speaking HCL</a>. <a href="./#fix/missing-argument">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="invalid-reference">
+      <h2>Invalid reference</h2>
+      <pre class="err"><code>Error: Invalid reference
+
+A reference to a resource type must be followed by at least one attribute
+access, specifying the resource name.</code></pre>
+      <h3>What it means</h3>
+      <p>Terraform read a bare word as the start of a resource reference (type.name.attribute) and found only the first part. A value needs its namespace: var., local., module., data., or a resource type and name.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">A variable or local written without its prefix, such as env instead of var.env.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform validate   # the line and the bare word</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Use var.&lt;name&gt;, local.&lt;name&gt;, module.&lt;name&gt;.&lt;output&gt;, or &lt;type&gt;.&lt;name&gt;.&lt;attr&gt;.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">Interpolation inside a string without the prefix, such as &quot;${name}-web&quot;.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -n '${[a-z_]*}' *.tf   # ${name} without var.</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Write &quot;${var.name}-web&quot;.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Editor support for HCL highlights undeclared names</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/invalidref">Invalid reference</a>, then take <a href="./#path">Level 01 · Speaking HCL</a>. <a href="./#fix/invalid-reference">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="undeclared-resource">
+      <h2>Reference to undeclared resource</h2>
+      <pre class="err"><code>Error: Reference to undeclared resource
+
+A managed resource &quot;aws_security_group&quot; &quot;web_sg&quot; has not been declared in
+the root module.</code></pre>
+      <h3>What it means</h3>
+      <p>The reference names a resource type and name that this module does not declare. Each module only sees its own resources.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">The resource was renamed and some references were not updated.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -rn 'resource &quot;aws_security_group&quot;' .   # the real name</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Fix the reference. If the rename is new, add a moved block so state follows.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The resource lives in another module (a child or the parent), which a module cannot reach into.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -rn 'resource &quot;aws_security_group&quot; &quot;web_sg&quot;' .   # found under modules/, not here</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Expose it as an output of that module and use module.&lt;name&gt;.&lt;output&gt;.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Rename with moved blocks and update references in the same change</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/invalidref">Invalid reference</a>, <a href="./#play/modoutput">Module output that does not exist</a>, then take <a href="./#path">Level 01 · Speaking HCL</a>. <a href="./#fix/undeclared-resource">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="undeclared-variable">
+      <h2>Reference to undeclared input variable</h2>
+      <pre class="err"><code>Error: Reference to undeclared input variable
+
+An input variable with the name &quot;region&quot; has not been declared.</code></pre>
+      <h3>What it means</h3>
+      <p>var.&lt;name&gt; is used, but no variable block in this module declares it. Variables belong to one module; the root's variables are not visible inside child modules.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">The variable block is missing or misspelled.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -rn 'variable &quot;' *.tf   # no block with that name here</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Add variable &quot;&lt;name&gt;&quot; {} with a type and description.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The variable is declared in the root, but used inside a child module.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>pwd; grep -rn 'variable &quot;region&quot;' ..   # declared one level up</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Declare it in the child module too and pass it in the module block.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Keep variables.tf next to the code that uses them</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/invalidref">Invalid reference</a>, then take <a href="./#path">Level 02 · Inputs and outputs</a>. <a href="./#fix/undeclared-variable">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="unsupported-attribute">
+      <h2>Unsupported attribute</h2>
+      <pre class="err"><code>Error: Unsupported attribute
+
+This object does not have an attribute named &quot;subnet_id&quot;.</code></pre>
+      <h3>What it means</h3>
+      <p>The code reads an attribute that the object does not have: a module output that was never declared, a typo, or a list or map used as if it were one object.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">The module does not declare that output.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -n 'output &quot;' modules/&lt;name&gt;/outputs.tf   # no output with that name</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Add the output to the module, or use one that exists.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">A typo in a resource's exported attribute.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform console   # then: keys(aws_instance.web) lists real attributes</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Use the attribute name the console shows.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The value is a list (count) or map (for_each), and lists have no named attributes.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform console   # type(module.vpc.subnets) shows list or map</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Index it ([0], [&quot;key&quot;]) or use a splat ([*].subnet_id).</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Document module outputs</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/modoutput">Module output that does not exist</a>, then take <a href="./#path">Level 09 · Modules</a>. <a href="./#fix/unsupported-attribute">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="missing-instance-key">
+      <h2>Missing resource instance key</h2>
+      <pre class="err"><code>Error: Missing resource instance key
+
+Because aws_instance.bastion has &quot;count&quot; set, its attributes must be
+accessed on specific instances.</code></pre>
+      <h3>What it means</h3>
+      <p>With count or for_each, a resource is a collection of instances, so its attributes need an index ([0], [&quot;key&quot;]) or a splat ([*]).</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">count was added to make a resource optional, and old references still treat it as one object.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -n 'count' main.tf   # count on the resource named in the error</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Use one(aws_instance.bastion[*].public_ip), which gives null when count is 0.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The resource was converted to for_each, so instances are keyed by name.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform state list | grep bastion   # instances with [&quot;key&quot;]</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Use aws_instance.bastion[&quot;name&quot;].attr, or a for expression over all of them.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Use one() for optional single resources</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/instancekey">Missing resource instance key</a>, then take <a href="./#path">Level 07 · Many of a kind</a>. <a href="./#fix/missing-instance-key">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="cycle">
+      <h2>Cycle</h2>
+      <pre class="err"><code>Error: Cycle: aws_security_group.db, aws_security_group.app</code></pre>
+      <h3>What it means</h3>
+      <p>Terraform builds a graph of what depends on what. The names in the error reference each other in a loop, so there is no order in which to create them.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">Two security groups with inline rules pointing at each other: each needs the other's ID first.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -n -A6 'ingress {' main.tf   # each group's rule names the other</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Create both groups without inline rules, then link them with aws_vpc_security_group_ingress_rule and egress_rule resources.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">A depends_on closes a loop with an ordinary reference.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -rn depends_on *.tf   # a depends_on between the named objects
+terraform graph | grep -E 'aws_security_group\.(db|app)'   # the edges</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Remove the depends_on; references already order things.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Prefer standalone rule resources to inline blocks</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/cycle">Dependency cycle</a>, then take <a href="./#path">Level 03 · The dependency graph</a>. <a href="./#fix/cycle">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="invalid-for-each">
+      <h2>Invalid for_each argument</h2>
+      <pre class="err"><code>Error: Invalid for_each argument
+
+The &quot;for_each&quot; set includes values derived from resource attributes that
+cannot be determined until apply</code></pre>
+      <h3>What it means</h3>
+      <p>for_each keys decide resource addresses, so they must be known at plan time. This value depends on something created in the same apply, or is a list rather than a map or set of strings.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">The keys come from resource attributes created in this apply, such as IDs: for_each = toset(aws_subnet.x[*].id).</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform plan   # the error points at the for_each line</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Key by names written in code (a map of name to config) and keep IDs in the values.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">A list was passed, such as for_each = var.names. Lists are rejected; the message then says it must be a map or set of strings.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform console   # type(var.names) shows list or tuple</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Wrap it in toset().</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Plan from an empty workspace in CI to catch it early</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/foreachunknown">for_each over values known after apply</a>, <a href="./#play/countshift">count deletes the wrong runner</a>, then take <a href="./#path">Level 07 · Many of a kind</a>. <a href="./#fix/invalid-for-each">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="invalid-count">
+      <h2>Invalid count argument</h2>
+      <pre class="err"><code>Error: Invalid count argument
+
+The &quot;count&quot; value depends on resource attributes that cannot be determined
+until apply</code></pre>
+      <h3>What it means</h3>
+      <p>count must be known at plan time, because it decides how many instances exist. This one depends on a value only known after apply.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">count = length(&lt;something created in this apply&gt;), such as a list of IDs from another resource.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform plan   # the error points at the count line</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Derive count from variables or locals written in code.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Keep counts static</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/foreachunknown">for_each over values known after apply</a>, then take <a href="./#path">Level 07 · Many of a kind</a>. <a href="./#fix/invalid-count">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="provider-not-present">
+      <h2>Provider configuration not present</h2>
+      <pre class="err"><code>Error: Provider configuration not present
+
+To work with aws_acm_certificate.shop its original provider configuration at
+provider[&quot;registry.terraform.io/hashicorp/aws&quot;].us_east_1 is required</code></pre>
+      <h3>What it means</h3>
+      <p>An object needs a provider configuration that no provider block declares. &quot;its original provider configuration&quot; means the object is in state and was made by that configuration, often an alias such as aws.us_east_1.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">The provider block or alias was removed while objects it created are still in state. Terraform needs it to destroy or refresh them.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform providers   # the alias appears under the state's requirements only
+terraform state list | grep acm   # objects still in state that use it</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Put the provider block back until those objects are destroyed or moved, then remove it.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The alias is misspelled.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -rn alias *.tf   # us-east-1 vs us_east_1</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Declare provider &quot;aws&quot; { alias = &quot;us_east_1&quot; region = &quot;us-east-1&quot; } with the exact name.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">A child module expects the alias passed in, and the module block does not pass it.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -n -A5 'module &quot;' main.tf   # no providers = { ... } line</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Add providers = { aws.us_east_1 = aws.us_east_1 } to the module block.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Remove aliases only after the resources using them are gone</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/provalias">Certificate in the wrong region</a>, then take <a href="./#path">Level 10 · Providers and versions</a>. <a href="./#fix/provider-not-present">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="no-value-variable">
+      <h2>No value for required variable</h2>
+      <pre class="err"><code>Error: No value for required variable
+
+The root module input variable &quot;environment&quot; is not set, and has no default
+value.</code></pre>
+      <h3>What it means</h3>
+      <p>A root variable has no default and got no value from any source: tfvars files, TF_VAR_ environment variables or -var flags. With -input=false (as in CI) Terraform cannot ask, so it stops.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">terraform.tfvars is gitignored, so it exists on your laptop but never reaches CI.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>git check-ignore -v terraform.tfvars   # prints the ignore rule: CI never has this file</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Set TF_VAR_&lt;name&gt; in the workflow (from a secret store for secrets), or commit a non-secret env.tfvars and pass -var-file.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The pipeline does not set TF_VAR_&lt;name&gt;, or sets it with different case: TF_VAR_Environment does not set var.environment.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>env | grep -o '^TF_VAR_[A-Za-z0-9_]*'   # names only; values may be secrets</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Export TF_VAR_&lt;name&gt; with the exact variable name.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The command ran in a different folder than the tfvars file, so the automatic files were not loaded.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>ls *.tfvars   # no terraform.tfvars or *.auto.tfvars here</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Run in the right folder, or pass -var-file with its path.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Run CI exactly as people do: same files, -input=false</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/varci">Variable not set in CI</a>, then take <a href="./#path">Level 02 · Inputs and outputs</a>. <a href="./#fix/no-value-variable">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="invalid-variable">
+      <h2>Invalid value for variable</h2>
+      <pre class="err"><code>Error: Invalid value for variable
+
+environment must be dev, staging or prod.</code></pre>
+      <h3>What it means</h3>
+      <p>A validation block on the variable rejected the value. The text shown is that block's error_message, and the line after it names the rule.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">A typo or an alias, such as production for prod.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -n environment *.tfvars   # the value being passed
+grep -n -A6 'variable &quot;environment&quot;' variables.tf   # the rule</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Pass a valid value.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The value comes from a source you did not expect. *.auto.tfvars and -var beat terraform.tfvars, and TF_VAR_ loses to every file.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>ls *.auto.tfvars   # a file overriding terraform.tfvars
+env | grep -o '^TF_VAR_[A-Za-z0-9_]*'   # names only</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Remove the stray source, so one place sets each value.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Keep validation rules; they catch exactly this</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/validation">Invalid value for variable</a>, then take <a href="./#path">Level 02 · Inputs and outputs</a>. <a href="./#fix/invalid-variable">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="sensitive-output">
+      <h2>Output refers to sensitive values</h2>
+      <pre class="err"><code>Error: Output refers to sensitive values
+
+To reduce the risk of accidentally exporting sensitive data that was
+intended to be only internal, Terraform requires that any root module
+output containing sensitive data be explicitly marked as sensitive</code></pre>
+      <h3>What it means</h3>
+      <p>A root output contains a value marked sensitive (a sensitive variable, or a provider attribute such as a password), and the output itself is not marked sensitive. Terraform refuses to print it by accident.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">A string or URL built from a sensitive value, which keeps the mark.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform plan   # names the output and its file and line
+grep -rn 'sensitive *= *true' *.tf   # the variables or outputs its value is built from</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Add sensitive = true to the output, and read it with terraform output -raw &lt;name&gt; where you need it. Do not remove sensitive from the variable to silence the error.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Do not remove sensitive from variables to silence it</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/sensitiveout">Output refers to sensitive values</a>, then take <a href="./#path">Level 15 · Secure by default</a>. <a href="./#fix/sensitive-output">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="no-outputs">
+      <h2>No outputs found</h2>
+      <pre class="err"><code>Warning: No outputs found
+
+The state file either has no outputs defined, or all the defined outputs
+are empty.</code></pre>
+      <h3>What it means</h3>
+      <p>terraform output reads outputs from state, not from code. This state has none saved yet.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">The output was added after the last apply.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform plan   # &quot;Changes to Outputs&quot; lists it</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">terraform apply (or apply -refresh-only, which saves outputs without changing resources).</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">You are reading another workspace or backend than the one that was applied.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform workspace show   # not the workspace you expect
+terraform state list | head   # empty: wrong state</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">terraform workspace select &lt;name&gt;, or init with the right backend.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Apply after adding outputs</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/outputmissing">No outputs found</a>, then take <a href="./#path">Level 02 · Inputs and outputs</a>. <a href="./#fix/no-outputs">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="fmt-check">
+      <h2>terraform fmt -check exits with code 3</h2>
+      <pre class="err"><code>terraform fmt -check -recursive
+main.tf
+Error: Process completed with exit code 3.</code></pre>
+      <h3>What it means</h3>
+      <p>terraform fmt -check lists files that are not in canonical style and exits with code 3, which fails the CI step. It changes nothing.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">Hand-indented code or misaligned = signs.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform fmt -check -diff -recursive   # the exact changes it wants</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">terraform fmt -recursive and commit.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">CI runs a different Terraform version, whose formatting rules can differ slightly, so files formatted locally still fail.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform version   # compare with terraform_version in the workflow</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Pin the same version in .terraform-version and setup-terraform.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Format on save, or a pre-commit hook</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/fmtcheck">CI fails on terraform fmt</a>, then take <a href="./#path">Level 14 · Terraform in CI/CD</a>. <a href="./#fix/fmt-check">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="state-lock">
+      <h2>Error acquiring the state lock</h2>
+      <pre class="err"><code>Error: Error acquiring the state lock
+
+Error message: ConditionalCheckFailedException: The conditional request failed
+Lock Info:
+  ID:        b7d1e9a2-5c3f-4e8b-a1d6-0f2c9e4b7a35
+  Operation: OperationTypeApply
+  Who:       runner@fv-az1279-614</code></pre>
+      <h3>What it means</h3>
+      <p>Before changing state, Terraform takes a lock so two runs cannot write at once. It could not. If the message prints Lock Info, another run holds the lock, and Who, Operation and Created say which. If there is no Lock Info, the lock call itself failed. With DynamoDB locking a held lock shows ConditionalCheckFailedException; with S3 native locking (use_lockfile) it shows PreconditionFailed (412).</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">A colleague or pipeline is applying right now and holds the lock legitimately.</p>
+          <p class="cause-label">Check</p>
+          <pre><code># Read Who and Created in Lock Info, then look for that job or person
+gh run list --status in_progress   # a running workflow matches Who</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Wait for it to finish. Use -lock-timeout=5m in CI so jobs wait instead of failing.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">A CI job was killed mid-apply (runner recycled, timeout, Ctrl+C) and never released its lock.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws dynamodb get-item --table-name tf-locks --key '{&quot;LockID&quot;:{&quot;S&quot;:&quot;&lt;bucket&gt;/&lt;key&gt;&quot;}}'   # DynamoDB: the item exists, Info matches Lock Info
+aws s3api head-object --bucket &lt;bucket&gt; --key &lt;key&gt;.tflock   # use_lockfile (Terraform 1.10+, OpenTofu 1.10+): the lock object exists</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Once you are sure the owner is gone: terraform force-unlock &lt;LOCK_ID&gt; (works for both lock types). Never use -lock=false to get past it.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">Two configurations or workspaces share one bucket and key, so they share a lock (and a state).</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -rn -A4 'backend &quot;s3&quot;' --include='*.tf' .   # the same key in two places</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Give each configuration its own key, and move state with init -migrate-state.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">No Lock Info: the role cannot write the lock (dynamodb:PutItem on the table, or s3:PutObject on &lt;key&gt;.tflock), or dynamodb_table names a table that does not exist.</p>
+          <p class="cause-label">Check</p>
+          <pre><code># The Error message line shows AccessDenied, AccessDeniedException or ResourceNotFoundException
+aws dynamodb describe-table --table-name tf-locks --query Table.TableStatus   # ResourceNotFoundException: no table</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Grant the lock actions on that table or key to the role Terraform runs as, or fix dynamodb_table. On Terraform 1.11+ or OpenTofu 1.10+ prefer use_lockfile; Terraform deprecates dynamodb_table from 1.11.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Let CI jobs finish or time out cleanly, and run one apply per state at a time (a CI concurrency group)</li><li>Use -lock-timeout=5m in CI rather than -lock=false</li><li>Prefer use_lockfile on Terraform 1.11+ or OpenTofu 1.10+; Terraform deprecates dynamodb_table from 1.11</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/lockstuck">State lock stuck after a crashed CI job</a>, then take <a href="./#path">Level 13 · Shared state</a>. <a href="./#fix/state-lock">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="backend-init">
+      <h2>Backend initialization required</h2>
+      <pre class="err"><code>Error: Backend initialization required, please run &quot;terraform init&quot;
+
+Reason: Initial configuration of the requested backend &quot;s3&quot;</code></pre>
+      <h3>What it means</h3>
+      <p>The backend block (where state lives) differs from what this directory was initialised with, recorded in .terraform/terraform.tfstate. The Reason line says how: initial configuration, changed, or unset.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">A fresh checkout, or the backend block was added: this directory was never initialised with it.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>ls .terraform/terraform.tfstate 2&gt;/dev/null   # missing: never initialised</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">terraform init.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The backend block or -backend-config values changed since the last init, so Terraform must decide whether to move state.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>git diff -- '*.tf'   # the backend block changed
+jq '.backend.type, (.backend.config | {bucket, key, region})' .terraform/terraform.tfstate   # what was used last; print only these fields, the file can hold credentials</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">terraform init -migrate-state to copy existing state to the new place; -reconfigure only when no state should move.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">TF_DATA_DIR, or a CI cache restored to another path, points at a .terraform from another configuration.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>echo &quot;$TF_DATA_DIR&quot;   # set to a shared or cached path</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Use one data directory per configuration, or run init in each job.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Change backends in a dedicated change with a migration plan</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/backendmigrate">Move state to an S3 backend</a>, <a href="./#play/nolock">Backend without locking</a>, then take <a href="./#path">Level 13 · Shared state</a>. <a href="./#fix/backend-init">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="backend-changed">
+      <h2>Backend configuration changed</h2>
+      <pre class="err"><code>Error: Backend configuration changed
+
+A change in the backend configuration has been detected, which may require
+migrating existing state.</code></pre>
+      <h3>What it means</h3>
+      <p>terraform init noticed the backend settings differ from the last init and needs you to say whether state should move.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">The bucket or key changed: state must be copied to the new place.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>git diff -- versions.tf   # bucket or key differs
+jq '.backend.config | {bucket, key, region}' .terraform/terraform.tfstate   # the old values</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">terraform init -migrate-state, then check terraform state list shows everything.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">Only locking or other settings changed (dynamodb_table, use_lockfile, encrypt): the state stays where it is.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>git diff -- versions.tf   # bucket and key unchanged</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">terraform init -reconfigure.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">A different -backend-config file than last time (another environment).</p>
+          <p class="cause-label">Check</p>
+          <pre><code>history | grep backend-config | tail -3   # the file used last</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Use a separate checkout or data directory per environment, and pass the right file.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Review backend diffs carefully</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/nolock">Backend without locking</a>, then take <a href="./#path">Level 13 · Shared state</a>. <a href="./#fix/backend-changed">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="backend-bucket">
+      <h2>S3 bucket does not exist (backend)</h2>
+      <pre class="err"><code>Error: Failed to get existing workspaces: S3 bucket &quot;nimbus-tf-state&quot; does not exist.</code></pre>
+      <h3>What it means</h3>
+      <p>S3 says no bucket by that name exists, in any account. A bucket that exists in another account answers 403 AccessDenied instead, so this is the name, not your permissions.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">A typo in the bucket name.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws s3api head-bucket --bucket nimbus-tf-state   # 404: no such bucket anywhere; 403: it exists and the problem is elsewhere</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Fix the name, then terraform init.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The -backend-config file or partial configuration for another environment or account was used.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -n -A8 'backend &quot;s3&quot;' *.tf   # bucket, region, profile, assume_role
+aws sts get-caller-identity   # the account you meant?</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Pass the right -backend-config file, then terraform init -reconfigure.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The bucket was never created in this account (the bootstrap step was skipped), or was deleted.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws s3api list-buckets --query &quot;Buckets[?contains(Name,'tf-state')].Name&quot;   # nothing similar</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Create it from its bootstrap configuration, with versioning on and public access blocked. Never create an empty bucket just to make the error go away if state should exist: you would start from empty state.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Never create a new bucket to make the error go away: you would start from empty state</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/backendbucket">Backend bucket does not exist</a>, then take <a href="./#path">Level 13 · Shared state</a>. <a href="./#fix/backend-bucket">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="stale-plan">
+      <h2>Saved plan is stale</h2>
+      <pre class="err"><code>Error: Saved plan is stale
+
+The given plan file can no longer be applied because the state was changed
+by another operation after the plan was created.</code></pre>
+      <h3>What it means</h3>
+      <p>A saved plan file records the state it was made from. The state has changed since (its serial moved on), so applying the old plan could undo someone else's work.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">Another apply ran between your plan and your apply.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform show tfplan | head   # the plan you are trying to apply
+terraform state pull | jq .serial   # higher than when you planned</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Plan again with -out, review it, and apply that file.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">In CI, plan and apply run in different jobs and something applied in between.</p>
+          <p class="cause-label">Check</p>
+          <pre><code># the workflow's history shows another apply between the two jobs</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Serialise applies per state (a concurrency group) and plan close to apply.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Plan and apply in one pipeline run</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/staleplan">Saved plan is stale</a>, then take <a href="./#path">Level 14 · Terraform in CI/CD</a>. <a href="./#fix/stale-plan">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="import-missing">
+      <h2>Cannot import non-existent remote object</h2>
+      <pre class="err"><code>Error: Cannot import non-existent remote object
+
+While attempting to import an existing object to &quot;aws_s3_bucket.assets&quot;,
+the provider detected that no object exists with the given id.</code></pre>
+      <h3>What it means</h3>
+      <p>Terraform asked the provider to read the object with the ID you gave, and the provider found nothing with that ID in the account and region it uses.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">The ID is in the wrong format for this resource type. Each type documents its own import ID.</p>
+          <p class="cause-label">Check</p>
+          <pre><code># Read the Import section of the resource's docs: a bucket name, an ARN, or an id like sg-0a1b2c3d</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Use the documented ID format.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The object is in another region or account than the provider uses.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws sts get-caller-identity   # the account
+grep -n region *.tf   # the provider's region, which may differ from your CLI's</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Import with the provider alias or profile for the right account and region.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Prefer import blocks, reviewed in a plan</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/import">Importing an existing bucket</a>, then take <a href="./#path">Level 08 · Reading what exists</a>. <a href="./#fix/import-missing">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="already-managed">
+      <h2>Resource already managed by Terraform</h2>
+      <pre class="err"><code>Error: Resource already managed by Terraform
+
+Terraform is already managing a remote object for aws_s3_bucket.assets.</code></pre>
+      <h3>What it means</h3>
+      <p>The address you are importing into already has an object in state, so Terraform will not attach a second one.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">The import ran twice, or the object was already imported by an import block.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform state show aws_s3_bucket.assets   # it is there, with the same ID</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Nothing to do; remove the duplicate import.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The address is wrong: you meant another resource name, and this one holds a different object.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform state show aws_s3_bucket.assets | grep -m1 id   # a different ID</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Import into the right address. Use terraform state rm only if state is truly wrong.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Check terraform state list before importing</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/import">Importing an existing bucket</a>, then take <a href="./#path">Level 08 · Reading what exists</a>. <a href="./#fix/already-managed">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="workspace-missing">
+      <h2>Workspace doesn't exist</h2>
+      <pre class="err"><code>Workspace &quot;staging&quot; doesn't exist.
+
+You can create this workspace with the &quot;new&quot; subcommand
+or include the &quot;-or-create&quot; flag with the &quot;select&quot; subcommand.</code></pre>
+      <h3>What it means</h3>
+      <p>No state exists under that workspace name in this backend, so Terraform will not switch to it.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">A typo, or the workspace was never created.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform workspace list   # the names that exist</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Select an existing one, or create it on purpose with terraform workspace new.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">TF_WORKSPACE is set (often in CI) to a name that has no state yet.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>echo &quot;${TF_WORKSPACE:-not set}&quot;   # a name missing from terraform workspace list</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Fix or unset TF_WORKSPACE, or create the workspace in a deliberate step.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">A different backend, or workspace_key_prefix changed, so existing workspaces are looked for elsewhere.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -n workspace_key_prefix *.tf   # changed in git diff?</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Restore the old prefix, or migrate state to the new one.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Show the workspace in your prompt</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/workspace">Wrong workspace selected</a>, then take <a href="./#path">Level 13 · Shared state</a>. <a href="./#fix/workspace-missing">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="forces-replacement">
+      <h2>Plan shows -/+ … # forces replacement</h2>
+      <pre class="err"><code>-/+ resource &quot;aws_db_instance&quot; &quot;orders&quot; {
+      ~ identifier = &quot;orders-db&quot; -&gt; &quot;orders-db-prod&quot; # forces replacement</code></pre>
+      <h3>What it means</h3>
+      <p>-/+ means Terraform will destroy the object and create a new one. &quot;# forces replacement&quot; marks the argument that cannot change in place; for a database or a disk, that means its data goes with it.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">An argument the API cannot change in place was edited: an identifier, name, availability zone, AMI or user_data.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform plan | grep -B3 'forces replacement'   # the argument and its old and new value</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Revert the argument. If the change is needed, plan a migration (snapshot, then create_before_destroy where the name allows it).</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The value became unknown at plan time, often because depends_on on a module defers a data source, so Terraform must assume it changed.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform plan | grep 'known after apply' | grep 'forces replacement'   # the replaced argument is unknown, not changed
+terraform plan | grep 'read during apply'   # a deferred data source</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Remove the depends_on and pass real references instead.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>lifecycle { prevent_destroy = true } and deletion_protection on stateful resources</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/dbreplace">A rename that replaces the database</a>, <a href="./#play/cbd">DependencyViolation on replace</a>, <a href="./#play/dependson">depends_on replaces the app server</a>, then take <a href="./#path">Level 05 · Reading a plan</a>. <a href="./#fix/forces-replacement">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="prevent-destroy">
+      <h2>Instance cannot be destroyed</h2>
+      <pre class="err"><code>Error: Instance cannot be destroyed
+
+Resource aws_db_instance.orders has lifecycle.prevent_destroy set, but the
+plan calls for this resource to be destroyed.</code></pre>
+      <h3>What it means</h3>
+      <p>Your guard worked: the plan would destroy a resource that has lifecycle { prevent_destroy = true }, so Terraform refuses the whole plan. The guard lives in the resource block, so deleting the block removes it too, and Terraform then destroys the object without this error.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">A change forces replacement, which includes a destroy.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform plan | grep -B3 'forces replacement'   # the argument that triggered it</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Undo that change.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">terraform destroy, or plan -destroy, includes the protected resource.</p>
+          <p class="cause-label">Check</p>
+          <pre><code># the command you ran was destroy or plan -destroy</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">For a deliberate, reviewed teardown only: remove prevent_destroy, apply, then destroy.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Keep prevent_destroy on data stores, with deletion_protection on the AWS side, which still holds when the block is deleted</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/dbreplace">A rename that replaces the database</a>, then take <a href="./#path">Level 06 · Lifecycle rules</a>. <a href="./#fix/prevent-destroy">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="drift">
+      <h2>Objects have changed outside of Terraform</h2>
+      <pre class="err"><code>Note: Objects have changed outside of Terraform
+
+Terraform detected the following changes made outside of Terraform since the
+last &quot;terraform apply&quot;</code></pre>
+      <h3>What it means</h3>
+      <p>Before planning, Terraform refreshed state from the real objects and found differences. These are listed first; the plan below will undo them unless your code matches the change.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">Someone edited the object in the console or CLI.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform plan -refresh-only   # exactly what changed outside Terraform</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Unwanted change: apply to put it back. Wanted change: update the code to match.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">Another system owns that attribute, such as an autoscaler setting desired_capacity.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform plan -refresh-only   # the same attribute changes every time</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">lifecycle { ignore_changes = [desired_capacity] }, so only one owner manages it.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Read-only console access; one owner per attribute</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/drift">Drift from a console change</a>, <a href="./#play/ignorechanges">Every apply resets the autoscaler</a>, then take <a href="./#path">Level 12 · Drift</a>. <a href="./#fix/drift">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="count-shift">
+      <h2>Removing one list item changes or destroys others</h2>
+      <pre class="err"><code>  # aws_instance.runner[0] will be updated in-place
+  # aws_instance.runner[2] will be destroyed
+  # (because index [2] is out of range for count)</code></pre>
+      <h3>What it means</h3>
+      <p>count addresses instances by position ([0], [1], [2]). Removing an item from the middle of the list shifts every index after it, so Terraform updates the later instances and destroys the last one.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">count = length(list) is used for named things, and an item was removed or reordered.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform state list | grep runner   # instances by number
+terraform plan   # in-place updates plus a destroy at the end</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Switch to for_each keyed by name, and move each instance with moved blocks (from = aws_instance.runner[0], to = aws_instance.runner[&quot;a&quot;]).</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>for_each for anything with an identity</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/countshift">count deletes the wrong runner</a>, then take <a href="./#path">Level 07 · Many of a kind</a>. <a href="./#fix/count-shift">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="renamed-resource">
+      <h2>Renamed resource plans destroy and create</h2>
+      <pre class="err"><code>  # aws_instance.web will be destroyed
+  # (because aws_instance.web is not in configuration)
+  # aws_instance.app will be created</code></pre>
+      <h3>What it means</h3>
+      <p>Terraform tracks objects by address (type.name). The old address is gone from the code, so its object is planned for destruction, and the new address is planned as a new object.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">The resource was renamed.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform plan   # one destroy and one create of the same type</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Add moved { from = aws_instance.web  to = aws_instance.app } and plan again: it should show no changes.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The resource was moved into (or out of) a module, which changes its address.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform state list | grep web   # the old address, without module.</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">moved { from = aws_instance.web  to = module.app.aws_instance.web }.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Add moved blocks in the same pull request as the rename</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/moved">Moved block after a rename</a>, then take <a href="./#path">Level 11 · Refactoring safely</a>. <a href="./#fix/renamed-resource">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="known-after-apply">
+      <h2>Data source read during apply causes replacement</h2>
+      <pre class="err"><code>  # module.app.data.aws_ami.base will be read during apply
+  # (depends on a resource or a module with changes pending)</code></pre>
+      <h3>What it means</h3>
+      <p>A data source will be read during apply instead of plan, so its results are unknown now. Anything built from them shows as known after apply, and can force replacements.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">depends_on on a module or data source makes Terraform wait for every pending change in it before reading.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -rn depends_on *.tf   # depends_on = [module.x]</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Remove depends_on and pass real values by reference. Keep depends_on for hidden dependencies only.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The data source's arguments reference a resource that changes in this plan.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform plan | grep -A3 'read during apply'   # the argument comes from a changing resource</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Reference a stable value instead, such as a name written in code.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Use depends_on only for hidden dependencies</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/dependson">depends_on replaces the app server</a>, then take <a href="./#path">Level 09 · Modules</a>. <a href="./#fix/known-after-apply">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="targeting">
+      <h2>Resource targeting is in effect</h2>
+      <pre class="err"><code>Warning: Resource targeting is in effect
+
+You are creating a plan with the -target option, which means that the
+result of this plan may not represent all of the changes requested</code></pre>
+      <h3>What it means</h3>
+      <p>-target planned only the named resources and their dependencies. Everything else in the configuration waits silently, so state and code drift apart.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">-target was used to ship one change quickly.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform plan   # without -target, to see what else is pending</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Plan and apply without -target. Keep -target for recovery from a broken apply.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Reserve -target for recovery</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/target">-target left changes behind</a>, then take <a href="./#path">Level 14 · Terraform in CI/CD</a>. <a href="./#fix/targeting">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="dependency-violation">
+      <h2>DependencyViolation when deleting a security group</h2>
+      <pre class="err"><code>Error: deleting Security Group (sg-0a1b2c3d4e5f60718): DependencyViolation: resource sg-0a1b2c3d4e5f60718 has a dependent object</code></pre>
+      <h3>What it means</h3>
+      <p>AWS will not delete a security group while something still uses it: an instance, a network interface (ENI) or another group's rule. Terraform destroys before it creates by default, so replacing a group in use hits this.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">Terraform is replacing a group that instances still use.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform plan | grep -B2 'aws_security_group'   # -/+ on the group</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">lifecycle { create_before_destroy = true } with name_prefix, so the new group exists before the old one goes.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">Leftover network interfaces, often from Lambda or load balancers, still use the group.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws ec2 describe-network-interfaces --filters Name=group-id,Values=&lt;sg&gt; --query 'NetworkInterfaces[].[NetworkInterfaceId,Description]'   # what still uses it</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Remove those users first. ENIs that Lambda created are released by AWS some time after the function stops using them.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">Something outside this configuration uses it: another stack's instance, or another group's rule.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws ec2 describe-security-groups --filters Name=ip-permission.group-id,Values=&lt;sg&gt; --query 'SecurityGroups[].GroupId'   # groups whose rules point at it</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Change or remove those references, in their own configuration.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Use name_prefix and create_before_destroy for security groups</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/cbd">DependencyViolation on replace</a>, then take <a href="./#path">Level 06 · Lifecycle rules</a>. <a href="./#fix/dependency-violation">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="duplicate-group">
+      <h2>InvalidGroup.Duplicate</h2>
+      <pre class="err"><code>Error: creating Security Group (web): InvalidGroup.Duplicate: The security group 'web' already exists for VPC 'vpc-0a1b2c3d4e5f60718'</code></pre>
+      <h3>What it means</h3>
+      <p>Security group names must be unique within a VPC, and a group with this name already exists there.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">create_before_destroy with a fixed name: the new group is created while the old one with the same name still exists.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -n -B2 -A4 'create_before_destroy' *.tf   # on a group with name =, not name_prefix</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Use name_prefix instead of name.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">A hand-made group, or one from another configuration, has the same name.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws ec2 describe-security-groups --filters Name=group-name,Values=web Name=vpc-id,Values=&lt;vpc&gt; --query 'SecurityGroups[].[GroupId,Tags]'   # who owns it</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Import it if this configuration should own it, or choose another name.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>name_prefix for replaceable resources</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/cbd">DependencyViolation on replace</a>, then take <a href="./#path">Level 06 · Lifecycle rules</a>. <a href="./#fix/duplicate-group">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="bucket-exists">
+      <h2>BucketAlreadyOwnedByYou / BucketAlreadyExists</h2>
+      <pre class="err"><code>Error: creating S3 Bucket (nimbus-assets-2026): BucketAlreadyOwnedByYou: Your previous request to create the named bucket succeeded and you already own it.</code></pre>
+      <h3>What it means</h3>
+      <p>S3 bucket names are global. BucketAlreadyOwnedByYou means your account already has it; BucketAlreadyExists means another account does.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">BucketAlreadyOwnedByYou: the bucket was made by hand or by another configuration, or state was lost or not migrated.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform state list | grep aws_s3_bucket   # not in this state
+aws s3api get-bucket-tagging --bucket nimbus-assets-2026   # tags may say which stack made it</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Import it with an import block, or fix the state (restore or migrate) if it should already be there.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">BucketAlreadyExists: someone else owns the name.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws s3api head-bucket --bucket nimbus-assets-2026   # 403: exists, not yours</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Choose another name, for example with the account ID or a random suffix.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Import blocks for existing objects; keep state safe</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/import">Importing an existing bucket</a>, <a href="./#play/backendmigrate">Move state to an S3 backend</a>, then take <a href="./#path">Level 08 · Reading what exists</a>. <a href="./#fix/bucket-exists">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="bucket-not-empty">
+      <h2>BucketNotEmpty</h2>
+      <pre class="err"><code>Error: deleting S3 Bucket (nimbus-archive-2019): BucketNotEmpty: The bucket you tried to delete is not empty</code></pre>
+      <h3>What it means</h3>
+      <p>S3 refuses to delete a bucket that still holds objects, object versions or delete markers, unless force_destroy is set.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">The bucket holds data, and the plan removes or destroys it.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws s3 ls s3://&lt;bucket&gt; --recursive --summarize | tail -2   # Total Objects above 0</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">If the data must stay: a removed block with lifecycle { destroy = false }, or terraform state rm. Only empty it if you mean to delete the data.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">Versioning: old versions and delete markers remain after the current objects are gone, so aws s3 ls shows nothing.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws s3api list-object-versions --bucket &lt;bucket&gt; --max-items 5   # Versions or DeleteMarkers listed</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Decide as above; emptying a versioned bucket means deleting every version.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Avoid force_destroy on buckets that hold data</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/removed">Stop managing without destroying</a>, then take <a href="./#path">Level 11 · Refactoring safely</a>. <a href="./#fix/bucket-not-empty">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="deletion-protection">
+      <h2>Cannot delete protected DB Instance</h2>
+      <pre class="err"><code>Error: deleting RDS DB Instance (loadtest-db): InvalidParameterCombination: Cannot delete protected DB Instance, please disable deletion protection and try again.</code></pre>
+      <h3>What it means</h3>
+      <p>deletion_protection is on for this database, so AWS refuses the delete. Terraform's state still has the database.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">terraform destroy, or a change that replaces the database, ran against a protected instance.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws rds describe-db-instances --db-instance-identifier loadtest-db --query 'DBInstances[0].DeletionProtection'   # true</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">For a deliberate teardown: set deletion_protection = false, apply, then destroy. Never terraform state rm it to get around the protection.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Keep it on in production; never state rm to get around it</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/teardown">Destroy stops at the database</a>, then take <a href="./#path">Level 06 · Lifecycle rules</a>. <a href="./#fix/deletion-protection">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="acl-not-supported">
+      <h2>AccessControlListNotSupported</h2>
+      <pre class="err"><code>Error: creating S3 Bucket ACL (nimbus-partner-reports,public-read): AccessControlListNotSupported: The bucket does not allow ACLs</code></pre>
+      <h3>What it means</h3>
+      <p>New S3 buckets have Object Ownership set to bucket owner enforced, which turns ACLs off. Any ACL other than private is rejected.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">Code from an older tutorial sets acl = &quot;public-read&quot; or an aws_s3_bucket_acl resource.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws s3api get-bucket-ownership-controls --bucket &lt;bucket&gt;   # BucketOwnerEnforced</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Remove the ACL. Grant access with a bucket policy, CloudFront, or presigned URLs, and keep a public access block.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Public access block on every bucket</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/publicbucket">Public bucket ACL rejected</a>, then take <a href="./#path">Level 15 · Secure by default</a>. <a href="./#fix/acl-not-supported">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="viewer-certificate">
+      <h2>InvalidViewerCertificate (CloudFront)</h2>
+      <pre class="err"><code>Error: creating CloudFront Distribution: InvalidViewerCertificate: The specified SSL certificate doesn't exist, isn't in us-east-1 region, isn't valid, or doesn't include a valid certificate chain.</code></pre>
+      <h3>What it means</h3>
+      <p>CloudFront only accepts ACM certificates from us-east-1, and only once they are issued.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">The certificate was created with the default regional provider, in another region.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform state show aws_acm_certificate.&lt;name&gt; | grep arn   # arn:aws:acm:eu-west-1:...</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Create it with an aliased us-east-1 provider (provider = aws.us_east_1).</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The certificate is still pending DNS validation.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws acm describe-certificate --region us-east-1 --certificate-arn &lt;arn&gt; --query Certificate.Status   # PENDING_VALIDATION, not ISSUED</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Reference aws_acm_certificate_validation.&lt;name&gt;.certificate_arn, so the distribution waits for validation.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>One aliased provider per extra region, passed explicitly</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/provalias">Certificate in the wrong region</a>, then take <a href="./#path">Level 10 · Providers and versions</a>. <a href="./#fix/viewer-certificate">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="data-not-found">
+      <h2>no matching EC2 VPC found</h2>
+      <pre class="err"><code>Error: no matching EC2 VPC found</code></pre>
+      <h3>What it means</h3>
+      <p>A data source's filters matched nothing in the account and region the provider uses. (A different message means more than one matched.)</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">The tag values differ in this environment.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws ec2 describe-vpcs --region &lt;provider region&gt; --filters Name=tag:Name,Values=&lt;name&gt; --query 'Vpcs[].VpcId'   # empty: the filter matches nothing</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Match the real tags, and narrow filters until exactly one object matches.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The provider uses another region or account than you expect.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws sts get-caller-identity   # the account
+grep -n region *.tf   # the provider's region</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Run with the right profile, or use the provider alias for that region.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Tag consistently from code</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/datanotfound">Data source not found</a>, then take <a href="./#path">Level 08 · Reading what exists</a>. <a href="./#fix/data-not-found">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="throttling">
+      <h2>RequestLimitExceeded or Rate exceeded during apply</h2>
+      <pre class="err"><code>Error: creating EC2 Instance: operation error EC2: RunInstances, exceeded maximum number of attempts, 1, https response error StatusCode: 503, RequestID: ..., api error RequestLimitExceeded: Request limit exceeded.</code></pre>
+      <h3>What it means</h3>
+      <p>AWS throttled the API calls (RequestLimitExceeded, Throttling) and the provider gave up retrying. Part of the apply succeeded and is in state; the rest is still to do.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">max_retries is set very low in the provider block, so the provider gives up at once (&quot;exceeded maximum number of attempts, 1&quot;).</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -n max_retries *.tf   # max_retries = 1</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Remove max_retries (the default retries with backoff) or raise it.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">A very large apply at the default -parallelism=10 calls the same API too fast.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform state list | wc -l   # thousands of resources in one state</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">terraform apply -parallelism=3 for very large changes, and split very large states.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">Other tools are using the same account's API quota at the same time.</p>
+          <p class="cause-label">Check</p>
+          <pre><code># CloudTrail or the CI history shows other jobs running then</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Spread scheduled pipelines over time, then run apply again: completed resources are already in state.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Keep provider retries at their default</li><li>Split very large states</li><li>Spread scheduled pipelines over time</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/throttling">API rate limit during apply</a>, then take <a href="./#path">Level 10 · Providers and versions</a>. <a href="./#fix/throttling">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="create-timeout">
+      <h2>timeout while waiting for state to become 'available'</h2>
+      <pre class="err"><code>Error: waiting for RDS DB Instance (warehouse-db) create: timeout while waiting for state to become 'available' (last state: 'creating', timeout: 40m0s)</code></pre>
+      <h3>What it means</h3>
+      <p>The API accepted the create, but the object was not ready within the provider's wait time (40m by default for an RDS instance). Terraform marks it tainted in state, so the next apply would replace it.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">The create is slow by nature: a restore from a large snapshot, a large Multi-AZ instance, encryption of large volumes.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws rds describe-db-instances --db-instance-identifier warehouse-db --query 'DBInstances[0].DBInstanceStatus'   # available now
+terraform state show aws_db_instance.warehouse | head -3   # tainted</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">If it is healthy now: terraform untaint aws_db_instance.warehouse, and add timeouts { create = &quot;120m&quot; } for next time.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The create really failed or is stuck (a bad parameter group, a service incident).</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws rds describe-events --source-type db-instance --source-identifier warehouse-db   # the failure reason</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Let the next apply replace it after fixing the cause, reading that plan first.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Set timeouts on slow resources</li><li>Read plans after a failed apply before applying again</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/timeouts">Timeout leaves a tainted database</a>, then take <a href="./#path">Level 05 · Reading a plan</a>. <a href="./#fix/create-timeout">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="tainted">
+      <h2>Plan says the resource is tainted, so must be replaced</h2>
+      <pre class="err"><code>  # aws_db_instance.warehouse is tainted, so must be replaced
+-/+ resource &quot;aws_db_instance&quot; &quot;warehouse&quot; {</code></pre>
+      <h3>What it means</h3>
+      <p>State marks the object as not fully created (a failed or timed-out create, a failed provisioner, or terraform taint), so the next apply destroys it and creates a new one.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">The create timed out, but the object came up fine later.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform state show aws_db_instance.warehouse | head -3   # tainted
+aws rds describe-db-instances --db-instance-identifier warehouse-db --query 'DBInstances[0].DBInstanceStatus'   # available</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">terraform untaint aws_db_instance.warehouse, then plan: it should not replace it.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">A provisioner failed, or the object really is broken.</p>
+          <p class="cause-label">Check</p>
+          <pre><code># the earlier apply's output shows the provisioner or create error</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Let the replacement happen, ideally with terraform apply -replace=&lt;addr&gt; so it is explicit.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">Someone ran terraform taint.</p>
+          <p class="cause-label">Check</p>
+          <pre><code># the CI or shell history shows terraform taint</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">If it was a mistake: terraform untaint &lt;addr&gt;.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Timeouts that fit the resource</li><li>Avoid provisioners</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/timeouts">Timeout leaves a tainted database</a>, <a href="./#play/taint">Replace a broken instance</a>, then take <a href="./#path">Level 05 · Reading a plan</a>. <a href="./#fix/tainted">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="empty-state">
+      <h2>Plan wants to create everything that already exists</h2>
+      <pre class="err"><code>Plan: 2 to add, 0 to change, 0 to destroy.
+(every resource shows &quot;will be created&quot;, but they all exist)</code></pre>
+      <h3>What it means</h3>
+      <p>Terraform plans to create objects that already exist, which means it is reading an empty or different state: the wrong backend, bucket, key or workspace, or the state was overwritten.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">The wrong workspace or backend key.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform workspace show   # not the one you expect
+jq '.backend.config | {bucket, key}' .terraform/terraform.tfstate   # not the key you expect</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Select the right workspace or init with the right backend. Do not apply.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">init -reconfigure was used instead of -migrate-state, so the new backend started empty.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform state list   # empty
+aws s3 ls s3://&lt;old-bucket&gt;/&lt;key&gt;   # the old state is still there</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">terraform init -migrate-state from the old backend.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The state was overwritten, for example by state push -force of an empty file.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws s3api list-object-versions --bucket &lt;bucket&gt; --prefix &lt;key&gt;   # an older, larger version</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Download the last good version (aws s3api get-object --bucket &lt;bucket&gt; --key &lt;key&gt; --version-id &lt;id&gt; recovered.tfstate), check it, then terraform state push -force recovered.tfstate.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Versioning on the state bucket</li><li>Never apply a plan that creates things you know exist</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/staterecover">Restore an overwritten state</a>, <a href="./#play/backendmigrate">Move state to an S3 backend</a>, <a href="./#play/backendbucket">Backend bucket does not exist</a>, then take <a href="./#path">Level 13 · Shared state</a>. <a href="./#fix/empty-state">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="state-push-serial">
+      <h2>cannot import state with serial … over newer state</h2>
+      <pre class="err"><code>Failed to write state: cannot import state with serial 2 over newer state with serial 3</code></pre>
+      <h3>What it means</h3>
+      <p>terraform state push refuses to replace state with a lower serial (an older write) or a different lineage (another state's history), so you cannot overwrite newer work by accident.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">You are restoring an older version on purpose.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform state pull | jq '{serial, lineage}'   # the current state
+jq '{serial, lineage}' &lt;file&gt;   # same lineage, lower serial</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">After checking the file is the one you want, and keeping a backup of the current state: terraform state push -force &lt;file&gt;.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The file comes from another configuration or workspace.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>jq '{serial, lineage}' &lt;file&gt;   # a different lineage</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Find the right file. Do not force it.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Use state push only for recovery, with a backup of the current state</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/staterecover">Restore an overwritten state</a>, then take <a href="./#path">Level 13 · Shared state</a>. <a href="./#fix/state-push-serial">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="deprecated-argument">
+      <h2>Warning: Argument is deprecated</h2>
+      <pre class="err"><code>Warning: Argument is deprecated
+
+  with aws_s3_bucket.reports,
+  on main.tf line 3, in resource &quot;aws_s3_bucket&quot; &quot;reports&quot;:
+   3:   acl    = &quot;private&quot;
+
+Use the aws_s3_bucket_acl resource instead</code></pre>
+      <h3>What it means</h3>
+      <p>This is a warning, not an error: the argument still works with your provider version, but will be removed in a later major version. The line after &quot;Use&quot; names the replacement.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">The code was written for an older provider, for example inline acl, versioning or lifecycle_rule on aws_s3_bucket, which moved to separate resources in AWS provider 4.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform validate   # lists every deprecated argument and where it is
+terraform version   # the provider version, to read the right upgrade guide</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Move each one to the replacement resource or argument, and check the plan shows no replacement of the bucket.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Fix deprecations before each provider major upgrade</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/awsv5upgrade">AWS provider major upgrade</a>, then take <a href="./#path">Level 10 · Providers and versions</a>. <a href="./#fix/deprecated-argument">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="test-assertion">
+      <h2>Test assertion failed (terraform test)</h2>
+      <pre class="err"><code>Error: Test assertion failed
+
+  on tests/naming.tftest.hcl line 10, in run &quot;bucket_name_has_environment&quot;:
+  10:     condition     = aws_s3_bucket.logs.bucket == &quot;nimbus-logs-dev&quot;
+
+The logs bucket name must end with the environment.</code></pre>
+      <h3>What it means</h3>
+      <p>terraform test ran a run block and one of its assert conditions was false for the planned (or applied) values. The text at the end is the assertion's error_message.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">A code change broke a convention the test encodes.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform test -verbose   # the planned values the assertion saw
+terraform console   # evaluate the condition</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Fix the code.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The test's variables or expectations no longer match the module.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>git log -p -- tests/   # the test, not the code, changed</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Change the test only when the rule itself changed, in a reviewed change.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Run terraform test in CI on every pull request</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/tftest">terraform test fails</a>, then take <a href="./#path">Level 14 · Terraform in CI/CD</a>. <a href="./#fix/test-assertion">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="perpetual-diff">
+      <h2>The plan always shows the same change</h2>
+      <pre class="err"><code>  # aws_security_group.db will be updated in-place
+  ~ resource &quot;aws_security_group&quot; &quot;db&quot; {
+      - ingress {
+          - from_port   = 9187 -&gt; null</code></pre>
+      <h3>What it means</h3>
+      <p>The same change appears on every plan, even after apply. Either two owners manage the same thing, or a value never matches what the provider reads back.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">Inline security group rules are mixed with separate aws_vpc_security_group_ingress_rule resources on the same group: each apply removes the other's rules.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -rn 'security_group_id' *.tf   # separate rules on a group that also has inline ingress</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Use one style per group: all inline, or all separate rule resources.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">Another system owns the attribute, such as an autoscaler.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform plan -refresh-only   # the attribute changes between runs</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">ignore_changes for that attribute.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">depends_on defers a data source, so its value is unknown on every plan.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform plan | grep 'read during apply'   # a data source deferred on every plan</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Remove the depends_on and pass real references.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Agree on one style per resource type across teams</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/perpetualdiff">A plan that never settles</a>, <a href="./#play/ignorechanges">Every apply resets the autoscaler</a>, <a href="./#play/dependson">depends_on replaces the app server</a>, then take <a href="./#path">Level 12 · Drift</a>. <a href="./#fix/perpetual-diff">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="duplicate-permission">
+      <h2>InvalidPermission.Duplicate</h2>
+      <pre class="err"><code>Error: creating VPC Security Group Ingress Rule: InvalidPermission.Duplicate: the specified rule &quot;peer: 10.0.1.0/24, TCP, from port: 5432, to port: 5432, ALLOW&quot; already exists</code></pre>
+      <h3>What it means</h3>
+      <p>The security group already has exactly this rule, so AWS refuses to add it again.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">Inline rules were moved to separate rule resources without importing the existing rules.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws ec2 describe-security-group-rules --filters Name=group-id,Values=&lt;sg&gt; --query 'SecurityGroupRules[].[SecurityGroupRuleId,FromPort,CidrIpv4]'   # the rule and its sgr- ID</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Import the existing rule by its sgr- ID.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The rule was added by hand in the console.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform state list | grep ingress_rule   # not in state</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Import it, or delete the hand-made rule and let Terraform create it.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Do not mix inline and standalone rules</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/perpetualdiff">A plan that never settles</a>, then take <a href="./#path">Level 12 · Drift</a>. <a href="./#fix/duplicate-permission">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="cli-not-found">
+      <h2>terraform: command not found</h2>
+      <pre class="err"><code>$ terraform init
+bash: terraform: command not found</code></pre>
+      <h3>What it means</h3>
+      <p>The shell looked in every directory on PATH for a program called terraform and found none. Nothing of Terraform ran.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">Terraform was never installed on this machine or CI runner.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>command -v terraform   # no output: not on PATH
+ls /usr/local/bin/terraform ~/.tfenv/bin 2&gt;/dev/null   # nothing in the usual places either</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Install it from the HashiCorp package repository or the release zip into a PATH directory such as /usr/local/bin. In GitHub Actions add hashicorp/setup-terraform before any terraform command.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">It is installed, but in a folder that is not on PATH, or the terminal or CI step did not load the profile that sets PATH.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>echo &quot;$PATH&quot;   # the folder with the binary is not listed</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Add that folder to PATH in your shell profile, open a new terminal, then run terraform version.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">tfenv is installed but no version is selected, so its shim has nothing to run.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>tfenv list   # no version, or none marked with *</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">tfenv install 1.9.8 &amp;&amp; tfenv use 1.9.8 (or the version in .terraform-version).</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The team uses OpenTofu, whose binary is tofu.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>command -v tofu   # found: run tofu instead</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Use tofu, or install the tool the README names.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Pin the version in .terraform-version and install it the same way on laptops and in CI</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/noinit">Forgot terraform init</a>, then take <a href="./#path">Level 00 · init, plan, apply</a>. <a href="./#fix/cli-not-found">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="no-config">
+      <h2>No configuration files</h2>
+      <pre class="err"><code>Error: No configuration files
+
+Plan requires configuration to be present. Planning without a configuration
+would mark everything for destruction, which is normally not what is desired.</code></pre>
+      <h3>What it means</h3>
+      <p>Terraform found no .tf files in the directory it ran in. With existing state, an empty configuration would plan to destroy everything, so it stops.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">The command ran in the repository root instead of the module folder.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>pwd; ls *.tf   # no .tf files here
+git ls-files '*.tf' | head   # where they really are</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">cd into the folder with the .tf files, or run terraform -chdir=envs/prod plan.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">A CI step is missing working-directory or -chdir, so it runs at the checkout root.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -n -B2 -A4 'terraform plan' .github/workflows/*.yml   # no working-directory on the step</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Set working-directory on the step (or defaults.run.working-directory), or use -chdir.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The files have another extension (.tf.txt, .hcl), so Terraform ignores them.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>ls   # main.tf.txt or main.hcl instead of main.tf</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Rename them to .tf.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Use -chdir in scripts and CI so the folder is explicit</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/noinit">Forgot terraform init</a>, then take <a href="./#path">Level 00 · init, plan, apply</a>. <a href="./#fix/no-config">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="module-download">
+      <h2>Failed to download module</h2>
+      <pre class="err"><code>Error: Failed to download module
+
+Could not download module &quot;network&quot; (main.tf:1) source code from
+&quot;git::https://github.com/example/terraform-aws-network.git?ref=v9.9.9&quot;: error downloading ...</code></pre>
+      <h3>What it means</h3>
+      <p>terraform init tried to fetch a module from the address in its source argument and failed. The text after the colon is the underlying git, HTTP or registry error, and it says which part was wrong.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">The ref in ?ref= (a tag or branch) does not exist in that repository.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>git ls-remote --tags https://github.com/example/terraform-aws-network.git | grep v9.9.9   # no output: no such tag</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Point ?ref= at a tag that exists, then terraform init.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The repository is private and this machine or runner has no SSH key or token for it. Git reports this as not found or authentication failed.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>git ls-remote https://github.com/example/terraform-aws-network.git &gt;/dev/null &amp;&amp; echo reachable   # fails here, works on your laptop: credentials</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Give the runner read access with a deploy key, or a token through a git credential helper. Never put a token in the source URL.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">A typo in the source address, or no network route to the Git host or registry from CI.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -rn 'source *=' *.tf   # compare with the repository's real URL
+terraform init   # read the full git error under the message</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Fix the address, or the runner's network access, then terraform init again.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Pin modules to release tags and check them with git ls-remote in review</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/modpin">Unpinned module upgraded itself</a>, then take <a href="./#path">Level 09 · Modules</a>. <a href="./#fix/module-download">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="expired-token">
+      <h2>Security token expired or invalid</h2>
+      <pre class="err"><code>Error: validating provider credentials: retrieving caller identity from STS: operation error STS:
+GetCallerIdentity, https response error StatusCode: 403, api error ExpiredToken: The security token
+included in the request is expired</code></pre>
+      <h3>What it means</h3>
+      <p>The provider found credentials, but AWS STS (the service that checks who you are) rejected them. ExpiredToken means temporary credentials ran out; InvalidClientTokenId means the key is unknown to this account or region.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">The SSO session or assumed-role credentials expired, often during a long apply.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws sts get-caller-identity   # fails with the same ExpiredToken</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">aws sso login --profile &lt;profile&gt;, then run again. In CI set role-duration-seconds longer than the apply takes (up to the role's maximum session duration; a chained role is capped at 1 hour).</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">Old AWS_ACCESS_KEY_ID and AWS_SESSION_TOKEN are exported in the shell. Environment keys come before AWS_PROFILE in the chain, so the stale ones win.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>env | grep -o '^AWS_[A-Z_]*'   # names only: AWS_SESSION_TOKEN present though you use a profile
+aws configure list   # access_key type env, not shared-credentials-file</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN, then run again.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The access key was deactivated or deleted (InvalidClientTokenId), or the call went to an opt-in region the account has not enabled, which answers the same.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws configure list   # the last four characters of the key in use
+aws account list-regions --region-opt-status-contains DISABLED --query 'Regions[].RegionName'   # the provider's region is listed</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Use a valid key or, better, short-lived role credentials; or enable the region, or use another one.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Use short-lived role credentials, not long-lived keys</li><li>Keep one way of passing credentials per environment</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/credentials">No valid credential sources found</a>, then take <a href="./#path">Level 15 · Secure by default</a>. <a href="./#fix/expired-token">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="access-denied">
+      <h2>AccessDenied / UnauthorizedOperation (403)</h2>
+      <pre class="err"><code>Error: creating EC2 Instance: operation error EC2: RunInstances, https response error StatusCode: 403,
+api error UnauthorizedOperation: You are not authorized to perform this operation. User:
+arn:aws:iam::111122223333:user/ci is not authorized to perform: ec2:RunInstances</code></pre>
+      <h3>What it means</h3>
+      <p>AWS knows who you are but no policy allows this action on this resource. The message names the identity (User: arn:...) and the action that was refused.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">Terraform runs as a different identity than you expect: another profile, or the CI role.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws sts get-caller-identity   # compare with the ARN in the error</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Run with the intended profile or role.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The role lacks the action (ec2:RunInstances, s3:CreateBucket, iam:PassRole ...).</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws iam simulate-principal-policy --policy-source-arn &lt;role-arn&gt; --action-names ec2:RunInstances --query 'EvaluationResults[].EvalDecision'   # implicitDeny</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Grant the missing action to that role, scoped to the resources it manages. Not a wildcard, not admin.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">An explicit Deny: a service control policy, a permissions boundary, a resource policy, or a condition such as required tags or region.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws sts decode-authorization-message --encoded-message &lt;message&gt; --query DecodedMessage --output text   # when the error includes an encoded message: shows the Deny and its source</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Meet the condition (add the tags, use the allowed region), or change the SCP or boundary through its owners.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">A KMS key policy does not let the role use the key.</p>
+          <p class="cause-label">Check</p>
+          <pre><code># the error mentions kms:Decrypt, kms:GenerateDataKey or the key ARN</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Add the role to the key policy for the actions it needs.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Give the CI role a reviewed policy in code, and test new resource types in a sandbox account first</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/credentials">No valid credential sources found</a>, then take <a href="./#path">Level 15 · Secure by default</a>. <a href="./#fix/access-denied">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="duplicate-resource">
+      <h2>Duplicate resource configuration</h2>
+      <pre class="err"><code>Error: Duplicate resource &quot;aws_s3_bucket&quot; configuration
+
+A aws_s3_bucket resource named &quot;logs&quot; was already declared at main.tf:30,1-34. Resource names
+must be unique per type in each module.</code></pre>
+      <h3>What it means</h3>
+      <p>Two resource blocks in one module have the same type and name. Terraform reads every .tf file in a folder as one configuration, so they clash even in different files.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">A block was copied into a new file without renaming it, or a merge kept both versions.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -rn 'resource &quot;aws_s3_bucket&quot; &quot;logs&quot;' *.tf   # two hits</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Rename one block, and add a moved block if the renamed one is already in state.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">A backup copy such as main_old.tf sits in the folder and is read too.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>ls *.tf   # main_old.tf or main.tf.bak.tf</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Delete the stray file.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Keep only live .tf files in a module folder</li><li>Run terraform validate in CI</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/unsupported">Unsupported argument</a>, then take <a href="./#path">Level 01 · Speaking HCL</a>. <a href="./#fix/duplicate-resource">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="unknown-function">
+      <h2>Call to unknown function</h2>
+      <pre class="err"><code>Error: Call to unknown function
+
+There is no function named &quot;lenght&quot;.</code></pre>
+      <h3>What it means</h3>
+      <p>The name is not a Terraform built-in function. Terraform has no user-defined functions, so a typo or a name from another language fails here.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">A typo (lenght, tostr, lookUp) or a name from another language (len, str).</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform console   # try the expression with the right name</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Use the real name: length(), tostring(), lookup().</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">A function newer than this Terraform, or a provider-defined function (provider::aws::arn_parse) on Terraform older than 1.8 or without that provider in required_providers.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform version   # older than the docs you read</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Upgrade Terraform (and declare the provider), or use an older equivalent.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Run terraform validate before committing</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/unsupported">Unsupported argument</a>, then take <a href="./#path">Level 01 · Speaking HCL</a>. <a href="./#fix/unknown-function">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="argument-required">
+      <h2>Argument or block definition required</h2>
+      <pre class="err"><code>Error: Argument or block definition required
+
+An argument or block definition is required here.</code></pre>
+      <h3>What it means</h3>
+      <p>Each line in a block body must start an argument (name = value) or a nested block. The line shown starts with something else.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">A quoted key written straight into a resource, such as &quot;Name&quot; = &quot;web&quot;, instead of inside a map such as tags = { }.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform validate   # the line starts with a quote</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Move it into the map: tags = { &quot;Name&quot; = &quot;web&quot; }.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">A merge conflict marker (&lt;&lt;&lt;&lt;&lt;&lt;&lt;, =======) was left in the file.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -n '^&lt;&lt;&lt;&lt;&lt;&lt;&lt;\|^=======\|^&gt;&gt;&gt;&gt;&gt;&gt;&gt;' *.tf   # any hit is a leftover conflict marker</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Resolve the conflict and remove the markers.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">A stray character at the start of a line, often from text pasted from JSON or YAML.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform fmt -check -diff   # the odd line stands out</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Remove the stray characters.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Run terraform fmt on save and terraform validate in CI</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/unsupported">Unsupported argument</a>, then take <a href="./#path">Level 01 · Speaking HCL</a>. <a href="./#fix/argument-required">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="unclosed-block">
+      <h2>Unclosed configuration block</h2>
+      <pre class="err"><code>Error: Unclosed configuration block
+
+There is no closing brace for this block before the end of the file. This may be caused by
+incorrect brace nesting elsewhere in this file.</code></pre>
+      <h3>What it means</h3>
+      <p>A { has no matching }. The line in the error is where the open block starts; the missing brace can be anywhere after it.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">A closing brace was deleted while editing, or a nested block (ingress, tags, dynamic) was closed one level too early or too late.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform fmt -check -diff   # indentation shows where nesting broke</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Add the missing } at the end of the block named in the message, then terraform fmt.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">An unterminated string or heredoc swallowed the closing brace.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -n '&lt;&lt;' main.tf   # a heredoc whose end marker is missing or indented wrongly</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Close the string or heredoc.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Format on save so broken nesting shows up at once</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/unsupported">Unsupported argument</a>, then take <a href="./#path">Level 01 · Speaking HCL</a>. <a href="./#fix/unclosed-block">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="invalid-expression">
+      <h2>Invalid expression</h2>
+      <pre class="err"><code>Error: Invalid expression
+
+Expected the start of an expression, but found an invalid expression token.</code></pre>
+      <h3>What it means</h3>
+      <p>Terraform expected a value after = (or inside brackets) and found nothing it can read.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">An argument with nothing after =, or an unfinished edit on the line shown.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform validate   # the file and line</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Give the argument a value, or remove the line.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">A trailing operator, or a stray comma or bracket inside a list or map.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform fmt -check -diff   # fmt also fails at the same spot</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Finish or remove the half-written expression.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Run terraform validate before committing</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/unsupported">Unsupported argument</a>, then take <a href="./#path">Level 01 · Speaking HCL</a>. <a href="./#fix/invalid-expression">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="incorrect-type">
+      <h2>Incorrect attribute value type</h2>
+      <pre class="err"><code>Error: Incorrect attribute value type
+
+Inappropriate value for attribute &quot;vpc_security_group_ids&quot;: set of string required.</code></pre>
+      <h3>What it means</h3>
+      <p>The value has the wrong type for the argument: a string where a list or set is needed, a list where a map is needed, and so on. The message ends with the type the argument requires.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">A single value passed to an argument that takes a list or set: vpc_security_group_ids = aws_security_group.app.id.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform console   # type(aws_security_group.app.id) is string</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Wrap it in brackets: [aws_security_group.app.id].</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">A variable declared with the wrong type, or a module output that is a list used where one value is expected.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -n -A3 'variable &quot;' variables.tf   # its type
+terraform providers schema -json | jq '.provider_schemas[].resource_schemas.aws_instance.block.attributes.vpc_security_group_ids.type'   # the type required</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Fix the declared type, or convert with one(), [0], tolist(), toset() or tomap().</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Declare a type on every variable and output you share between modules</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/unsupported">Unsupported argument</a>, then take <a href="./#path">Level 01 · Speaking HCL</a>. <a href="./#fix/incorrect-type">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="invalid-index">
+      <h2>Invalid index</h2>
+      <pre class="err"><code>Error: Invalid index
+
+The given key does not identify an element in this collection value: the given index is greater
+than or equal to the length of the collection.</code></pre>
+      <h3>What it means</h3>
+      <p>The code asks for an element that is not there: an index past the end of a list, or a map key that does not exist.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">A fixed index such as [2] on a list that has fewer elements in this environment.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform console   # length(aws_subnet.private) is 2</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Loop over the collection (for_each or a for expression) instead of indexing a fixed position. Avoid element(): it wraps around and silently reuses another element.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">A map key that differs in case or spelling.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform console   # keys(var.amis)</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Use the real key; where it is truly optional, lookup(map, key, default) or try(...).</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">count or for_each produced fewer instances than the code assumes.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform state list | grep &lt;name&gt;   # fewer instances than the index</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Key resources with for_each and refer to them by key.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Do not hard-code positions; key resources with for_each and refer to them by key</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/instancekey">Missing resource instance key</a>, then take <a href="./#path">Level 07 · Many of a kind</a>. <a href="./#fix/invalid-index">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="undeclared-var-value">
+      <h2>Value for undeclared variable</h2>
+      <pre class="err"><code>Warning: Value for undeclared variable
+
+The root module does not declare a variable named &quot;regoin&quot; but a value was found in file
+&quot;terraform.tfvars&quot;.</code></pre>
+      <h3>What it means</h3>
+      <p>A value was given for a variable that no variable block declares. From a .tfvars file it is a warning and the value is ignored; from -var on the command line it is an error.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">A typo in the name in terraform.tfvars or -var (regoin for region).</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -rn 'variable &quot;' *.tf   # the declared names
+grep -n regoin *.tfvars   # the misspelled one</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Correct the name.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The variable was renamed or removed, and the tfvars were not updated.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>git log -S 'variable &quot;regoin&quot;' --oneline   # when it changed</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Update the tfvars, or add the variable back if it is still needed.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">Values meant for a child module were given to the root module.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -rn 'variable &quot;&lt;name&gt;&quot;' modules/   # declared in a module, not the root</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Declare it in the root and pass it in the module block.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Treat this warning as an error in review: the value you set is being ignored</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/tfvarsprec">tfvars precedence</a>, then take <a href="./#path">Level 02 · Inputs and outputs</a>. <a href="./#fix/undeclared-var-value">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="state-digest">
+      <h2>State data in S3 does not have the expected content</h2>
+      <pre class="err"><code>Error: Error refreshing state: state data in S3 does not have the expected content.
+
+This may be caused by unusually long delays in S3 processing a previous state update.</code></pre>
+      <h3>What it means</h3>
+      <p>With dynamodb_table set, the S3 backend keeps an MD5 digest of the state in the DynamoDB table (item &lt;bucket&gt;/&lt;key&gt;-md5). The state object in S3 no longer matches it. With use_lockfile alone there is no digest and no such check.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">The state was edited, uploaded or restored by hand in S3, so the digest was not updated.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws s3api list-object-versions --bucket &lt;bucket&gt; --prefix &lt;key&gt; --max-items 5   # who changed it, and when
+aws dynamodb get-item --table-name &lt;table&gt; --key '{&quot;LockID&quot;:{&quot;S&quot;:&quot;&lt;bucket&gt;/&lt;key&gt;-md5&quot;}}'   # the stored digest</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">If the state in S3 is the right one, set the Digest item to the value the error prints (or delete the -md5 item). If not, restore the right object version first.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">Some runs write the state without dynamodb_table (use_lockfile only, or an older checkout), so the digest goes stale.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -rn -A6 'backend &quot;s3&quot;' --include='*.tf' .   # dynamodb_table in some configurations, not others</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Give every checkout and pipeline the same backend settings, then fix the digest once.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">A crashed write, or rarely a short delay after a write.</p>
+          <p class="cause-label">Check</p>
+          <pre><code># the error goes away on a retry a minute later</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Wait a minute and retry once.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Change state only with terraform state commands</li><li>Keep S3 versioning on for the state bucket</li><li>During a move to use_lockfile, give every checkout and pipeline the same backend settings</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/staterecover">Restore an overwritten state</a>, <a href="./#play/lockstuck">State lock stuck after a crashed CI job</a>, then take <a href="./#path">Level 13 · Shared state</a>. <a href="./#fix/state-digest">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="inconsistent-result">
+      <h2>Provider produced inconsistent result</h2>
+      <pre class="err"><code>Error: Provider produced inconsistent final plan
+
+When expanding the plan for aws_lb_listener.https to include new values learned so far during apply,
+provider &quot;registry.terraform.io/hashicorp/aws&quot; produced an invalid new value for .certificate_arn</code></pre>
+      <h3>What it means</h3>
+      <p>Terraform checks that a provider does what it said it would. During apply, the provider returned a value that differs from its own plan, which Terraform reports as a provider bug. The attribute at the end of the message (.certificate_arn here) is where it went wrong.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">A known provider bug for this resource, often fixed in a later release.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform version   # the provider version
+# search the provider's changelog and issues for the resource and attribute named in the error</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Upgrade the provider within your constraint (terraform init -upgrade) and plan again. If it repeats, report it with a debug log (TF_LOG=DEBUG); the log can hold secrets, so redact it first.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">Something else changed the attribute while the apply ran, or a value known only after apply fed an argument the provider normalises (case, ordering).</p>
+          <p class="cause-label">Check</p>
+          <pre><code>terraform plan   # often clean on the second run; read it before applying</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Run plan and apply again, reading that plan first. Make the input stable (normalise case, sort lists) if it keeps happening.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Keep providers reasonably current and pinned through the lock file</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/awsv5upgrade">AWS provider major upgrade</a>, then take <a href="./#path">Level 10 · Providers and versions</a>. <a href="./#fix/inconsistent-result">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="ami-not-found">
+      <h2>InvalidAMIID.NotFound</h2>
+      <pre class="err"><code>Error: creating EC2 Instance: operation error EC2: RunInstances, api error InvalidAMIID.NotFound:
+The image id '[ami-0123456789abcdef0]' does not exist</code></pre>
+      <h3>What it means</h3>
+      <p>AMI IDs are per region. The ID does not exist in the region the provider uses, was deregistered, or is not shared with this account.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">A hard-coded AMI ID copied from another region.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws ec2 describe-images --image-ids ami-0123456789abcdef0 --region eu-west-1   # NotFound here, found in another region</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Look the image up with a data &quot;aws_ami&quot; block (owners and filters) or an SSM parameter.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The image was deregistered, or it is private and not shared with this account.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws ec2 describe-images --owners &lt;owner-account&gt; --filters Name=name,Values=&lt;name&gt;* --query 'Images[].ImageId'   # a newer ID, or nothing you can see</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Use the current image ID, or ask the owner to share it with this account.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Never hard-code AMI IDs; resolve them per region</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/datanotfound">Data source not found</a>, then take <a href="./#path">Level 08 · Reading what exists</a>. <a href="./#fix/ami-not-found">Open interactive</a></p>
+    </section>
+    <section class="card problem" id="vcpu-limit">
+      <h2>VcpuLimitExceeded</h2>
+      <pre class="err"><code>Error: creating EC2 Instance: operation error EC2: RunInstances, api error VcpuLimitExceeded: You have
+requested more vCPU capacity than your current vCPU limit of 32 allows</code></pre>
+      <h3>What it means</h3>
+      <p>The account's EC2 vCPU quota for this group of instance families in this region is used up. Nothing is wrong with the configuration. L-1216C47A covers the standard On-Demand families (A, C, D, H, I, M, R, T, Z); G, P, X and others have their own quotas.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">A new account starts with low default quotas.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws service-quotas get-service-quota --service-code ec2 --quota-code L-1216C47A --query Quota.Value   # a small number</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Request a quota increase in Service Quotas.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">Too many instances already run in the region, or this change asks for a larger type or count than before.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>aws ec2 describe-instances --filters Name=instance-state-name,Values=running --query 'length(Reservations[].Instances[])'   # how many run now</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">Stop unused instances, or use a smaller type or count.</p>
+        </li>
+      </ol>
+      <h3>Prevent it</h3>
+      <ul><li>Check quotas before scaling, and alarm on quota usage</li></ul>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="./#play/throttling">API rate limit during apply</a>, then take <a href="./#path">Level 05 · Reading a plan</a>. <a href="./#fix/vcpu-limit">Open interactive</a></p>
+    </section>
+  </main>
+  <footer class="foot">
+    <div class="wrap foot-base">
+      <p>© 2024–2026 Sandeep Komal Pothu and contributors. Open source under the MIT License. No trackers, no cookies.</p>
+      <p class="foot-tm">Terraform® and HashiCorp® are trademarks of HashiCorp, Inc. This project is independent and not affiliated with HashiCorp.</p>
+    </div>
+  </footer>
+</body>
+</html>
