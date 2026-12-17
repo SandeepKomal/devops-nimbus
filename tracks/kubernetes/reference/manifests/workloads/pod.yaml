@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: customer-pod
+  namespace: my-namespace
+spec:
+  containers:
+  - name: customer
+    image: <AWS_ACCOUNT_ID>.dkr.ecr.<REGION>.amazonaws.com/customer:1.0.0  # pin a tag, avoid :latest
+    ports:
+    - containerPort: 8081

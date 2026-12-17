@@ -13,6 +13,8 @@ anywhere.
 - **Your progress** (levels, quiz scores, solved scenarios, score and activity days) is saved
   only in your own browser's storage. It never reaches us. The site's **Clear it** button erases
   it, and **Download my progress** creates a file that stays on your device.
+- **Your light or dark choice**, made with the switch in the header, is saved in your browser's
+  storage too, and nowhere else.
 - **Examples and sample data** in this repository and on the sites are synthetic. They use
   reserved test domains and documented example values, never real people.
 

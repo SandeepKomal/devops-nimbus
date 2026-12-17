@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Learn Linux by fixing a broken server in your browser: 60 real incidents on Ubuntu and Rocky Linux (disk full, permission denied, services that will not start, DNS, SELinux, OOM, cron), a troubleshooting reference for every common error, a systemd unit X-ray, quizzes and a cheat sheet.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DevOps Nimbus">
+  <meta property="og:title" content="Linux, zero to on-call · DevOps Nimbus">
+  <meta property="og:description" content="Real Linux incidents to fix in your browser, and a reference answer for every common error message. Free, no account, nothing to install.">
+  <meta property="og:url" content="https://sandeepkomal.github.io/devops-nimbus/linux/">
+  <link rel="canonical" href="https://sandeepkomal.github.io/devops-nimbus/linux/">
+  <title>Linux · DevOps Nimbus</title>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="data.js" as="script">
+  <link rel="preload" href="scenario-index.js" as="script">
+  <link rel="preload" href="app.js" as="script">
+  <link rel="preload" href="engage.js" as="script">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <div class="brand">
+        <a class="brand-hub" href="https://sandeepkomal.github.io/devops-nimbus/" title="Back to all DevOps Nimbus tracks"><span class="brand-back" aria-hidden="true"><svg viewBox="0 0 8 14" width="7" height="12"><path d="M6.5 1.5 1.5 7l5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><img class="mark" src="nimbus.svg" alt="" width="37" height="22"><span>DevOps Nimbus</span><span class="sr-only">: back to all tracks</span></a>
+        <a class="brand-track" href="#path">Linux</a>
+      </div>
+      <nav class="switch" aria-label="Mode">
+        <a class="sw learn" href="#path"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2.5 3.2c1.8-.6 3.6-.4 5.5.8 1.9-1.2 3.7-1.4 5.5-.8v9c-1.8-.6-3.6-.4-5.5.8-1.9-1.2-3.7-1.4-5.5-.8zM8 4v9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Learn</a>
+        <a class="sw fix" href="#doctor"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M10.2 2.4a3.3 3.3 0 0 0-3.9 4.3L2.6 10.4a1.4 1.4 0 0 0 2 2l3.7-3.7a3.3 3.3 0 0 0 4.3-3.9l-2 2-1.7-.4-.4-1.7z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Fix</a>
+        <span class="sw-chip" aria-hidden="true"></span>
+      </nav>
+      <div class="top-tools"><button class="theme" type="button" role="switch" aria-checked="false" aria-label="Dark mode"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button><button type="button" class="kbd-btn" id="palette-open" aria-label="Search the site (Ctrl+K)"><span>Search</span><kbd id="palette-key">Ctrl K</kbd></button></div>
+    </div>
+    <div class="wrap sub-row">
+      <nav class="subnav" aria-label="Sections">
+        <div class="mode learn" role="group" aria-label="Learn">
+          <span class="mode-k">Step by step, basics to production</span>
+          <a href="#path" data-tab="path">Path</a>
+          <a href="#quiz" data-tab="quiz">Quiz</a>
+          <a href="#xray" data-tab="xray">Unit file X-ray</a>
+          <a href="#arch" data-tab="arch">Linux internals</a>
+        </div>
+        <div class="mode fix" role="group" aria-label="Fix">
+          <span class="mode-k">Something broken? Find the cause and the fix</span>
+          <a href="#doctor" data-tab="doctor">Troubleshoot</a>
+          <a href="#cheats" data-tab="cheats">Cheat sheet</a>
+        </div>
+        <span class="tab-ind" aria-hidden="true"></span>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="tab-path" class="tab">
+      <div class="hero">
+        <div class="wrap hero-grid">
+          <div>
+            <p class="eyebrow"><code class="eyebrow-cmd" aria-hidden="true"><span>$</span> df -h</code>Linux · zero to on-call</p>
+            <h1>The machine under everything.</h1>
+            <p class="sub">Processes, files, permissions, systemd and networking, on a server that misbehaves on purpose. Free, in your browser, nothing to install.</p>
+          </div>
+          <div class="doors">
+            <div class="door learn">
+              <p class="door-k">Learning Linux?</p>
+              <h2>Start from zero, step by step.</h2>
+              <p>Levels in order, each with a hands-on incident to fix in your browser.</p>
+              <div class="ctas"><a class="btn" id="cta-start" href="#path-title">Start the path</a><a class="link" id="cta-try" href="#play/noexec">Try a scenario</a></div>
+            </div>
+            <div class="door fix">
+              <p class="door-k">Something broken right now?</p>
+              <h2>Paste the error, get the fix.</h2>
+              <p>The cause, the commands to confirm it and the fix, for every common Linux error.</p>
+              <div class="door-search"><input id="door-q" type="search" placeholder="Paste an error, e.g. No space left on device" aria-label="Paste an error" autocomplete="off"><button type="button" class="pill" id="door-go">Find the fix</button></div>
+            </div>
+          </div>
+          <div class="stage" id="stage"></div>
+        </div>
+      </div>
+      <div class="wrap">
+        <div class="stats" id="stats"></div>
+        <section class="engage" id="engage" aria-label="Your learning"></section>
+
+        <section class="bento-block" aria-labelledby="bento-title">
+          <h2 id="bento-title" class="big-title">Everything you need, from the first command to the 3 a.m. incident.</h2>
+          <div class="bento">
+            <button type="button" class="tile wide" data-goto="path"><span class="k">Playground</span><span class="t">A shell with a story.</span><span class="p">Full disks, stuck services, ports in use, permissions denied: a real Linux shell over a modelled server.</span></button>
+            <button type="button" class="tile wide" data-goto="xray"><span class="k">Unit file X-ray</span><span class="t">systemd, decoded.</span><span class="p">Why your service restarts, waits, or never starts. Crontabs too.</span></button>
+            <button type="button" class="tile" data-goto="quiz"><span class="k">Quiz</span><span class="t">Know why, not just how.</span></button>
+            <button type="button" class="tile" data-goto="arch"><span class="k">Internals</span><span class="t">Kernel to user space.</span></button>
+            <button type="button" class="tile" data-goto="doctor"><span class="k">Stuck on an error?</span><span class="t">Learn why it happens, then practise the fix.</span></button>
+          </div>
+        </section>
+
+        <section class="playground" aria-labelledby="pg-title">
+          <div class="pg-head">
+            <div>
+              <h2 id="pg-title" class="section-title">Fix a broken server. Right here.</h2>
+              <p class="section-sub"><span id="pg-count">60</span> real incidents, real commands, the errors Linux really prints.</p>
+            </div>
+            <p id="pg-goal" class="pg-goal" aria-live="polite"></p>
+          </div>
+          <div class="guide-slot" data-guide="playground"></div>
+          <div class="pg-scenarios" id="pg-scenarios" role="group" aria-label="Scenario"></div>
+          <div class="pg-body">
+            <div class="pg-term" id="pg-term">
+              <div class="pg-bar" aria-hidden="true"><span></span><span></span><span></span><em id="pg-host">ssh web-01</em></div>
+              <div class="pg-out" id="pg-out" role="log" aria-live="polite" aria-label="Terminal output"></div>
+              <form class="pg-form" id="pg-form" autocomplete="off">
+                <span id="pg-prompt" aria-hidden="true">$</span>
+                <input id="pg-input" type="text" spellcheck="false" autocapitalize="off" aria-label="Type a shell command" placeholder="systemctl status">
+              </form>
+            </div>
+            <div class="pg-split" role="separator" aria-orientation="vertical" aria-label="Resize the terminal" aria-controls="pg-term" tabindex="0" aria-valuemin="39" aria-valuemax="76" aria-valuenow="72"></div>
+            <div class="pg-side">
+              <div class="pg-map" id="pg-map" aria-label="Host status" aria-live="polite"></div>
+              <div class="pg-try" id="pg-try"></div>
+            </div>
+          </div>
+        </section>
+
+        <h2 class="section-title" id="path-title">Your path</h2>
+        <div class="guide-slot" data-guide="path"></div>
+        <div class="stages" id="stages" role="list"></div>
+        <div class="progress-row">
+          <div class="bar" role="progressbar" aria-label="Levels complete" aria-valuemin="0" aria-valuemax="16" aria-valuenow="0" id="bar"><span id="bar-fill"></span></div>
+          <span id="bar-text"></span>
+        </div>
+        <div id="levels"></div>
+        <p class="note">Progress is saved in this browser only. Tick a level when you have done its lab.</p>
+      </div>
+    </section>
+
+    <section id="tab-quiz" class="tab wrap" hidden>
+      <h2>Quiz</h2>
+      <p class="lede">Scenario-based questions for every level. You see right or wrong as soon as you answer, with the reasoning, which is where the learning is.</p>
+      <div class="guide-slot" data-guide="quiz"></div>
+      <label class="field">Practise
+        <select id="quiz-level"></select>
+      </label>
+      <button type="button" class="pill small-pill quiz-again" id="quiz-again">Start again in a new order</button>
+      <div id="quiz-list"></div>
+    </section>
+
+    <section id="tab-xray" class="tab wrap" hidden>
+      <h2>Unit file X-ray</h2>
+      <p class="lede">Paste a systemd unit file, a drop-in, a timer or a crontab. Every line is explained, risky lines are flagged, and missing settings are listed.</p>
+      <div class="guide-slot" data-guide="xray"></div>
+      <div class="seg" id="xray-pick" role="tablist" aria-label="Example"></div>
+      <div class="xray-paste card">
+        <label for="xray-input" class="xray-paste-label">Unit file or crontab</label>
+        <textarea id="xray-input" rows="10" spellcheck="false" autocapitalize="off" placeholder="[Unit]&#10;Description=My service&#10;&#10;[Service]&#10;ExecStart=/usr/local/bin/my-service"></textarea>
+        <p id="xray-error" class="xray-warn" hidden></p>
+        <div class="xray-paste-actions">
+          <button type="button" class="pill primary small-pill" id="xray-go">Explain</button>
+          <button type="button" class="pill small-pill" id="xray-clear">Clear</button>
+          <span class="note">Ctrl+Enter explains. Everything stays in your browser.</span>
+        </div>
+        <div id="xray-result" hidden>
+          <p class="xray-result-title" id="xray-summary"></p>
+          <div id="xray-review" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="xray" id="xray-view" hidden>
+        <ol id="xray-lines" class="code" aria-label="Lines"></ol>
+        <aside id="xray-note" class="card" aria-live="polite"></aside>
+      </div>
+    </section>
+
+    <section id="tab-doctor" class="tab wrap" hidden>
+      <p class="mode-banner"><strong>Fix mode.</strong> For when something is broken right now. Learning Linux instead? <a href="#path">Start the path</a>.</p>
+      <h2>Stuck on an error?</h2>
+      <p class="lede">Paste the error you see. Each answer explains why it happens, how to confirm it and how to fix and prevent it, then gives you a safe scenario to break and fix it yourself, so you recognise it next time. Every answer has its own link.</p>
+      <div class="guide-slot" data-guide="doctor"></div>
+      <label class="field wide-field">Search by error text, symptom or tool
+        <input id="doctor-q" type="search" placeholder="Paste an error: No space left on device, 203/EXEC, Permission denied (publickey)…" autocomplete="off">
+      </label>
+      <div id="doctor-list" class="doctor-groups"></div>
+      <div id="doctor-out"></div>
+      <p class="note">A plain copy of this reference, readable without JavaScript: <a href="problems.html">problems.html</a>.</p>
+    </section>
+
+    <section id="tab-cheats" class="tab wrap" hidden>
+      <h2>Cheat sheet</h2>
+      <p class="lede">The commands people actually use. Try runs one in the playground, opening the scenario it needs. Lab marks the ones that need a real Linux machine.</p>
+      <div class="guide-slot" data-guide="cheats"></div>
+      <label class="field">Search
+        <input id="cheat-q" type="search" placeholder="disk, port, journalctl, cron…" autocomplete="off">
+      </label>
+      <div id="cheat-out"></div>
+    </section>
+
+    <section id="tab-arch" class="tab wrap" hidden>
+      <h2>Linux internals</h2>
+      <p class="lede">From your shell down to the disk: what each layer does, how it fails, and the commands that show it. Point at a part, or tab to it, to read about it.</p>
+      <div class="arch" id="arch"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="#path">
+          <img class="mark" src="nimbus.svg" alt="" width="47" height="28">
+          DevOps Nimbus <span class="brand-track">Linux</span>
+        </a>
+        <p>Learn Linux by fixing a server that misbehaves on purpose: a playground, a path, quizzes and references, free for everyone.</p>
+        <a class="pill small-pill foot-gh" data-repo="" href="#">GitHub source code</a>
+      </div>
+      <nav class="foot-col" aria-label="Learn">
+        <h2>Learn</h2>
+        <a href="#path">Path and playground</a>
+        <a href="#quiz">Quiz</a>
+        <a href="#xray">Unit file X-ray</a>
+        <a href="#doctor">Troubleshoot</a>
+        <a href="#cheats">Cheat sheet</a>
+        <a href="#arch">Linux internals</a>
+      </nav>
+      <nav class="foot-col" aria-label="Project">
+        <h2>Project</h2>
+        <a href="https://sandeepkomal.github.io/devops-nimbus/">All DevOps Nimbus tracks</a>
+        <a data-repo="/blob/main/Linux_commands.md" href="#">Linux commands guide</a>
+        <a data-repo="/blob/main/docs/troubleshooting.md" href="#">Troubleshooting guide</a>
+        <a data-repo="/blob/main/CONTRIBUTING.md" href="#">Contributing</a>
+        <a data-repo="/issues" href="#">Report an issue</a>
+        <a data-repo="/blob/main/SECURITY.md" href="#">Security</a>
+        <a data-repo="/blob/main/LICENSE" href="#">MIT License</a>
+      </nav>
+    </div>
+    <div class="wrap foot-base">
+      <p>© 2024–2026 Sandeep Komal Pothu and contributors.</p>
+      <p>Open source under the <a data-repo="/blob/main/LICENSE" href="#">MIT License</a>. Built with no trackers, no cookies and nothing loaded from other sites.</p>
+      <p>Your progress (levels, quiz scores, solved scenarios, score, activity days) stays in this browser and is never sent anywhere. <button type="button" class="link-btn" id="forget">Clear it</button></p>
+      <p>We collect no personal data. This site is hosted on GitHub Pages, which may log visitors’ IP addresses for security under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>. Privacy questions, including under India’s DPDP Act, 2023: <a href="https://github.com/SandeepKomal">@SandeepKomal on GitHub</a>.</p>
+      <p class="foot-tm">Linux® is the registered trademark of Linus Torvalds in the U.S. and other countries. This project is independent and not affiliated with the Linux Foundation.</p>
+    </div>
+  </footer>
+
+  <dialog id="palette" class="palette" aria-label="Search">
+    <span class="palette-grip" aria-hidden="true"></span>
+    <input id="palette-input" type="text" placeholder="Jump to a scenario, an error or a section" autocomplete="off" aria-controls="palette-list">
+    <ul id="palette-list" role="listbox"></ul>
+    <p class="palette-foot muted"><kbd>↑</kbd> <kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+  </dialog>
+
+  <!-- Only what the first screen needs; app.js loads the playground, X-ray, quiz bank and internals after it. -->
+  <script src="data.js"></script>
+  <script src="scenario-index.js"></script>
+  <script src="doctor-search.js"></script>
+  <script src="fluid.js"></script>
+  <script src="app.js"></script>
+  <script src="engage.js"></script>
+</body>
+</html>

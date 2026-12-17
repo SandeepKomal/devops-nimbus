@@ -1,0 +1,11 @@
+# Non-secret settings only. Tokens and keys belong in a Secret (see
+# secrets.yaml), never in a ConfigMap: anyone who can read ConfigMaps can
+# read them.
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name: customer-config-map
+  namespace: default
+data:
+  app-env: "production"
+  api-endpoint: "https://api.example.com"

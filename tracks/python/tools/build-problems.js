@@ -1,0 +1,103 @@
+// Writes site/problems.html: every troubleshooting entry as plain HTML that
+// reads without JavaScript and can be indexed by search engines. Also writes
+// site/scenario-index.js: the scenario list and quiz size the first screen
+// needs, so it can be drawn before the playground and quiz bank load.
+// Run with: node tools/build-problems.js   (site-tests/check_problems.js keeps both in sync)
+"use strict";
+const fs = require("fs");
+const path = require("path");
+
+const site = path.resolve(__dirname, "../site");
+function render() {
+  global.window = globalThis;
+  for (const f of ["data.js", "scenarios.js", "playground.js"]) require(path.join(site, f));
+  const Q = window.TRACK;
+  const titles = Object.fromEntries(window.PYSim.SCENARIOS.map((s) => [s.id, s.title]));
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const rich = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+  const byId = Object.fromEntries(Q.doctor.map((d) => [d.id, d]));
+  const levels = Object.fromEntries(Q.levels.map((l) => [l.id, l.title]));
+  const toc = Q.doctorGroups.map(([group, ids]) => `      <h2>${esc(group)}</h2>\n      <ul>\n${ids.map((id) => `        <li><a href="#${id}">${esc(byId[id].title)}</a></li>`).join("\n")}\n      </ul>`).join("\n");
+  const entries = Q.doctorGroups.flatMap(([, ids]) => ids).map((id) => {
+    const d = byId[id];
+    const practise = d.scenarios.filter((s) => titles[s]).map((s) => `<a href="index.html#play/${s}">${esc(titles[s])}</a>`).join(", ");
+    const level = `<a href="index.html#path/${d.level}">Level ${d.level} · ${esc(levels[d.level])}</a>`;
+    return `    <section class="card fix" id="${d.id}">
+      <h2>${esc(d.title)}</h2>
+      <pre class="err-text"><code>${esc(d.error)}</code></pre>
+      <h3>What it means</h3>
+      <p>${rich(d.meaning)}</p>${d.symptom ? `\n      <p class="note">${rich(d.symptom)}</p>` : ""}
+      <h3>${d.causes.length > 1 ? "Causes, most likely first" : "Cause"}</h3>
+      <ol class="causes">
+${d.causes.map((c) => `        <li class="cause">
+          <p>${rich(c.why)}</p>
+          <p class="cause-k">Check</p>
+          <pre><code>${esc(c.check.join("\n"))}</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>${rich(c.fix)}</p>
+        </li>`).join("\n")}
+      </ol>
+      <h3>Prevent</h3>
+      <p>${rich(d.prevent)}</p>
+      <p><strong>Now learn it:</strong> ${practise ? `break and fix it yourself in ${practise}, then take ${level}` : `take ${level}`}. Interactive version: <a href="index.html#fix/${d.id}">#fix/${d.id}</a>.</p>
+    </section>`;
+  }).join("\n");
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Common Python errors in automation scripts, each with the exact error text, what it means, its causes with a check and a fix for each, and how to prevent it: ${esc(Q.doctor.slice(0, 6).map((d) => d.title.split(":")[0]).join(", "))} and more.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Python errors and fixes for DevOps">
+  <meta property="og:description" content="${Q.doctor.length} common Python errors in automation, with cause, fix and prevention.">
+  <meta property="og:url" content="${Q.site}problems.html">
+  <link rel="canonical" href="${Q.site}problems.html">
+  <title>Python errors and fixes for DevOps</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+  <main class="wrap problems">
+    <p><a href="index.html">DevOps Nimbus · Python for DevOps</a></p>
+    <h1>Python errors and fixes for DevOps</h1>
+    <p class="lede">${Q.doctor.length} errors that automation scripts meet, each with the exact message, what it means, each cause with how to check it and its fix, and how to prevent it. Then learn it for good: break and fix each one yourself in the <a href="index.html#pg">browser playground</a>. Generated from the site's troubleshooting reference.</p>
+    <nav class="card" aria-label="Problems">
+${toc}
+    </nav>
+${entries}
+  </main>
+  <footer class="foot">
+    <div class="wrap foot-base">
+      <p>© 2024–2026 Sandeep Komal Pothu and contributors. Open source under the MIT License. No trackers, no cookies.</p>
+      <p class="foot-tm">Python® is a registered trademark of the Python Software Foundation. This project is independent and not affiliated with the PSF.</p>
+    </div>
+  </footer>
+</body>
+</html>
+`;
+}
+
+function scenarioIndex() {
+  global.window = globalThis;
+  for (const f of ["quiz-bank.js", "scenarios.js", "playground.js"]) require(path.join(site, f));
+  const rows = window.PYSim.SCENARIOS.map(({ id, group, level, title, story, goal, file, cmd, checks }) => "  " + JSON.stringify({ id, group, level, title, story, goal, file, cmd, checks }));
+  return `// Generated by tools/build-problems.js from site/scenarios.js and site/quiz-bank.js: do not edit.
+// What the first screen needs from them; the playground and quiz bank load later.
+"use strict";
+window.TRACK_QUIZ_SIZE = ${Object.values(window.TRACK_QUIZ).flat().length};
+window.TRACK_SCENARIOS = [
+${rows.join(",\n")}
+];
+`;
+}
+
+module.exports = { render, scenarioIndex, target: path.join(site, "problems.html"), indexTarget: path.join(site, "scenario-index.js") };
+if (require.main === module) {
+  fs.writeFileSync(module.exports.target, render());
+  fs.writeFileSync(module.exports.indexTarget, scenarioIndex());
+  console.log("wrote site/problems.html and site/scenario-index.js");
+}
