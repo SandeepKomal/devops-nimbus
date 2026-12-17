@@ -1,0 +1,57 @@
+name: Kubernetes IaC Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  kubernetes-iac:
+    name: kubernetes-iac
+    permissions:
+      contents: read         # check out the code
+      security-events: write # upload results to code scanning
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      # the scanners exit with an empty SARIF when there is nothing to scan, so check for manifests first
+      - name: Look for Kubernetes manifests
+        id: manifests
+        run: |
+          if grep -rlqE '^kind:' --include='*.yaml' --include='*.yml' --exclude-dir=.git --exclude-dir=.github .; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No Kubernetes manifests in this repository; skipping the scans."
+          fi
+      - name: Kubescape Kubernetes security scan
+        if: steps.manifests.outputs.present == 'true'
+        uses: kubescape/github-action@c9749b84d138c0cbbb702b258774954f5463b82e # v3.0.21
+        continue-on-error: true
+        with:
+          files: .
+          format: sarif
+          outputFile: kubescape-results
+          severityThreshold: high
+      - name: Upload Kubescape SARIF
+        if: always() && steps.manifests.outputs.present == 'true' && hashFiles('kubescape-results.sarif') != ''
+        uses: github/codeql-action/upload-sarif@4bfa242aa49c5f7c6770b98670d354a7dfac05f8 # v3
+        with:
+          sarif_file: kubescape-results.sarif
+          category: kubescape-iac
+      - name: kube-linter
+        if: steps.manifests.outputs.present == 'true'
+        uses: stackrox/kube-linter-action@87802a2f4e01abebb3ee3c67a3002fea71f6eae5 # v1.0.7
+        with:
+          directory: .
+          format: sarif
+          output-file: kube-linter-results.sarif

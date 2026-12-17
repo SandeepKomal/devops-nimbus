@@ -1,0 +1,56 @@
+name: Docker Container Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  docker-security:
+    name: docker-security
+    permissions:
+      contents: read         # check out the code
+      security-events: write # upload results to code scanning
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Detect Dockerfile
+        id: dockerfile
+        run: |
+          FILE=$(find . -maxdepth 5 -type f \( -name 'Dockerfile' -o -name 'Dockerfile.*' \) | head -n 1)
+          if [ -n "$FILE" ]; then echo "found=true" >> "$GITHUB_OUTPUT"; echo "path=$FILE" >> "$GITHUB_OUTPUT"; else echo "found=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Hadolint
+        if: steps.dockerfile.outputs.found == 'true'
+        uses: hadolint/hadolint-action@54c9adbab1582c2ef04b2016b760714a4bfde3cf # v3.1.0
+        with:
+          dockerfile: ${{ steps.dockerfile.outputs.path }}
+          failure-threshold: error
+      - name: Build test image
+        if: steps.dockerfile.outputs.found == 'true'
+        run: docker build -t devsecops-security-test:latest .
+      - name: Trivy container scan
+        if: steps.dockerfile.outputs.found == 'true'
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: devsecops-security-test:latest
+          scanners: vuln,misconfig,secret
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          format: sarif
+          output: docker-trivy.sarif
+          exit-code: 1
+      - name: Upload SARIF
+        if: always() && steps.dockerfile.outputs.found == 'true'
+        uses: github/codeql-action/upload-sarif@4bfa242aa49c5f7c6770b98670d354a7dfac05f8 # v3
+        with:
+          sarif_file: docker-trivy.sarif
