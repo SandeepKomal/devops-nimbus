@@ -5,6 +5,19 @@
 (() => {
   const still = matchMedia("(prefers-reduced-motion: reduce)");
 
+  // The track cards rise in when they come into view, not at load, when they are still below the fold.
+  // Without the observer, or with reduced motion, they are simply there.
+  const tracks = document.querySelector(".tracks");
+  if (tracks && "IntersectionObserver" in window && !still.matches) {
+    tracks.classList.add("wait");
+    const seen = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      tracks.classList.replace("wait", "in");
+      seen.disconnect();
+    }, { threshold: 0.15 });
+    seen.observe(tracks);
+  }
+
   // A spring in Apple's terms. Damping 1 settles without overshoot; below 1 it bounces.
   // Response is how quickly it gets there, in seconds. Returns a function that stops it.
   const spring = ({ from, to, velocity = 0, damping = 1, response = 0.4, frame, rest }) => {
