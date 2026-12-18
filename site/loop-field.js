@@ -1,15 +1,12 @@
 "use strict";
 // The Nimbus loop: a field of dots that flows round the DevOps loop (the ∞ of the Nimbus mark),
-// each stretch in its track's colour, with the track's name floating beside it. As the page scrolls
-// past, the loop falls apart into dust. Drawn on a canvas. The names are links for the pointer only:
-// the track picker below has the same links for the keyboard and screen readers. With reduced motion
+// each stretch in its track's colour. As the page scrolls past, the loop falls apart into dust. Drawn
+// on a canvas, for show only: the track picker below names and links every track. With reduced motion
 // it is drawn once and holds still, and scrolling does not move it. It pauses while it is off screen.
 (() => {
-  const TRACKS = [
-    ["Linux", "#F2B33D", "linux"], ["Bash", "#7BD64A", "shell"], ["Python", "#9C9AFF", "python"], ["Docker", "#3CC8E0", "docker"],
-    ["Kubernetes", "#2997FF", "kubernetes"], ["Ansible", "#FF6B7F", "ansible"], ["Terraform", "#B294FF", "terraform"],
-    ["AWS", "#FF9F40", "aws"], ["Actions", "#FF7AC6", "actions"], ["DevSecOps", "#3DDC97", "devsecops"],
-  ];
+  // Each track's colour, in the order of the journey: Linux, Bash, Python, Docker, Kubernetes,
+  // Ansible, Terraform, AWS, GitHub Actions, DevSecOps.
+  const COLOURS = ["#F2B33D", "#7BD64A", "#9C9AFF", "#3CC8E0", "#2997FF", "#FF6B7F", "#B294FF", "#FF9F40", "#FF7AC6", "#3DDC97"];
   const TAU = Math.PI * 2;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -22,17 +19,6 @@
     canvas.setAttribute("aria-hidden", "true");
     host.prepend(canvas);
     const ctx = canvas.getContext("2d");
-    const labels = host.dataset.labels === "off" ? [] : TRACKS.map(([name, colour, id], k) => {
-      const a = document.createElement("a");
-      a.className = "loop-label";
-      a.href = `#track-${id}`;
-      a.tabIndex = -1;
-      a.setAttribute("aria-hidden", "true");
-      a.textContent = name;
-      a.style.setProperty("--c", colour);
-      host.append(a);
-      return { a, t: ((k + 0.5) / TRACKS.length) * TAU };
-    });
     // W x H is the canvas, which may be larger than the host so the dust can fall beyond it;
     // hw x hh is the host, and (ox, oy) where the host sits on the canvas.
     let W = 0, H = 0, hw = 0, hh = 0, ox = 0, oy = 0, dpr = 1, dots = [], visible = true, last = performance.now(), spin = 0;
@@ -90,7 +76,7 @@
       for (const dot of dots) {
         if (!still.matches) dot.t = (dot.t + dt * 0.12 * dot.speed) % TAU;
         const [x, y, f, z] = project(dot.t, dot.a, dot.r);
-        const k = Math.floor((dot.t / TAU) * TRACKS.length) % TRACKS.length;
+        const k = Math.floor((dot.t / TAU) * COLOURS.length) % COLOURS.length;
         const depth = Math.max(0.25, Math.min(1, 0.75 - z / (tube * 4)));
         // Falling apart: each dot lets go at its own moment, is thrown out across the whole width,
         // then drifts down like dust, swaying, and twinkles out.
@@ -101,18 +87,12 @@
         const glint = q > 0 ? 0.6 + 0.4 * Math.sin(dot.twinkle + spin * 6) : 1;
         if (fade <= 0) continue;
         ctx.globalAlpha = depth * 0.95 * fade * glint;
-        ctx.fillStyle = TRACKS[k][1];
+        ctx.fillStyle = COLOURS[k];
         ctx.beginPath();
         ctx.arc(x + fx, y + fy, dot.size * f * (1 + q * 0.6), 0, TAU);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
-      for (const { a, t } of labels) {
-        const [x, y, , z] = project(t, 0, 0);
-        const [lx, ly] = loop(t), out = Math.sign(ly || 1);
-        a.style.transform = `translate(${Math.round(x - ox + (lx > 0 ? 14 : -14))}px, ${Math.round(y - oy + out * (tube + 18))}px) translate(${lx > 0 ? "0" : "-100%"}, -50%)`;
-        a.style.opacity = String(Math.max(0, Math.min(1, (0.95 - z / (tube * 6)) * (1 - p * 2.5))));
-      }
       if (visible && !still.matches) requestAnimationFrame(draw);
     };
 

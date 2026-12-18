@@ -177,17 +177,12 @@ h2 { margin: 0; font-size: clamp(32px, 5vw, 48px); letter-spacing: -0.02em; line
    loop sits under the text and its names are left out: the track picker just below names them all. */
 .hero { overflow-x: clip; }
 .hero-top { position: relative; margin: -88px -22px 0; padding: 72px 22px 40px; min-height: 560px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: left; }
-.hero-top > :not(.loop-canvas):not(.loop-label) { position: relative; z-index: 2; max-width: 520px; opacity: calc(1 - var(--scatter, 0) * 1.4); translate: 0 calc(var(--scatter, 0) * -28px); }
+.hero-top > :not(.loop-canvas) { position: relative; z-index: 2; max-width: 520px; opacity: calc(1 - var(--scatter, 0) * 1.4); translate: 0 calc(var(--scatter, 0) * -28px); }
 .hero-top > h1 { max-width: none; white-space: nowrap; }
 .hero-top .sub { margin-left: 0; }
 .hero-top .cta { justify-content: flex-start; }
 .loop-canvas { position: absolute; top: 0; left: calc(50% - 50vw); width: 100vw; height: 240%; z-index: 0; pointer-events: none;
   -webkit-mask-image: linear-gradient(#000 65%, transparent); mask-image: linear-gradient(#000 65%, transparent); }
-.loop-label { position: absolute; top: 0; left: 0; z-index: 1; display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 980px;
-  font: 500 11px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .02em; text-decoration: none; white-space: nowrap;
-  color: var(--muted); background: color-mix(in srgb, var(--bg) 70%, transparent); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); will-change: transform; }
-.loop-label::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
-.loop-label:hover { color: var(--text); border-color: var(--c); }
 @media (max-width: 1100px) {
   .hero-top { align-items: center; text-align: center; padding-bottom: 300px; }
 
@@ -195,7 +190,6 @@ h2 { margin: 0; font-size: clamp(32px, 5vw, 48px); letter-spacing: -0.02em; line
   .hero-top .sub { margin-left: auto; }
   .hero-top .cta { justify-content: center; }
 }
-@media (max-width: 700px) { .loop-label { display: none; } }
 @media (max-width: 360px) { .stop a { font-size: 11.5px; } } /* the longest names (Kubernetes, DevSecOps) fit the narrowest phones */
 @media (max-width: 760px) { .hero-top { margin-top: -56px; padding-top: 48px; } } /* the hero's own padding is smaller here */
 
