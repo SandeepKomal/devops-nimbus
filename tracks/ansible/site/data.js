@@ -2,6 +2,8 @@
 "use strict";
 
 window.TRACK = {
+  // What each stage teaches, shown beside its heading on the Path.
+  stageNotes: { "Foundations": "Reach your hosts and run a command.", "Playbooks": "Tasks, variables and templates.", "Structure": "Roles, collections and secrets.", "Production": "Safe changes across a fleet." },
   repo: "https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/ansible",
   site: "https://sandeepkomal.github.io/devops-nimbus/ansible/",
 

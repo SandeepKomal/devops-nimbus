@@ -3852,7 +3852,7 @@ ${healthcheck ? `    healthcheck:
         if (done.has(s.id)) b.append(el("span", "pg-scn-done", "✓"));
         b.append(document.createTextNode(s.title));
         b.title = done.has(s.id) ? `${s.title} (solved)` : s.title;
-        b.addEventListener("click", () => { load(s.id); history.replaceState(null, "", "#play/" + s.id); });
+        b.addEventListener("click", () => { load(s.id); window.history.replaceState(null, "", "#play/" + s.id); });
         items.append(b);
       }
       const n = ids.filter((id) => done.has(id)).length;

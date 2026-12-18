@@ -2,6 +2,8 @@
 "use strict";
 
 window.TRACK = {
+  // What each stage teaches, shown beside its heading on the Path.
+  stageNotes: { "Foundations": "Workflows, triggers and conditions.", "Building": "Jobs that share work and run fast.", "Securing": "Secrets and least privilege.", "Shipping": "Safe deployments and reusable workflows.", "Production": "No stored keys and hardened pipelines." },
   repo: "https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/github-actions",
   site: "https://sandeepkomal.github.io/devops-nimbus/github-actions/",
 
@@ -154,7 +156,7 @@ window.TRACK = {
   doctorGroups: [
     ["The workflow does not start", ["invalid-yaml", "workflow-not-valid", "never-runs", "unknown-job", "named-value", "unable-to-resolve", "billing", "no-dispatch"]],
     ["Merging and required checks", ["check-expected", "merge-queue"]],
-    ["A step or job fails", ["exit-code", "command-not-found", "oom-killed", "runner-lost", "canceled", "max-time", "waiting-runner", "no-space", "git-describe", "service-unreachable", "docker-rate-limit", "dubious-ownership", "env-file-format", "python-version", "windows-shell", "lfs-pointer"]],
+    ["A step or job fails", ["exit-code", "command-not-found", "oom-killed", "runner-lost", "canceled", "job-skipped", "max-time", "waiting-runner", "no-space", "git-describe", "service-unreachable", "docker-rate-limit", "dubious-ownership", "env-file-format", "python-version", "windows-shell", "lfs-pointer"]],
     ["Secrets and permissions", ["not-accessible", "write-package", "secrets-empty", "gh-token", "git-push-403", "token-no-trigger", "rate-limit", "skip-output", "bad-credentials", "input-required", "private-clone", "workflow-scope"]],
     ["Caching and artifacts", ["cache-miss", "cache-exists", "pip-no-file", "lockfile-not-found", "artifact-not-found", "artifact-conflict", "no-files-found"]],
     ["Deprecations and upgrades", ["artifact-v3", "node20", "set-output"]],
@@ -276,7 +278,7 @@ window.TRACK = {
           fix: "Merge the trigger to the default branch. Before that, if GitHub already knows the workflow (it is on the default branch or has run before), `gh workflow run ci.yml --ref <branch>` runs it from a branch whose file has the trigger." }
       ],
       prevent: "Add workflow_dispatch to workflows you may need to run by hand, with inputs for what changes between runs.", keys: ["does not have 'workflow_dispatch' trigger"], level: "03", scenarios: ["dispatch-input"] },
-    { id: "exit-code", title: "Process completed with exit code 1", error: "Error: Process completed with exit code 1.",
+    { id: "exit-code", outer: true, title: "Process completed with exit code 1", error: "Error: Process completed with exit code 1.",
       meaning: "A command in a `run:` step exited with a code other than 0, so the runner marked the step as failed. Exit code 1 is a general failure; the real reason is in the command's own output just above this line.",
       causes: [
         { why: "A command really failed: a test, a build, a linter. Run steps use `bash -e`, so the first failing command stops the step and its code becomes the step's.",
@@ -343,6 +345,20 @@ window.TRACK = {
           fix: "Ask why, and re-run it if it should finish." }
       ],
       prevent: "Use timeouts and concurrency deliberately.", keys: ["the operation was canceled", "the run was canceled by"], level: "04", scenarios: ["fail-fast", "hang"] },
+    { id: "job-skipped", title: "This job was skipped", error: "deploy\nThis job was skipped",
+      meaning: "The job never started. GitHub skips a job when its own `if:` is false, and, by default, when a job it `needs` did not succeed: a job without a status function in its `if:` gets an implied `success()`. A skip is not a failure, so if nothing else failed the run shows green although the job never ran.",
+      causes: [
+        { why: "A job in `needs` failed or was canceled. Without a status function in its own `if:`, this job runs only when every job it needs succeeded.",
+          check: ["gh run view <run-id>   # which needed job shows X (failed) or was canceled", "grep -n -A3 'needs:' .github/workflows/*.yml   # the jobs this one waits for"],
+          fix: "Fix the job that failed. If this job must run anyway, such as cleanup or a report, give it `if: ${{ !cancelled() }}` and check `needs.<job>.result` where the outcome matters." },
+        { why: "The job's own `if:` was false for this run: a branch, event or input check that did not hold.",
+          check: ["grep -n 'if:' .github/workflows/*.yml   # the condition on this job", "gh run view <run-id> --json event,headBranch   # what the condition was tested against"],
+          fix: "Correct the condition. Compare the full value: `github.ref == 'refs/heads/main'`, not `github.ref == 'main'`." },
+        { why: "A job it needs was itself skipped. The skip carries down the chain: every job that needs a skipped job is skipped too.",
+          check: ["gh run view <run-id>   # the first skipped job in the chain, and why its if: was false"],
+          fix: "Fix the first skip. A later job that should still run checks `needs.<job>.result` instead of relying on the implied `success()`." }
+      ],
+      prevent: "Give jobs that must always run an explicit status function in `if:`, and decide on `needs.<job>.result` rather than assuming the jobs before succeeded.", keys: ["this job was skipped", "job was skipped"], level: "04", scenarios: ["needs-order"] },
     { id: "max-time", title: "Exceeded the maximum execution time", error: "The job running on runner GitHub Actions 3 has exceeded the maximum execution time of 360 minutes.",
       meaning: "The job ran until its time limit and GitHub killed it. 360 minutes is the default `timeout-minutes` for a job on a GitHub-hosted runner; a smaller number in the message is your own setting.",
       causes: [

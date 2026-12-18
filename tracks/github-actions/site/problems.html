@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="GitHub Actions errors and how to fix them: 57 error messages, each with what it means and every likely cause, with a check that proves it and its fix.">
+  <meta name="description" content="GitHub Actions errors and how to fix them: 58 error messages, each with what it means and every likely cause, with a check that proves it and its fix.">
   <meta property="og:title" content="GitHub Actions errors and fixes · DevOps Nimbus">
   <meta property="og:description" content="Every common GitHub Actions error message, with what it means, its causes, how to check each and how to fix it.">
   <meta property="og:type" content="article">
@@ -25,7 +25,7 @@
   </header>
   <main class="wrap">
     <h1 class="problems-title">GitHub Actions errors and fixes</h1>
-    <p class="lede">57 error messages from real runs. Each has the exact text, what it means, and its causes, most likely first, each with a check that proves it and the fix for that cause. Then learn it for good: break and fix each one yourself in the <a href="index.html#playground">playground</a>.</p>
+    <p class="lede">58 error messages from real runs. Each has the exact text, what it means, and its causes, most likely first, each with a check that proves it and the fix for that cause. Then learn it for good: break and fix each one yourself in the <a href="index.html#playground">playground</a>.</p>
     <nav class="toc card" aria-label="Problems">
       <h2>The workflow does not start</h2>
       <ul>
@@ -50,6 +50,7 @@
         <li><a href="#oom-killed">Killed: exit code 137 (out of memory)</a></li>
         <li><a href="#runner-lost">The runner lost communication with the server</a></li>
         <li><a href="#canceled">The operation was canceled</a></li>
+        <li><a href="#job-skipped">This job was skipped</a></li>
         <li><a href="#max-time">Exceeded the maximum execution time</a></li>
         <li><a href="#waiting-runner">Waiting for a runner to pick up this job</a></li>
         <li><a href="#no-space">No space left on device</a></li>
@@ -559,6 +560,43 @@ gh run list --workflow ci.yml --limit 5   # a newer run on the same branch</code
       <h3>Prevent</h3>
       <p>Use timeouts and concurrency deliberately.</p>
       <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/fail-fast">The operation was canceled</a>, <a href="index.html#play/hang">The job ran for 6 hours</a>, then take <a href="index.html#path">Level 04 · Jobs that work together</a>. <a href="index.html#fix/canceled">Open in the app</a>.</p>
+    </section>
+    <section class="card answer" id="job-skipped">
+      <h2>This job was skipped</h2>
+      <h3>Error</h3>
+      <pre class="err"><code>deploy
+This job was skipped</code></pre>
+      <h3>What it means</h3>
+      <p>The job never started. GitHub skips a job when its own <code>if:</code> is false, and, by default, when a job it <code>needs</code> did not succeed: a job without a status function in its <code>if:</code> gets an implied <code>success()</code>. A skip is not a failure, so if nothing else failed the run shows green although the job never ran.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p class="cause-why">A job in <code>needs</code> failed or was canceled. Without a status function in its own <code>if:</code>, this job runs only when every job it needs succeeded.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>gh run view &lt;run-id&gt;   # which needed job shows X (failed) or was canceled
+grep -n -A3 'needs:' .github/workflows/*.yml   # the jobs this one waits for</code></pre>
+          <p class="cause-label">Fix</p>
+          <p>Fix the job that failed. If this job must run anyway, such as cleanup or a report, give it <code>if: ${{ !cancelled() }}</code> and check <code>needs.&lt;job&gt;.result</code> where the outcome matters.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">The job's own <code>if:</code> was false for this run: a branch, event or input check that did not hold.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>grep -n 'if:' .github/workflows/*.yml   # the condition on this job
+gh run view &lt;run-id&gt; --json event,headBranch   # what the condition was tested against</code></pre>
+          <p class="cause-label">Fix</p>
+          <p>Correct the condition. Compare the full value: <code>github.ref == 'refs/heads/main'</code>, not <code>github.ref == 'main'</code>.</p>
+        </li>
+        <li class="cause">
+          <p class="cause-why">A job it needs was itself skipped. The skip carries down the chain: every job that needs a skipped job is skipped too.</p>
+          <p class="cause-label">Check</p>
+          <pre><code>gh run view &lt;run-id&gt;   # the first skipped job in the chain, and why its if: was false</code></pre>
+          <p class="cause-label">Fix</p>
+          <p>Fix the first skip. A later job that should still run checks <code>needs.&lt;job&gt;.result</code> instead of relying on the implied <code>success()</code>.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Give jobs that must always run an explicit status function in <code>if:</code>, and decide on <code>needs.&lt;job&gt;.result</code> rather than assuming the jobs before succeeded.</p>
+      <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/needs-order">Deploy does not wait for the tests</a>, then take <a href="index.html#path">Level 04 · Jobs that work together</a>. <a href="index.html#fix/job-skipped">Open in the app</a>.</p>
     </section>
     <section class="card answer" id="max-time">
       <h2>Exceeded the maximum execution time</h2>

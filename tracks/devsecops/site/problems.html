@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>DevSecOps problems and fixes · DevSecOps · DevOps Nimbus</title>
-  <meta name="description" content="58 DevSecOps errors and scanner findings with their exact text, what they mean, each cause with how to check for it and its fix, and how to prevent it: gitleaks, Trivy, Semgrep, Checkov, cosign, GitHub Actions, Kubernetes and AWS.">
+  <meta name="description" content="59 DevSecOps errors and scanner findings with their exact text, what they mean, each cause with how to check for it and its fix, and how to prevent it: gitleaks, Trivy, Semgrep, Checkov, cosign, GitHub Actions, Kubernetes and AWS.">
   <meta property="og:type" content="article">
   <meta property="og:title" content="DevSecOps problems and fixes">
   <meta property="og:description" content="Scanner findings and pipeline errors, from symptom to fix.">
@@ -20,7 +20,7 @@
 <main class="wrap problems">
   <p><a href="index.html">DevOps Nimbus · DevSecOps</a> · <a href="index.html#doctor">Searchable version</a></p>
   <h1>DevSecOps problems and fixes</h1>
-  <p class="lede">58 errors and scanner findings: the exact text, what it means, each cause with the check that proves it and the fix for it, and how to stop it coming back. Then learn it for good: break and fix each one yourself in the <a href="index.html#playground">browser playground</a>. Practice examples use invented IDs such as PRACTICE-2026-0001.</p>
+  <p class="lede">59 errors and scanner findings: the exact text, what it means, each cause with the check that proves it and the fix for it, and how to stop it coming back. Then learn it for good: break and fix each one yourself in the <a href="index.html#playground">browser playground</a>. Practice examples use invented IDs such as PRACTICE-2026-0001.</p>
   <nav aria-label="Groups"><ul>
     <li><a href="#secrets">Secrets</a> (5)</li>
     <li><a href="#dependencies">Dependencies</a> (8)</li>
@@ -28,7 +28,7 @@
     <li><a href="#containers">Containers</a> (5)</li>
     <li><a href="#infrastructure-as-code">Infrastructure as code</a> (5)</li>
     <li><a href="#kubernetes">Kubernetes</a> (5)</li>
-    <li><a href="#ci-cd-and-supply-chain">CI/CD and supply chain</a> (20)</li>
+    <li><a href="#ci-cd-and-supply-chain">CI/CD and supply chain</a> (21)</li>
     <li><a href="#git-history">Git history</a> (2)</li>
     <li><a href="#runtime-and-response">Runtime and response</a> (4)</li>
   </ul></nav>
@@ -821,12 +821,12 @@ aws ec2 describe-security-groups --filters Name=ip-permission.from-port,Values=2
     <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/ssh-open">SSH open to 0.0.0.0/0</a>, then take <a href="index.html#level-07">Level 07 · Infrastructure as code</a>. <a href="index.html#fix/open-ssh">Open in the site</a></p>
   </section>
   <section id="unencrypted-storage">
-    <h3>CKV_AWS_3 / CKV_AWS_16: unencrypted EBS or RDS</h3>
+    <h3>CKV_AWS_3 / CKV_AWS_16 / CKV_AWS_19: unencrypted EBS, RDS or S3</h3>
     <p class="tag">checkov</p>
     <h4>The error</h4>
     <pre><code>Check: CKV_AWS_3: &quot;Ensure all data stored in the EBS is securely encrypted&quot;</code></pre>
     <h4>What it means</h4>
-    <p>Checkov found an EBS volume (CKV_AWS_3) or RDS instance (CKV_AWS_16) without encryption at rest. Anyone who gets a snapshot or the underlying storage can read the data, and most compliance rules require it.</p>
+    <p>Checkov found an EBS volume (CKV_AWS_3), RDS instance (CKV_AWS_16) or S3 bucket (CKV_AWS_19) without encryption at rest. Anyone who gets a snapshot or the underlying storage can read the data, and most compliance rules require it.</p>
     <h4>Causes, most likely first</h4>
     <ol class="causes">
       <li class="cause">
@@ -844,9 +844,16 @@ aws ec2 get-ebs-encryption-by-default   # false: new volumes in this region are 
         <p class="cause-k">Fix</p>
         <p>Plan first. Snapshot, copy the snapshot with encryption, restore from it and cut over; do not apply a replacement on a live database.</p>
       </li>
+      <li class="cause">
+        <p class="cause-why">An S3 bucket has no server-side encryption configuration in the code (CKV_AWS_19). AWS has encrypted new objects with SSE-S3 by default since January 2023, but the check asks for the setting to be explicit, and for KMS where your policy requires it.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>grep -n 'aws_s3_bucket_server_side_encryption_configuration' terraform/*.tf   # none for this bucket</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Add an aws_s3_bucket_server_side_encryption_configuration for the bucket, with sse_algorithm aws:kms (and your key) or AES256.</p>
+      </li>
     </ol>
     <h4>Prevent it</h4>
-    <p>EBS encryption by default in each region.</p>
+    <p>EBS encryption by default in each region, and an explicit encryption block in every bucket module.</p>
     <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/unencrypted">Unencrypted EBS and RDS</a>, then take <a href="index.html#level-07">Level 07 · Infrastructure as code</a>. <a href="index.html#fix/unencrypted-storage">Open in the site</a></p>
   </section>
   <section id="iam-wildcard">
@@ -1658,6 +1665,42 @@ cosign verify-attestation --type cyclonedx --certificate-identity &lt;workflow-r
     <h4>Prevent it</h4>
     <p>SBOM and attestation as required CI steps.</p>
     <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/missing-sbom">Missing SBOM for an audit</a>, then take <a href="index.html#level-05">Level 05 · Supply chain and SBOM</a>. <a href="index.html#fix/missing-sbom">Open in the site</a></p>
+  </section>
+  <section id="missing-provenance">
+    <h3>Build provenance attestation missing or not verified</h3>
+    <p class="tag">cosign, gh attestation</p>
+    <h4>The error</h4>
+    <pre><code>Error: none of the attestations matched the predicate type: https://slsa.dev/provenance/v1, found: https://cyclonedx.org/bom</code></pre>
+    <h4>What it means</h4>
+    <p>The deploy or release gate asked for SLSA build provenance for this image digest: a signed statement of which workflow, commit and runner built it. It found none for that digest, or none of that predicate type.</p>
+    <h4>Causes, most likely first</h4>
+    <ol class="causes">
+      <li class="cause">
+        <p class="cause-why">The build never attested provenance: no attestation step, or the job lacks the <code>id-token: write</code> and <code>attestations: write</code> permissions it needs.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>grep -n -B3 -A6 'attest-build-provenance' .github/workflows/*.yml   # the step and the job's permissions
+gh attestation verify oci://&lt;image&gt;@&lt;digest&gt; --owner &lt;org&gt;   # passes once an attestation exists</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Attest in the job that pushes the image, with <code>subject-digest</code> set to the pushed digest, and grant <code>id-token: write</code> and <code>attestations: write</code>.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">A different digest was verified than the one attested: the tag moved, or a multi-platform index was checked against a single-platform digest.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>docker buildx imagetools inspect &lt;image&gt;:&lt;tag&gt;   # the index digest and each platform's digest</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Attest and verify the same digest, and deploy by that digest instead of the tag.</p>
+      </li>
+      <li class="cause">
+        <p class="cause-why">The build attests another predicate type, such as an SBOM, and the gate asks for provenance.</p>
+        <p class="cause-k">Check</p>
+        <pre><code>cosign tree &lt;image&gt;@&lt;digest&gt;   # the attestations attached and their types</code></pre>
+        <p class="cause-k">Fix</p>
+        <p>Produce the attestation the gate requires, or align the gate's <code>--type</code> with what the build attests.</p>
+      </li>
+    </ol>
+    <h4>Prevent it</h4>
+    <p>Attest provenance in the job that pushes, verify by digest before deploy, and fail the release when verification fails.</p>
+    <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/unsigned-image">Unsigned image deployed</a>, then take <a href="index.html#level-05">Level 05 · Supply chain and SBOM</a>. <a href="index.html#fix/missing-provenance">Open in the site</a></p>
   </section>
   <section id="branch-protection-off">
     <h3>Commits reach main without review</h3>

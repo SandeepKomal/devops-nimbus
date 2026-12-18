@@ -274,7 +274,7 @@
         h("div.subnet", null, h("h4", null, "private 10.0.11.0/24 · ", route), app, res("", "database"))),
       h("div.probe.mono", null, h("span.dim", null, "app server $ curl -m 5 https://api.github.com  "), probe),
       h("div.meter", null, h("span.dim", null, "What it costs"), meter),
-      h("p.stage-note", null, `Simulation. Illustrative us-east-1 prices as of ${P.asOf}. `, h("a", { href: "#play/nat" }, "Fix it yourself in the playground")));
+      h("p.stage-note", null, `Simulated account: nothing runs and nobody is charged. Illustrative us-east-1 prices as of ${P.asOf}. `, h("a", { href: "#play/nat" }, "Fix it yourself in the playground")));
     $("#stat-scenarios").textContent = String(SCENARIOS.length);
     $("#stat-levels").textContent = String(Q.levels.length);
     $("#stat-problems").textContent = String(Q.doctor.length);

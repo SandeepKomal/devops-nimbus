@@ -2,6 +2,8 @@
 "use strict";
 
 window.TRACK = {
+  // What each stage teaches, shown beside its heading on the Path.
+  stageNotes: { "Foundations": "Scripts, variables, tests and loops.", "Working with text": "Expansion, pipes and text tools.", "Writing real scripts": "Functions, options and error handling.", "Production": "Cron, safe file work and security.", "Automation at work": "AWS, backups, Kubernetes and fleets.", "Data hygiene": "Keep personal data out of logs." },
   repo: "https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/shell",
   site: "https://sandeepkomal.github.io/devops-nimbus/shell/",
 
@@ -395,11 +397,11 @@ window.TRACK = {
           fix: "Fix the name, or set it before dividing." }
       ],
       prevent: "Handle the empty case explicitly in reports.", scenarios: [] },
-    { id: "bad-substitution", match: [/bad substitution/], title: "bad substitution", error: "./report.sh: 4: Bad substitution", group: "Variables", level: "12",
+    { id: "bad-substitution", match: [/bad substitution/, [/syntax error: "\(" unexpected/, 2]], title: "bad substitution, or Syntax error: \"(\" unexpected", error: "./report.sh: 4: Bad substitution", group: "Variables", level: "12",
       symptom: "A `${...}` expansion fails. In dash the message is `Bad substitution` with a capital B.",
-      meaning: "The shell met a `${...}` expansion it does not understand. Either the script uses a bash feature but is running in sh (dash prints `Bad substitution` with a capital B and a line number without \"line\"), or the expansion is mistyped.",
+      meaning: "The shell met a `${...}` expansion it does not understand. Either the script uses a bash feature but is running in sh (dash prints `Bad substitution` with a capital B and a line number without \"line\"), or the expansion is mistyped. Arrays, `function name()` and `<(...)` run by dash fail the same way, as `Syntax error: \"(\" unexpected`.",
       causes: [
-        { why: "Bash-only forms like `${var//a/b}` or `${var^^}` run by sh. That happens with no `#!` line, or when the script is started as `sh script.sh`.",
+        { why: "Bash-only forms like `${var//a/b}`, `${var^^}`, arrays `a=(x y)` or `<(cmd)` run by sh. That happens with no `#!` line, or when the script is started as `sh script.sh`.",
           check: ["head -1 <script>   # no #! line, or #!/bin/sh: sh runs it", "ls -l /bin/sh   # -> dash on Debian and Ubuntu: sh is not bash there"],
           fix: "Start the script with `#!/usr/bin/env bash` and run it as `./script.sh`, not `sh script.sh`." },
         { why: "A typo, such as `${x!}` or a space inside the braces. Bash itself rejects it too.",
@@ -557,7 +559,7 @@ window.TRACK = {
           fix: "Capture the status: `rc=0; diff a b || rc=$?`, and treat 2 or more as the real error." }
       ],
       prevent: "Add an ERR trap that prints the line, so silent exits are never silent.", scenarios: ["grepset", "arithexit"] },
-    { id: "set-e-did-not-stop", match: [/set -e (?:did not|didn't|does not|doesn't) (?:stop|exit|work)/, /set -e (?:is )?ignored/], title: "set -e did not stop the script", error: "(the script reports success after a failure)", group: "Exit status", level: "10",
+    { id: "set-e-did-not-stop", match: [/set -e (?:did not|didn't|does not|doesn't) (?:stop|exit|work)/, /set -e (?:is )?ignored/, /\bwithout pipefail\b|\bpipefail\b[^\n]{0,30}\b(?:not set|missing|off)\b/, /(?:pipe(?:line)?|\| *(?:gzip|xz|bzip2|zstd|tee|sort|grep|head|tail|wc|awk|sed|cut))[^\n]{0,80}\b(?:exits?|exited|status|returns?|returned)\b[^\n]{0,20}\b0\b/, /\| *(?:gzip|xz|bzip2|zstd|tee|sort|grep|head|tail|wc|awk|sed|cut)\b[\s\S]{0,600}(?:exit(?: status| code)?|status|\$\?)\W{0,3}0\b|(?:exit(?: status| code)?|status|\$\?)\W{0,3}0\b[\s\S]{0,600}\| *(?:gzip|xz|bzip2|zstd|tee|sort|grep|head|tail|wc|awk|sed|cut)\b/], title: "set -e did not stop the script", error: "(the script reports success after a failure)", group: "Exit status", level: "10",
       symptom: "A step failed, yet the script carried on and said it succeeded.",
       meaning: "`set -e` only stops the script for a failure in a simple command whose status nobody checks. It ignores failures inside pipelines (except the last command), in `if` and `while` conditions, left of `&&` and `||`, in `local x=$(cmd)`, in a `$(cmd)` used as an argument (`echo \"$(cmd)\"`), and everywhere inside a function called from `if`, `&&` or `||`.",
       causes: [

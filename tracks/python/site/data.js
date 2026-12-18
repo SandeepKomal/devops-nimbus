@@ -2,6 +2,8 @@
 "use strict";
 
 window.TRACK = {
+  // What each stage teaches, shown beside its heading on the Path.
+  stageNotes: { "Foundations": "Run Python and write a real script.", "Working with the system": "Files, processes and command-line tools.", "Data and networks": "Data formats, APIs and errors.", "Production": "Concurrency, packaging and tests.", "Security": "Secrets, injection and safe shutdown.", "Cloud automation (boto3)": "Credentials, audits and safe changes.", "Data hygiene": "Find and mask sensitive data." },
   repo: "https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/python",
   site: "https://sandeepkomal.github.io/devops-nimbus/python/",
 
@@ -164,7 +166,7 @@ window.TRACK = {
   doctorGroups: [
     ["Install and import", ["modulenotfound", "importerror", "moduleattr", "pep668", "nomatch", "venvactivate", "psscripts", "commandnotfound", "urllib3ssl"]],
     ["Syntax", ["indentexpected", "unexpectedindent", "taberror", "neverclosed"]],
-    ["Types and values", ["nameerror", "unboundlocal", "funcargs", "nonesub", "noneattr", "keyerror", "indexerror", "valueint", "strintcompare", "unpack", "naiveaware", "bytesstr", "notserializable", "yamlerror", "recursion"]],
+    ["Types and values", ["nameerror", "unboundlocal", "funcargs", "nonesub", "noneattr", "keyerror", "zerodivision", "indexerror", "valueint", "strintcompare", "unpack", "naiveaware", "bytesstr", "notserializable", "yamlerror", "recursion"]],
     ["Files and encodings", ["unicodedecode", "filenotfound", "permission", "toomanyfiles", "nospace", "brokenpipe", "killed"]],
     ["Network and APIs", ["connrefused", "connecttimeout", "sslverify", "readtimeout", "jsondecode", "gaierror", "http429", "addrinuse"]],
     ["Databases", ["mysqldenied", "mysqlconnect", "mysqlnodb", "mysqltoomany", "mysqlgone", "pgauth", "pgconnect", "pgnodb", "pgssl", "pgtoomany", "sqlitelocked", "sqlapool", "dbdriver"]],
@@ -293,6 +295,14 @@ window.TRACK = {
       ],
       prevent: "Validate input at the edge; document which keys and variables are required.", scenarios: ["keyerror"],
       match: ["keyerror:", /\bkeyerror\b/], level: "01" },
+    { id: "zerodivision", title: "ZeroDivisionError: division by zero", error: "ZeroDivisionError: division by zero",
+      meaning: "A number was divided by zero with `/`, `//` or `%`. In a script this is almost always a count that came out as 0: no lines matched, an API returned no items, or a run had no requests yet.",
+      causes: [
+        { why: "The divisor is a count that is 0 on a quiet run: an empty file, a filter that matched nothing, a period with no traffic.", check: ["python3 -c \"print(sum(1 for _ in open('access.log')))\"   # 0: nothing to divide by"], fix: "Decide what the result means when there is nothing to count, and handle that first: `rate = errors / total if total else 0.0`." },
+        { why: "The value was read wrongly, so a number that should be large is 0: the wrong column, the wrong unit, or a default of 0 for a missing key.", check: ["grep -n \"get(.*, 0)\" *.py   # a default of 0 for a value later used as a divisor"], fix: "Fix the parsing, and use None rather than 0 as the default for a missing value, so it fails clearly instead of dividing by zero." }
+      ],
+      prevent: "Guard every division whose divisor comes from data, and test the empty case: no rows, no requests.", scenarios: ["badline"],
+      match: ["zerodivisionerror", "division by zero", "integer division or modulo by zero", "float division by zero"], level: "08" },
     { id: "indexerror", title: "IndexError: list index out of range", error: "IndexError: list index out of range",
       meaning: "The code asked for position n of a list, tuple or string that has fewer items. It usually comes from input that is shorter than expected.",
       causes: [

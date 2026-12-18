@@ -15,9 +15,12 @@ anywhere.
   it, and **Download my progress** creates a file that stays on your device.
 - **Your light or dark choice**, made with the switch in the header, is saved in your browser's
   storage too, and nowhere else.
-- **Nimbus**, the helper in the header, reads a pasted error inside your browser only. It
-  remembers which tracks you have opened, for its badges, in your browser's storage; **Forget my
-  progress** under **My badges** erases it.
+- **Nimbus and the badges**: Ask Nimbus answers from the tracks' own pages, inside your browser;
+  what you type is kept only while the page is open and is sent nowhere. The badges are worked out
+  from the progress above, plus a few notes under `nimbus:` (exams passed with full marks, how many
+  levels each track has, which badges were announced, and the track you studied last). Clearing a
+  track's progress clears its notes.
+- **The Playground** keeps its simulated machine in your browser's storage; **Start over** erases it.
 - **Examples and sample data** in this repository and on the sites are synthetic. They use
   reserved test domains and documented example values, never real people.
 

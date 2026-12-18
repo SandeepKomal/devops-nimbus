@@ -3,7 +3,7 @@
 
 (function () {
   const Q = window.TRACK;
-  const { route, fromLink, find } = window.KQRef;
+  const { route, fromLink, find, clues } = window.KQRef;
   const { spring, resist, coast, drag, still } = window.Fluid;
   const $ = (sel) => document.querySelector(sel);
   // Scroll an element into view, without animation for those who prefer reduced motion.
@@ -603,13 +603,22 @@
     history.replaceState(null, "", "#fix/" + d.id);
     const titles = scenarioTitles();
     const section = (title, ...body) => [h("h4", null, title), ...body];
+    const pasted = $("#doctor-q").value, seen = clues(pasted);
+    // Other known problems in the same paste, each with where it first appears.
+    const also = matches.filter((i) => i !== index);
+    const at = (i) => { const where = Q.doctor[i].match.map((m) => pasted.toLowerCase().indexOf(m.replace(/^[!~]/, "").split(/[&*]/)[0].trim().toLowerCase())).filter((n) => n >= 0); return where.length ? Math.min(...where) : Infinity; };
     $("#doctor-out").replaceChildren(h("article.card.problem", null,
       h("div.fix-head", null, h("h3", null, d.status),
         copyButton(linkTo("fix/" + d.id), { label: "Copy link", name: "Copy a link to this problem", failed: "Use the address bar" })),
+      // What the pasted text itself shows, before the general entry.
+      ...(seen.length || also.length ? section("What your paste shows",
+        also.length ? h("p.also", null, `${also.length + 1} known problems, in the order they appear. They may be related, but one does not prove the other: `,
+          ...[index, ...also].sort((a, b) => at(a) - at(b)).flatMap((i, n) => [n ? " \u00b7 " : "", i === index ? h("strong", null, Q.doctor[i].status) : h("a", { href: "#fix/" + Q.doctor[i].id, onclick: (e) => { e.preventDefault(); renderDoctor(i); } }, Q.doctor[i].status)])) : null,
+        seen.length ? h("ul.clues", null, seen.map((clue) => h("li", null, ...rich(clue)))) : null) : []),
       ...section("Error or output", h("pre.fix-error", null, h("code", null, d.error))),
       ...section("What it means", h("p", null, ...rich(d.meaning))),
       // Each cause carries its own check and its own fix, so nothing has to be matched up.
-      ...section("Causes, most likely first", h("ol.causes", null, d.causes.map((c) => h("li.cause", null,
+      ...section("Possible causes, most likely first. The check under each one confirms or rules it out.", h("ol.causes", null, d.causes.map((c) => h("li.cause", null,
         h("p.cause-why", null, ...rich(c.why)),
         h("div.cause-label.cause-label-row", null, h("span", null, "Check"),
           copyButton(c.check.join("\n"), { name: "Copy the check commands" })),

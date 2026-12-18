@@ -1,6 +1,7 @@
 {
   "about": "Errors as people paste them into Troubleshoot. on-topic: the entry that must come first (null: no entry fits and nothing may be opened). off-topic: other tools' errors that must not open an answer or be labelled a match. Run by tests/check_doctor_search.js.",
   "onTopic": [
+    { "expect": "cron-job-did-nothing", "q": "Dec 18 02:00:01 web-03 CRON[8812]: (deploy) CMD (/opt/jobs/report.sh > /var/log/report.log 2>&1)\nDec 18 02:00:01 web-03 CRON[8811]: pam_unix(cron:session): session closed for user deploy" },
     { "expect": "permission-denied-script", "q": "ubuntu@web-03:~/ops$ ./rotate-keys.sh\n-bash: ./rotate-keys.sh: Permission denied\nubuntu@web-03:~/ops$" },
     { "expect": "permission-denied-script", "q": "zsh: permission denied: ./install.sh" },
     { "expect": "bad-interpreter", "q": "$ ./build.sh\nbash: ./build.sh: /bin/bash^M: bad interpreter: No such file or directory" },

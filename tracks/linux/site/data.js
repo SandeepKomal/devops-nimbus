@@ -2,6 +2,8 @@
 "use strict";
 
 window.TRACK = {
+  // What each stage teaches, shown beside its heading on the Path.
+  stageNotes: { "Foundations": "Files, permissions and the shell.", "Running a server": "Users, processes, services and logs.", "Storage and networking": "Disks, mounts and the network.", "Production": "Hardening, performance and incidents." },
   repo: "https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/linux",
   site: "https://sandeepkomal.github.io/devops-nimbus/linux/",
 
@@ -357,7 +359,7 @@ window.TRACK = {
           check: ["sudo ss -tlnp 'sport = :80'   # systemd", "systemctl list-sockets | grep :80"],
           fix: "`sudo systemctl disable --now NAME.socket`." }],
       prevent: "Watch what package installs pull in, and pin ports per service.", match: ["(98: Address already in use)", "Address already in use", "EADDRINUSE", "[Errno 98]"], scenarios: ["port"] },
-    { id: "job-failed-control-process", group: "Services", level: "07", title: "Job failed because the control process exited with error code", error: "Job for nginx.service failed because the control process exited with error code.",
+    { id: "job-failed-control-process", outer: true, group: "Services", level: "07", title: "Job failed because the control process exited with error code", error: "Job for nginx.service failed because the control process exited with error code.",
       meaning: "systemctl's own message: the start command failed, but it does not say why. The \"control process\" is the start step (for nginx, the config test and the daemon starting up). The reason is in the journal.",
       causes: [
         { why: "The config is invalid. nginx tests it before starting and exits with an error.",
@@ -456,6 +458,19 @@ window.TRACK = {
           check: ["tail -c1 file | od -c   # the last character is not \\n"],
           fix: "`echo >> file`, then `crontab file`." }],
       prevent: "Use echo or a here-document when generating crontabs.", match: ["missing newline before EOF, can't install"], scenarios: ["cronpath"] },
+    { id: "cron-job-did-nothing", group: "Services", level: "08", title: "A cron job runs but does nothing", error: "CRON[8812]: (deploy) CMD (/opt/jobs/report.sh > /var/log/report.log 2>&1)",
+      meaning: "The CMD line is cron saying it started the job at the right time, as the right user. The schedule works; the job itself failed or stopped early, and its output went somewhere nobody looked.",
+      causes: [
+        { why: "cron's environment is tiny: PATH=/usr/bin:/bin, no profile, no aliases. A command your shell finds in /usr/local/bin or ~/.local/bin is not found, so the script stops at its first line that uses one.",
+          check: ["cat /var/log/report.log   # empty, or ends with command not found", "sudo -u deploy env -i PATH=/usr/bin:/bin /bin/sh -c '/opt/jobs/report.sh'   # run it the way cron does"],
+          fix: "Use absolute paths in the script, or set `PATH=/usr/local/bin:/usr/bin:/bin` at the top of the crontab." },
+        { why: "The output is lost: `>` empties the log on every run, and without `2>&1` the errors go to cron's mail, which nobody reads.",
+          check: ["crontab -l -u deploy | grep report   # is stderr redirected? does > overwrite each run?"],
+          fix: "Append and keep errors: `>> /var/log/report.log 2>&1`, and add `set -euo pipefail` to the script so it fails loudly." },
+        { why: "The job's user cannot read or write what the script uses: files work when you test as root or as yourself.",
+          check: ["sudo -u deploy /opt/jobs/report.sh; echo $?   # Permission denied, or a non-zero exit"],
+          fix: "Give the job's user the access it needs, or run the job as the user that owns the work." }],
+      prevent: "Test every job as its own user with cron's environment, append its output to a log with 2>&1, and alert when that log stops growing.", match: ["CRON[*]: (*) CMD (", "cron && output file is empty", "cron && did not run", "crontab && works by hand", "cron && nothing happens"], scenarios: ["cronpath"] },
     { id: "role-does-not-exist", group: "Services", level: "08", title: "pg_dump: role \"root\" does not exist", error: "pg_dump: error: connection to server on socket \"/var/run/postgresql/.s.PGSQL.5432\" failed: FATAL:  role \"root\" does not exist",
       meaning: "PostgreSQL accepted the connection on the local socket, then looked for a database role named \"root\" and found none. With no -U, the client uses your Linux user name as the role name.",
       causes: [

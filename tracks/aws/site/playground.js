@@ -5175,7 +5175,8 @@
       const kind = route && route.target.startsWith("igw-") ? "→ internet gateway" : route && route.target.startsWith("nat-") ? "→ NAT" : "no route out";
       box.append(el("div", "pg-subnet-name", `${s.name} · ${kind}`));
       for (const n of a.nats.filter((x) => x.subnet === s.id && x.state !== "deleted")) box.append(chip("NAT", n.state === "available" ? "cost" : "wait", `${n.id}: ${n.state}`, n.id, n.id));
-      if (a.albs.some((x) => x.subnets[0] === s.id)) box.append(chip("load balancer", "ok", a.albs[0].dns, a.albs[0].name, "alb"));
+      // Named like every other resource on the map; the tooltip says what it is.
+      if (a.albs.some((x) => x.subnets[0] === s.id)) box.append(chip(a.albs[0].name, "ok", `Load balancer ${a.albs[0].name}: ${a.albs[0].dns}`, a.albs[0].name, "alb"));
       for (const i of a.instances.filter((x) => x.subnet === s.id && x.state !== "terminated")) {
         const st = i.state === "running" ? (i.system === "ok" ? "ok" : "bad") : i.state === "stopped" ? "off" : "wait";
         next.set(i.id, st);
@@ -5199,7 +5200,7 @@
       list.append(row);
     }
     const costBox = el("div", "pg-panel");
-    costBox.append(meter, list, el("p", "note", `Illustrative us-east-1 list prices as of ${PRICES.asOf}.`));
+    costBox.append(meter, list, el("p", "note", `Simulated account: nothing runs and nobody is charged. This is what the same setup would cost on real AWS (illustrative us-east-1 list prices, ${PRICES.asOf}).`));
     lastCost = cost;
     const r = scenario.check(acct);
     const box = el("div", "pg-check " + (scenario.won(acct) ? "ok" : "bad"));

@@ -182,7 +182,6 @@
   function parseHcl(text) {
     const toks = tokenizeHcl(text);
     let p = 0;
-    const peek = () => toks[p];
     const skipNl = () => { while (toks[p] && toks[p].t === "nl") p++; };
 
     function value() {

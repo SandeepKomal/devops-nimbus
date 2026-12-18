@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Playground: one terminal, every tool · DevOps Nimbus</title>
+  <meta name="description" content="Deploy three small practice apps from git clone to Kubernetes in one browser terminal: Docker, a registry, Docker Compose, kubectl, Helm and an nginx Ingress. Free, nothing to install, nothing real touched.">
+  <link rel="icon" href="../favicon.ico" sizes="32x32">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../nimbus.css">
+  <link rel="stylesheet" href="playground.css">
+  <script src="../fluid.js" defer></script>
+  <script src="sim/bash.js" defer></script>
+  <script src="sim/builtins.js" defer></script>
+  <script src="sim/coreutils.js" defer></script>
+  <script src="formats.js" defer></script>
+  <script src="apps.js" defer></script>
+  <script src="world.js" defer></script>
+  <script src="cluster.js" defer></script>
+  <script src="steps.js" defer></script>
+  <script src="playground.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap pgx-wide top-row">
+      <a class="brand" href="../" title="Back to all DevOps Nimbus tracks"><svg class="mark loop-mark" viewBox="5 17 54 32" width="37" height="22" aria-hidden="true"><path class="loop-mark-ink" d="M24.60 40.81L31.33 27.40A12.5 12.5 0 1 1 33.58 41.76L23.07 31.05A8.5 8.5 0 1 0 24.60 40.81Z"/><path class="loop-mark-light" pathLength="100" d="M24.60 40.81L31.33 27.40A12.5 12.5 0 1 1 33.58 41.76L23.07 31.05A8.5 8.5 0 1 0 24.60 40.81Z"/></svg>DevOps Nimbus</a>
+      <span class="pgx-here" aria-current="page">Playground</span>
+      <nav class="top-nav" aria-label="Site">
+        <a href="../#tracks">Tracks</a>
+        <a href="../#fixes">Find a fix</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap pgx-wide pgx">
+    <section class="pgx-hero">
+      <div class="pgx-hero-words">
+        <h1>Deploy a real app,<br>start to finish.</h1>
+        <p class="lede">Pick an app and take it from <code>git clone</code> to Kubernetes, typing every command yourself. Stuck? Each step can show you how.</p>
+      </div>
+      <div class="pgx-apps" id="pgx-apps" role="group" aria-label="Choose an app to deploy"></div>
+      <p class="pgx-blurb" id="pgx-lede" aria-live="polite"></p>
+      <nav aria-label="The route, step by step">
+        <ol class="pgx-rail" id="pgx-rail"></ol>
+      </nav>
+      <p class="pgx-facts">Runs in your browser, nothing to install · Saved only on this device · Practice data, made up</p>
+    </section>
+
+    <div class="pgx-grid">
+      <aside class="pgx-side" aria-label="Steps and files">
+        <div class="pgx-count">
+          <h2>Steps</h2>
+          <p class="pgx-progress" id="pgx-progress" role="status" aria-live="polite"></p>
+        </div>
+        <ol class="pgx-steps" id="pgx-steps"></ol>
+        <h2 id="pgx-files-title">Files</h2>
+        <ul class="pgx-files" id="pgx-files"></ul>
+        <button type="button" class="pgx-link" id="pgx-reset">Start over</button>
+      </aside>
+
+      <section class="pgx-work">
+        <div class="pgx-term" id="pgx-term">
+          <div class="pgx-bar">
+            <span class="pgx-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="pgx-title" id="pgx-title">dev@nimbus: ~</span>
+            <span id="pgx-busy"></span>
+            <span class="pgx-tools">git · docker · kind · kubectl · helm · curl</span>
+            <button type="button" class="pgx-key" id="pgx-clear">Clear</button>
+            <button type="button" class="pgx-key" id="pgx-big" aria-pressed="false">Expand</button>
+          </div>
+          <div class="pgx-out" id="pgx-out" aria-live="polite"></div>
+          <form class="pgx-line" id="pgx-form">
+            <label class="pgx-prompt" for="pgx-in" id="pgx-prompt">dev@nimbus:~$</label>
+            <input id="pgx-in" autocomplete="off" autocapitalize="off" spellcheck="false">
+          </form>
+        </div>
+        <div class="pgx-editor" id="pgx-editor">
+          <div class="pgx-bar"><span class="pgx-title" id="pgx-path">No file open</span><span class="pgx-saved" id="pgx-saved">Saved</span></div>
+          <textarea id="pgx-text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="File contents"></textarea>
+        </div>
+        <div class="pgx-browser" id="pgx-browser" hidden>
+          <div class="pgx-bar"><span class="pgx-title">Browser</span><span id="pgx-url"></span></div>
+          <div class="pgx-page" id="pgx-page" aria-live="polite"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

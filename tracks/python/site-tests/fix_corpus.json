@@ -462,7 +462,7 @@
    "text": "Traceback (most recent call last):\n  File \"/opt/report/daily.py\", line 30, in <module>\n    cur.execute('SELECT id FROM orders')\npsycopg2.errors.UndefinedTable: relation \"orders\" does not exist\nLINE 1: SELECT id FROM orders\n                      ^"
   },
   {
-   "expect": null,
+   "expect": "zerodivision",
    "text": "Traceback (most recent call last):\n  File \"/opt/tools/ratio.py\", line 8, in <module>\n    pct = used / total * 100\nZeroDivisionError: division by zero"
   },
   {

@@ -90,7 +90,8 @@
       for (const s of p.sigs) if (s.res.every((re) => re.test(body) || re.test(raw))) best = Math.max(best, s.weight);
       if (best) matches.push({ d: p.d, score: best });
     }
-    matches.sort((a, b) => b.score - a.score);
+    // An entry marked outer only reports that something else failed; the line that says why comes first.
+    matches.sort((a, b) => Boolean(a.d.outer) - Boolean(b.d.outer) || b.score - a.score);
     if (matches.length) return { ...none, answer: matches[0].d, matches: matches.map((m) => m.d) };
 
     // A short query names a topic or a tool: list the entries that mention all of it.
