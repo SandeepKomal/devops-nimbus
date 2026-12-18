@@ -80,7 +80,7 @@ for f in tests/*.js; do node "$f"; done
 
 | Path | What it holds |
 |---|---|
-| `site/` | The hub page, its styles, and `theme.js` (the light/dark switch) |
+| `site/` | The hub page, its styles and `theme.js` (the light/dark switch); Nimbus, shared by every page (`nimbus.js`, `nimbus.css`, `fluid.js`, `ask.js`, `achievements.js`); the Playground (`site/playground/`) |
 | `tracks/<track>/` | One track: its site, tests, tools and course material. Each has its own README |
 | `tests/check_hub.js` | Checks the hub page's security policy, links and totals |
 | `.github/workflows/ci.yml` | Runs the hub checks on pushes and pull requests |

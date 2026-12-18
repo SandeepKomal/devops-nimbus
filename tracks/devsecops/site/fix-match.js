@@ -81,7 +81,7 @@
 
   // search(text, doctor, signals) ->
   //   { mode: "empty" }                          nothing typed
-  //   { mode: "answer", best, also, why }        a strong match: open best
+  //   { mode: "answer", best, also, why }        a strong match: open best; also: other entries with a full signal of their own
   //   { mode: "browse", ids }                    a short tool or topic word, such as "trivy"
   //   { mode: "none", related }                  nothing strong; related shares distinctive words only
   function search(text, doctor, signals) {
@@ -93,7 +93,7 @@
       if (s.score > 0) strong.push({ id: d.id, score: s.score, why: s.why });
     }
     strong.sort((a, b) => b.score - a.score);
-    if (strong.length) return { mode: "answer", best: strong[0].id, why: strong[0].why, also: strong.slice(1, 4).filter((x) => x.score >= strong[0].score - 10).map((x) => x.id) };
+    if (strong.length) return { mode: "answer", best: strong[0].id, why: strong[0].why, also: strong.slice(1, 4).filter((x) => x.score >= 10).map((x) => x.id) };
 
     // One to three typed words that name a tool or topic: list the entries that mention all of them.
     const q = [...p.words];

@@ -43,7 +43,6 @@
   // A step failure with a message for the log, as opposed to a bug.
   class StepError extends Error {}
   const FUNCS = ["contains", "startswith", "endswith", "format", "join", "tojson", "fromjson", "hashfiles", "success", "failure", "always", "cancelled"];
-  const CONTEXTS = ["github", "env", "vars", "job", "jobs", "steps", "runner", "secrets", "strategy", "matrix", "needs", "inputs"];
 
   function lex(src) {
     const out = [];

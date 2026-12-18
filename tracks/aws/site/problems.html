@@ -20,7 +20,7 @@
 <main class="wrap problems">
 <p class="eyebrow"><a href="index.html">DevOps Nimbus · AWS</a></p>
 <h1>Common AWS errors and how to fix them</h1>
-<p class="lede">71 problems, each with the exact error text, what it means, the likely causes (most likely first, each with a check that proves it and the fix for it) and how to prevent it. Then learn it for good: break and fix each one yourself in the <a href="index.html#pg-title">browser playground</a>. To search by pasting an error, use the <a href="index.html#doctor">interactive version</a>.</p>
+<p class="lede">72 problems, each with the exact error text, what it means, the likely causes (most likely first, each with a check that proves it and the fix for it) and how to prevent it. Then learn it for good: break and fix each one yourself in the <a href="index.html#pg-title">browser playground</a>. To search by pasting an error, use the <a href="index.html#doctor">interactive version</a>.</p>
 <nav class="card problems-index" aria-label="Problems">
 <h2>Credentials and identity</h2>
 <ul><li><a href="#expired-token">ExpiredToken: the security token included in the request is expired</a></li><li><a href="#invalid-client-token-id">InvalidClientTokenId: the security token included in the request is invalid</a></li><li><a href="#signature-mismatch">SignatureDoesNotMatch</a></li><li><a href="#unable-to-locate-credentials">Unable to locate credentials</a></li><li><a href="#sso-token-expired">Error when retrieving token from sso: Token has expired and refresh failed</a></li><li><a href="#no-region">You must specify a region</a></li><li><a href="#profile-not-found">The config profile could not be found</a></li><li><a href="#endpoint-connection-error">Could not connect to the endpoint URL</a></li><li><a href="#clock-skew">Signature expired or RequestTimeTooSkewed: the clock is wrong</a></li></ul>
@@ -33,7 +33,7 @@
 <h2>S3</h2>
 <ul><li><a href="#no-such-bucket">NoSuchBucket: the specified bucket does not exist</a></li><li><a href="#bucket-already-exists">BucketAlreadyExists</a></li><li><a href="#s3-403-forbidden">403 Forbidden on HeadObject or GetObject</a></li><li><a href="#illegal-location-constraint">IllegalLocationConstraintException</a></li><li><a href="#no-such-key">NoSuchKey, or an object that vanished</a></li><li><a href="#s3-cors">Blocked by CORS policy: No 'Access-Control-Allow-Origin' header</a></li><li><a href="#s3-wrong-region">S3: the region is wrong, or PermanentRedirect</a></li></ul>
 <h2>Containers and Kubernetes</h2>
-<ul><li><a href="#ecs-network-pull">ECS ResourceInitializationError: unable to pull secrets or registry auth</a></li><li><a href="#ecs-exec-role">ECS: execution role is not authorized to perform ecr:GetAuthorizationToken</a></li><li><a href="#eks-unauthorized">kubectl: error: You must be logged in to the server (Unauthorized)</a></li><li><a href="#eks-forbidden">kubectl: Error from server (Forbidden)</a></li><li><a href="#ecr-login">docker push to ECR: no basic auth credentials</a></li></ul>
+<ul><li><a href="#ecs-image-pull">ECS CannotPullContainerError: image not found or access denied</a></li><li><a href="#ecs-network-pull">ECS ResourceInitializationError: unable to pull secrets or registry auth</a></li><li><a href="#ecs-exec-role">ECS: execution role is not authorized to perform ecr:GetAuthorizationToken</a></li><li><a href="#eks-unauthorized">kubectl: error: You must be logged in to the server (Unauthorized)</a></li><li><a href="#eks-forbidden">kubectl: Error from server (Forbidden)</a></li><li><a href="#ecr-login">docker push to ECR: no basic auth credentials</a></li></ul>
 <h2>CloudFront and certificates</h2>
 <ul><li><a href="#cloudfront-invalid-cert">InvalidViewerCertificate: certificate isn't in us-east-1</a></li><li><a href="#acm-pending-validation">ACM certificate stuck in PENDING_VALIDATION</a></li><li><a href="#cloudfront-stale">CloudFront still serves the old version</a></li><li><a href="#cloudfront-tls-mismatch">SSL: no alternative certificate subject name matches target host name</a></li></ul>
 <h2>Load balancing and DNS</h2>
@@ -827,6 +827,28 @@ aws configure get region  # differs from the bucket's: this is your cause</code>
 <h4>Prevent it</h4>
 <ul><li>Keep each bucket's Region in your config next to its name</li></ul>
 <p class="note"><strong>Now learn it:</strong> take <a href="index.html#level-09">Level 09 · S3: buckets, access and versioning</a>. <a href="index.html#fix/s3-wrong-region">Open in the site</a></p>
+</section>
+<section class="card problem" id="ecs-image-pull">
+<h3>ECS CannotPullContainerError: image not found or access denied</h3>
+<h4>Error text</h4>
+<pre class="error-text"><code>CannotPullContainerError: pull image manifest has been retried 5 time(s): failed to resolve ref 111122223333.dkr.ecr.us-east-1.amazonaws.com/orders-api:2.4.1: 111122223333.dkr.ecr.us-east-1.amazonaws.com/orders-api:2.4.1: not found</code></pre>
+<h4>What it means</h4>
+<p>ECS reached the registry but could not get the image: the tag or digest the task definition names is not there, or the task execution role is not allowed to pull it. A network problem looks different: <code>i/o timeout</code> (see ECS ResourceInitializationError).</p>
+<h4>Causes, most likely first</h4>
+<ol class="causes"><li class="cause"><p class="cause-why">The tag in the task definition was never pushed, was overwritten, or was removed by a lifecycle policy.</p>
+<p class="cause-label">Check</p><pre><code>aws ecs describe-task-definition --task-definition &lt;family&gt; --query 'taskDefinition.containerDefinitions[].image'  # the exact image and tag
+aws ecr describe-images --repository-name &lt;repo&gt; --image-ids imageTag=&lt;tag&gt;  # ImageNotFoundException: this cause</code></pre>
+<p class="cause-label">Fix</p><p class="cause-fix">Push the image with that tag, or register a task definition that points at a tag or digest that exists. Deploy by digest so a moved tag cannot break it.</p></li>
+<li class="cause"><p class="cause-why">The task execution role (not the task role) lacks permission to pull from ECR.</p>
+<p class="cause-label">Check</p><pre><code>aws ecs describe-task-definition --task-definition &lt;family&gt; --query 'taskDefinition.executionRoleArn'  # missing, or a role without ECR access
+aws iam list-attached-role-policies --role-name &lt;execution-role&gt;  # AmazonECSTaskExecutionRolePolicy or equivalent ECR permissions</code></pre>
+<p class="cause-label">Fix</p><p class="cause-fix">Give the execution role ecr:GetAuthorizationToken, ecr:BatchGetImage and ecr:GetDownloadUrlForLayer, for example by attaching AmazonECSTaskExecutionRolePolicy.</p></li>
+<li class="cause"><p class="cause-why">The image is in another account or Region, and that repository's policy does not allow this account to pull.</p>
+<p class="cause-label">Check</p><pre><code>aws ecr get-repository-policy --repository-name &lt;repo&gt; --registry-id &lt;account&gt;  # no statement allowing this account</code></pre>
+<p class="cause-label">Fix</p><p class="cause-fix">Allow the pulling account in the repository policy, or replicate the image to this account and Region.</p></li></ol>
+<h4>Prevent it</h4>
+<ul><li>Deploy by image digest, and keep lifecycle policies from expiring tags that running task definitions still use.</li></ul>
+<p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/ecsnetwork">ECS task cannot reach ECR</a>, then take <a href="index.html#level-19">Level 19 · Containers: ECS, ECR and EKS</a>. <a href="index.html#fix/ecs-image-pull">Open in the site</a></p>
 </section>
 <section class="card problem" id="ecs-network-pull">
 <h3>ECS ResourceInitializationError: unable to pull secrets or registry auth</h3>

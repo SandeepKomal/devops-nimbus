@@ -7,7 +7,7 @@
   <meta name="description" content="Common Python errors in automation scripts, each with the exact error text, what it means, its causes with a check and a fix for each, and how to prevent it: ModuleNotFoundError, ImportError, error, ERROR, source, Activate.ps1 cannot be loaded because running scripts is disabled and more.">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Python errors and fixes for DevOps">
-  <meta property="og:description" content="76 common Python errors in automation, with cause, fix and prevention.">
+  <meta property="og:description" content="77 common Python errors in automation, with cause, fix and prevention.">
   <meta property="og:url" content="https://sandeepkomal.github.io/devops-nimbus/python/problems.html">
   <link rel="canonical" href="https://sandeepkomal.github.io/devops-nimbus/python/problems.html">
   <title>Python errors and fixes for DevOps</title>
@@ -20,7 +20,7 @@
   <main class="wrap problems">
     <p><a href="index.html">DevOps Nimbus · Python for DevOps</a></p>
     <h1>Python errors and fixes for DevOps</h1>
-    <p class="lede">76 errors that automation scripts meet, each with the exact message, what it means, each cause with how to check it and its fix, and how to prevent it. Then learn it for good: break and fix each one yourself in the <a href="index.html#pg">browser playground</a>. Generated from the site's troubleshooting reference.</p>
+    <p class="lede">77 errors that automation scripts meet, each with the exact message, what it means, each cause with how to check it and its fix, and how to prevent it. Then learn it for good: break and fix each one yourself in the <a href="index.html#pg">browser playground</a>. Generated from the site's troubleshooting reference.</p>
     <nav class="card" aria-label="Problems">
       <h2>Install and import</h2>
       <ul>
@@ -49,6 +49,7 @@
         <li><a href="#nonesub">TypeError: 'NoneType' object is not subscriptable</a></li>
         <li><a href="#noneattr">AttributeError: 'NoneType' object has no attribute</a></li>
         <li><a href="#keyerror">KeyError</a></li>
+        <li><a href="#zerodivision">ZeroDivisionError: division by zero</a></li>
         <li><a href="#indexerror">IndexError: list index out of range</a></li>
         <li><a href="#valueint">ValueError: invalid literal for int() / could not convert string to float</a></li>
         <li><a href="#strintcompare">TypeError: '&gt;' not supported between instances of 'str' and 'int'</a></li>
@@ -651,6 +652,32 @@ Read the function: every path should return something</code></pre>
       <h3>Prevent</h3>
       <p>Validate input at the edge; document which keys and variables are required.</p>
       <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/keyerror">KeyError on optional data</a>, then take <a href="index.html#path/01">Level 01 · Values, collections and control flow</a>. Interactive version: <a href="index.html#fix/keyerror">#fix/keyerror</a>.</p>
+    </section>
+    <section class="card fix" id="zerodivision">
+      <h2>ZeroDivisionError: division by zero</h2>
+      <pre class="err-text"><code>ZeroDivisionError: division by zero</code></pre>
+      <h3>What it means</h3>
+      <p>A number was divided by zero with <code>/</code>, <code>//</code> or <code>%</code>. In a script this is almost always a count that came out as 0: no lines matched, an API returned no items, or a run had no requests yet.</p>
+      <h3>Causes, most likely first</h3>
+      <ol class="causes">
+        <li class="cause">
+          <p>The divisor is a count that is 0 on a quiet run: an empty file, a filter that matched nothing, a period with no traffic.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>python3 -c &quot;print(sum(1 for _ in open('access.log')))&quot;   # 0: nothing to divide by</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Decide what the result means when there is nothing to count, and handle that first: <code>rate = errors / total if total else 0.0</code>.</p>
+        </li>
+        <li class="cause">
+          <p>The value was read wrongly, so a number that should be large is 0: the wrong column, the wrong unit, or a default of 0 for a missing key.</p>
+          <p class="cause-k">Check</p>
+          <pre><code>grep -n &quot;get(.*, 0)&quot; *.py   # a default of 0 for a value later used as a divisor</code></pre>
+          <p class="cause-k">Fix</p>
+          <p>Fix the parsing, and use None rather than 0 as the default for a missing value, so it fails clearly instead of dividing by zero.</p>
+        </li>
+      </ol>
+      <h3>Prevent</h3>
+      <p>Guard every division whose divisor comes from data, and test the empty case: no rows, no requests.</p>
+      <p><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/badline">One bad line stops the report</a>, then take <a href="index.html#path/08">Level 08 · Errors and logging</a>. Interactive version: <a href="index.html#fix/zerodivision">#fix/zerodivision</a>.</p>
     </section>
     <section class="card fix" id="indexerror">
       <h2>IndexError: list index out of range</h2>

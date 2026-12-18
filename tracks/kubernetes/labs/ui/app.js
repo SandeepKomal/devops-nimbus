@@ -50,7 +50,7 @@
         const [, label, href] = t.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
         // Links inside a level point at repository files; open them on GitHub.
         const url = /^https?:\/\//.test(href) ? href
-          : `https://github.com/SandeepKomal/kubernetes-k8s/blob/main/labs/${(levels.find((l) => l.id === current) || {}).slug}/${href}`;
+          : `https://github.com/SandeepKomal/devops-nimbus/blob/main/tracks/kubernetes/labs/${(levels.find((l) => l.id === current) || {}).slug}/${href}`;
         out.push(h("a", { href: url, target: "_blank", rel: "noopener" }, inline(label)));
       }
       last = re.lastIndex;

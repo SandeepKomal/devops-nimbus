@@ -58,7 +58,8 @@
           if (score) strong.push([score, i]);
         });
       }
-      strong.sort((x, y) => y[0] - x[0]);
+      // An entry marked outer only reports that something else failed; the line that says why comes first.
+      strong.sort((x, y) => Boolean(doctor[x[1]].outer) - Boolean(doctor[y[1]].outer) || y[0] - x[0]);
       let related = [];
       const want = words(query);
       if (!strong.length && want.length) {

@@ -93,7 +93,6 @@
     o.say("");
     o.say(text + " " + "*".repeat(Math.max(3, 79 - text.length)), cls);
   }
-  const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
   const hex = (s, n) => L.hashHex(s).slice(0, n);
   const keyText = (k) => "AAAAC3NzaC1lZDI1NTE5AAAAI" + L.b64(hex(k, 24)).replace(/=+$/, "");
   const stamp = (ms) => new Date(ms).toISOString().replace("T", " ").replace("Z", "").replace(/\.(\d{3})$/, ".$1123");

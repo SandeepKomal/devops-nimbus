@@ -28,7 +28,7 @@
     <ul class="note">
       <li>Running scripts: <a href="#command-not-found">command not found</a>, <a href="#permission-denied">Permission denied</a>, <a href="#no-such-file">No such file or directory</a>, <a href="#required-file-not-found">cannot execute: required file not found</a>, <a href="#carriage-return">$'\r': command not found</a>, <a href="#dash-not-found">[[: not found</a>, <a href="#argument-list-too-long">Argument list too long</a>, <a href="#exec-format-error">cannot execute binary file: Exec format error</a>, <a href="#old-bash-macos">declare: -A: invalid option (bash 3.2 on macOS)</a>, <a href="#no-space-left">No space left on device</a></li>
       <li>Syntax: <a href="#syntax-error-token">syntax error near unexpected token</a>, <a href="#unexpected-end-of-file">syntax error: unexpected end of file</a>, <a href="#unexpected-eof-matching">unexpected EOF while looking for matching</a>, <a href="#event-not-found">event not found</a></li>
-      <li>Variables: <a href="#unbound-variable">unbound variable</a>, <a href="#parameter-null">parameter null or not set</a>, <a href="#bad-substitution">bad substitution</a>, <a href="#readonly-variable">readonly variable</a>, <a href="#not-valid-identifier">not a valid identifier</a>, <a href="#ifs-changed">Words no longer split after changing IFS</a>, <a href="#bad-array-subscript">bad array subscript</a></li>
+      <li>Variables: <a href="#unbound-variable">unbound variable</a>, <a href="#parameter-null">parameter null or not set</a>, <a href="#bad-substitution">bad substitution, or Syntax error: &quot;(&quot; unexpected</a>, <a href="#readonly-variable">readonly variable</a>, <a href="#not-valid-identifier">not a valid identifier</a>, <a href="#ifs-changed">Words no longer split after changing IFS</a>, <a href="#bad-array-subscript">bad array subscript</a></li>
       <li>Tests: <a href="#unary-operator-expected">unary operator expected</a>, <a href="#binary-operator-expected">binary operator expected</a>, <a href="#too-many-arguments">too many arguments</a>, <a href="#integer-expression-expected">integer expression expected</a>, <a href="#missing-bracket">[: missing `]'</a></li>
       <li>Arithmetic: <a href="#operand-expected">syntax error: operand expected</a>, <a href="#value-too-great-for-base">value too great for base</a>, <a href="#division-by-zero">division by 0</a></li>
       <li>Redirection: <a href="#ambiguous-redirect">ambiguous redirect</a>, <a href="#here-document-eof">here-document delimited by end-of-file</a></li>
@@ -675,16 +675,16 @@ printenv NAME &gt; /dev/null &amp;&amp; echo exported || echo 'not in the enviro
       <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/export">A child script sees nothing</a> · <a href="index.html#play/rmempty">rm -rf with an empty variable</a> · <a href="index.html#play/heredoc">Here-document expands too early</a>, then take <a href="index.html#path">Level 05 · Parameter expansion</a>. <a href="index.html#fix/parameter-null">Open in Troubleshoot</a></p>
     </section>
     <section class="card problem" id="bad-substitution">
-      <h3>bad substitution</h3>
+      <h3>bad substitution, or Syntax error: &quot;(&quot; unexpected</h3>
       <pre class="err-line"><code>./report.sh: 4: Bad substitution</code></pre>
       <h4>What it means</h4>
-      <p>The shell met a <code>${...}</code> expansion it does not understand. Either the script uses a bash feature but is running in sh (dash prints <code>Bad substitution</code> with a capital B and a line number without &quot;line&quot;), or the expansion is mistyped.</p>
+      <p>The shell met a <code>${...}</code> expansion it does not understand. Either the script uses a bash feature but is running in sh (dash prints <code>Bad substitution</code> with a capital B and a line number without &quot;line&quot;), or the expansion is mistyped. Arrays, <code>function name()</code> and <code>&lt;(...)</code> run by dash fail the same way, as <code>Syntax error: &quot;(&quot; unexpected</code>.</p>
       <h4>What you see</h4>
       <p>A <code>${...}</code> expansion fails. In dash the message is <code>Bad substitution</code> with a capital B.</p>
       <h4>Causes, most likely first</h4>
       <ol class="causes">
         <li class="cause">
-          <p class="cause-why">Bash-only forms like <code>${var//a/b}</code> or <code>${var^^}</code> run by sh. That happens with no <code>#!</code> line, or when the script is started as <code>sh script.sh</code>.</p>
+          <p class="cause-why">Bash-only forms like <code>${var//a/b}</code>, <code>${var^^}</code>, arrays <code>a=(x y)</code> or <code>&lt;(cmd)</code> run by sh. That happens with no <code>#!</code> line, or when the script is started as <code>sh script.sh</code>.</p>
           <p class="cause-label">Check</p>
           <pre><code>head -1 &lt;script&gt;   # no #! line, or #!/bin/sh: sh runs it
 ls -l /bin/sh   # -&gt; dash on Debian and Ubuntu: sh is not bash there</code></pre>

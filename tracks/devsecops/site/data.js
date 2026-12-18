@@ -2,6 +2,8 @@
 "use strict";
 
 window.TRACK = {
+  // What each stage teaches, shown beside its heading on the Path.
+  stageNotes: { "Foundations": "Threats and secrets first.", "Code and dependencies": "Scan what you write and what you import.", "Build and package": "Images, infrastructure and clusters.", "Pipeline and release": "Sign it, gate it, ship it.", "Runtime and response": "Watch production and respond." },
   repo: "https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/devsecops",
   site: "https://sandeepkomal.github.io/devops-nimbus/devsecops/",
 
@@ -325,14 +327,15 @@ window.TRACK = {
         { why: "The rule opens a port range that includes 22, or all ports, which the check also flags.", check: ["grep -n -B2 -A6 from_port terraform/*.tf   # from_port 0 and to_port 65535, or protocol \"-1\""], fix: "Open only the ports the service needs, from the sources that need them." }
       ],
       prevent: "No inbound admin ports at all; moving SSH to another port is not a fix.", scenarios: ["ssh-open"], level: "07" },
-    { id: "unencrypted-storage", group: "Infrastructure as code", title: "CKV_AWS_3 / CKV_AWS_16: unencrypted EBS or RDS", tool: "checkov",
+    { id: "unencrypted-storage", group: "Infrastructure as code", title: "CKV_AWS_3 / CKV_AWS_16 / CKV_AWS_19: unencrypted EBS, RDS or S3", tool: "checkov",
       error: "Check: CKV_AWS_3: \"Ensure all data stored in the EBS is securely encrypted\"",
-      meaning: "Checkov found an EBS volume (CKV_AWS_3) or RDS instance (CKV_AWS_16) without encryption at rest. Anyone who gets a snapshot or the underlying storage can read the data, and most compliance rules require it.",
+      meaning: "Checkov found an EBS volume (CKV_AWS_3), RDS instance (CKV_AWS_16) or S3 bucket (CKV_AWS_19) without encryption at rest. Anyone who gets a snapshot or the underlying storage can read the data, and most compliance rules require it.",
       causes: [
         { why: "encrypted (EBS) or storage_encrypted (RDS) is false or missing, and missing means false.", check: ["checkov -d terraform   # the resource", "aws ec2 get-ebs-encryption-by-default   # false: new volumes in this region are not encrypted unless asked"], fix: "Set encrypted = true / storage_encrypted = true, with a KMS key if you need your own." },
-        { why: "The resource already exists unencrypted. Changing the flag in Terraform forces a new resource, which for a database means a new, empty one if applied carelessly.", check: ["terraform plan -lock=false   # must be replaced"], fix: "Plan first. Snapshot, copy the snapshot with encryption, restore from it and cut over; do not apply a replacement on a live database." }
+        { why: "The resource already exists unencrypted. Changing the flag in Terraform forces a new resource, which for a database means a new, empty one if applied carelessly.", check: ["terraform plan -lock=false   # must be replaced"], fix: "Plan first. Snapshot, copy the snapshot with encryption, restore from it and cut over; do not apply a replacement on a live database." },
+        { why: "An S3 bucket has no server-side encryption configuration in the code (CKV_AWS_19). AWS has encrypted new objects with SSE-S3 by default since January 2023, but the check asks for the setting to be explicit, and for KMS where your policy requires it.", check: ["grep -n 'aws_s3_bucket_server_side_encryption_configuration' terraform/*.tf   # none for this bucket"], fix: "Add an aws_s3_bucket_server_side_encryption_configuration for the bucket, with sse_algorithm aws:kms (and your key) or AES256." }
       ],
-      prevent: "EBS encryption by default in each region.", scenarios: ["unencrypted"], level: "07" },
+      prevent: "EBS encryption by default in each region, and an explicit encryption block in every bucket module.", scenarios: ["unencrypted"], level: "07" },
     { id: "iam-wildcard", group: "Infrastructure as code", title: "CKV_AWS_62: IAM policy allows * on *", tool: "checkov, trivy config",
       error: "Check: CKV_AWS_62: \"Ensure IAM policies that allow full \"*-*\" administrative privileges are not created\"",
       meaning: "Checkov found an IAM policy statement with Action \"*\" on Resource \"*\": full administrator access. Whoever holds it (a role, a user, a CI job) can do anything in the account, including granting themselves more.",
@@ -537,6 +540,15 @@ window.TRACK = {
         { why: "The SBOM was generated but not attached, or attached with another predicate type (SPDX) or to another digest.", check: ["cosign tree <image>   # no attestations on this digest", "cosign verify-attestation --type cyclonedx --certificate-identity <workflow-ref> --certificate-oidc-issuer https://token.actions.githubusercontent.com <image>   # none of the attestations matched the predicate type: another type"], fix: "cosign attest --type cyclonedx --predicate sbom.cdx.json <image@digest>, in the job that pushes the image." }
       ],
       prevent: "SBOM and attestation as required CI steps.", scenarios: ["missing-sbom"], level: "05" },
+    { id: "missing-provenance", group: "CI/CD and supply chain", title: "Build provenance attestation missing or not verified", tool: "cosign, gh attestation",
+      error: "Error: none of the attestations matched the predicate type: https://slsa.dev/provenance/v1, found: https://cyclonedx.org/bom",
+      meaning: "The deploy or release gate asked for SLSA build provenance for this image digest: a signed statement of which workflow, commit and runner built it. It found none for that digest, or none of that predicate type.",
+      causes: [
+        { why: "The build never attested provenance: no attestation step, or the job lacks the `id-token: write` and `attestations: write` permissions it needs.", check: ["grep -n -B3 -A6 'attest-build-provenance' .github/workflows/*.yml   # the step and the job's permissions", "gh attestation verify oci://<image>@<digest> --owner <org>   # passes once an attestation exists"], fix: "Attest in the job that pushes the image, with `subject-digest` set to the pushed digest, and grant `id-token: write` and `attestations: write`." },
+        { why: "A different digest was verified than the one attested: the tag moved, or a multi-platform index was checked against a single-platform digest.", check: ["docker buildx imagetools inspect <image>:<tag>   # the index digest and each platform's digest"], fix: "Attest and verify the same digest, and deploy by that digest instead of the tag." },
+        { why: "The build attests another predicate type, such as an SBOM, and the gate asks for provenance.", check: ["cosign tree <image>@<digest>   # the attestations attached and their types"], fix: "Produce the attestation the gate requires, or align the gate's `--type` with what the build attests." }
+      ],
+      prevent: "Attest provenance in the job that pushes, verify by digest before deploy, and fail the release when verification fails.", scenarios: ["unsigned-image"], level: "05" },
     { id: "tfstate-secrets", group: "Secrets", title: "Passwords in terraform.tfstate", tool: "gitleaks, Terraform",
       error: "RuleID:      generic-api-key\nFile:        terraform/terraform.tfstate",
       meaning: "gitleaks found a credential in terraform.tfstate. Terraform state stores every attribute of every resource in plain JSON, passwords and keys included, even values hidden as sensitive in plan output.",
@@ -728,11 +740,11 @@ window.TRACK.doctorSignals = {
   "false-positive": { phrases: ["false positive", "false positives"] },
   "run-as-root": { phrases: ["image will run as root"] },
   "non-numeric-user": { phrases: ["image has non-numeric user", "cannot verify user is non-root"] },
-  "base-cves": { phrases: ["installed version fixed version", "total unknown low medium high critical"] },
+  "base-cves": { phrases: ["installed version fixed version", "total unknown low medium high critical", "total high critical"] },
   "wheel-build": { phrases: ["failed to build installable wheels", "failed building wheel for", "could not build wheels for"] },
   "public-bucket": { codes: ["ckv_aws_20", "ckv_aws_57"], phrases: ["acl defined which allows public read access", "acl defined which allows public write access"] },
   "open-ssh": { codes: ["ckv_aws_24"], phrases: ["allow ingress from 0.0.0.0:0 to port 22"] },
-  "unencrypted-storage": { codes: ["ckv_aws_3", "ckv_aws_16"], phrases: ["data stored in the ebs is securely encrypted", "data stored in rds is securely encrypted"] },
+  "unencrypted-storage": { codes: ["ckv_aws_3", "ckv_aws_16", "ckv_aws_19"], phrases: ["data stored in the ebs is securely encrypted", "data stored in rds is securely encrypted", "data stored in the s3 bucket is securely encrypted at rest", "s3 bucket has server-side-encryption enabled"] },
   "iam-wildcard": { codes: ["ckv_aws_62"], phrases: ["administrative privileges are not created"] },
   "privileged-pod": { codes: ["privileged-container", "docker-sock"], phrases: ["do not run your container as privileged"] },
   "pod-security": { phrases: ["violates podsecurity", "would violate podsecurity"] },
@@ -756,7 +768,8 @@ window.TRACK.doctorSignals = {
   "no-signatures": { phrases: ["no signatures found", "no matching signatures"] },
   "cosign-identity": { phrases: ["none of the expected identities matched", "what was in the certificate"] },
   "kyverno-denied": { phrases: ["failed to verify image"] },
-  "missing-sbom": { phrases: ["no cyclonedx attestation", "none of the attestations matched the predicate type", "sbom required but missing"] },
+  "missing-sbom": { phrases: ["no cyclonedx attestation", "sbom required but missing"], patterns: ["none of the attestations matched the predicate type(?!:?\\s*(?:https?://slsa\\.dev/provenance|slsaprovenance)):?\\s*\\S"] },
+  "missing-provenance": { codes: ["attest-build-provenance"], phrases: [["gh attestation verify", "failed"], "no provenance attestation"], patterns: ["none of the attestations matched the predicate type:?\\s*(?:https?://slsa\\.dev/provenance|slsaprovenance)"] },
   "tfstate-secrets": { phrases: [["tfstate", "generic-api-key"], ["tfstate", "ruleid"], ["tfstate", "password"], ["tfstate", "passwords"], ["tfstate", "secrets"]] },
   "imdsv1": { codes: ["ckv_aws_79"], phrases: ["instance metadata service version 1"] },
   "branch-protection-off": { codes: ["branch-protection"], phrases: ["branch protection not enabled"] },

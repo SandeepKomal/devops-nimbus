@@ -1,6 +1,7 @@
 {
   "about": "Errors as people paste them into Troubleshoot. on_topic: the answer that must come first (null: no answer fits, so none may open). off_topic: other tools' errors; none may open an answer or be shown as a match. Run by tests/check_fix_search.js.",
   "on_topic": [
+    { "expect": "job-skipped", "q": "deploy\nThis job was skipped\n\nbuild\nProcess completed with exit code 1." },
     { "expect": "invalid-yaml", "q": "Invalid workflow file: .github/workflows/release.yml#L23\nYou have an error in your yaml syntax on line 23" },
     { "expect": "invalid-yaml", "q": "$ actionlint\n.github/workflows/deploy.yaml:12:9: could not parse as YAML: yaml: line 12: mapping values are not allowed in this context [syntax-check]" },
     { "expect": "invalid-yaml", "q": "yaml: line 7: found character that cannot start any token" },

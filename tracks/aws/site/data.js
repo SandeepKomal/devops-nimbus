@@ -2,6 +2,8 @@
 "use strict";
 
 window.TRACK = {
+  // What each stage teaches, shown beside its heading on the Path.
+  stageNotes: { "Foundations": "Accounts and first access.", "Identity": "Roles and how access is decided.", "Networking": "VPCs, routes and firewalls.", "Compute and storage": "EC2, EBS and S3.", "Applications": "Load balancers, databases, DNS and Lambda.", "Operations and security": "Monitoring, encryption and cost.", "Production": "Pipelines, containers and the edge." },
   repo: "https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/aws",
   site: "https://sandeepkomal.github.io/devops-nimbus/aws/",
 
@@ -256,7 +258,7 @@ window.TRACK = {
     ["Networking", ["connection-timed-out", "connection-refused", "nat-no-internet", "ssm-not-connected", "peering-no-route"]],
     ["EC2 and Auto Scaling", ["insufficient-capacity", "vcpu-limit", "status-check-failed", "asg-not-scaling", "incorrect-instance-state", "ssh-publickey", "invalid-keypair", "invalid-ami"]],
     ["S3", ["no-such-bucket", "bucket-already-exists", "s3-403-forbidden", "illegal-location-constraint", "no-such-key", "s3-cors", "s3-wrong-region"]],
-    ["Containers and Kubernetes", ["ecs-network-pull", "ecs-exec-role", "eks-unauthorized", "eks-forbidden", "ecr-login"]],
+    ["Containers and Kubernetes", ["ecs-image-pull", "ecs-network-pull", "ecs-exec-role", "eks-unauthorized", "eks-forbidden", "ecr-login"]],
     ["CloudFront and certificates", ["cloudfront-invalid-cert", "acm-pending-validation", "cloudfront-stale", "cloudfront-tls-mismatch"]],
     ["Load balancing and DNS", ["elb-502", "elb-503", "elb-504", "target-unhealthy", "dns-servfail", "dns-old-address"]],
     ["Databases (RDS)", ["rds-timeout", "rds-refused", "rds-access-denied", "rds-iam-auth", "rds-ssl-required", "rds-database-missing", "rds-too-many-connections", "rds-storage-full"]],
@@ -930,7 +932,7 @@ window.TRACK = {
       ],
       prevent: ["Reference security groups, never 0.0.0.0/0, on database ports"] },
     { id: "rds-refused", title: "Connection refused to RDS", level: "11", scenarios: ["rdsrefused"],
-      match: ["connect ECONNREFUSED (\\d{1,3}\\.){3}\\d{1,3}:(5432|3306|1433|1521)\\b", "port (5432|3306) failed: Connection refused", "Can't connect to MySQL server on '[^']+' \\(111\\)"],
+      match: ["connect ECONNREFUSED (\\d{1,3}\\.){3}\\d{1,3}:(5432|3306|1433|1521)\\b", "port (5432|3306) failed: Connection refused", "Can't connect to MySQL server on '[^']+' \\(111\\)", "Connection refused[^\\n]*\\.rds\\.amazonaws\\.com|\\.rds\\.amazonaws\\.com:\\d+[^\\n]*Connection refused"],
       unless: ["@'(localhost|127\\.0\\.0\\.1|::1)'|on socket|local MySQL server|server at \"(localhost|127\\.0\\.0\\.1)\"|(localhost|127\\.0\\.0\\.1):(3306|5432)|on '(localhost|127\\.0\\.0\\.1)"],
       errors: ["psql: error: connection to server at \"orders-db...\" (10.0.11.25), port 3306 failed: Connection refused", "Error: connect ECONNREFUSED 10.0.11.25:3306", "ERROR 2003 (HY000): Can't connect to MySQL server on 'orders-db...:3306' (111)"],
       meaning: "The connection reached an address and was turned away: nothing listens on that port there. The network path works; you are at the wrong port or the database is not running.",
@@ -1145,6 +1147,23 @@ window.TRACK = {
           fix: "Add the method to AllowedMethods and the header to AllowedHeaders." }
       ],
       prevent: ["Keep CORS rules in infrastructure as code next to the site that needs them; avoid \"*\" origins"] },
+    { id: "ecs-image-pull", title: "ECS CannotPullContainerError: image not found or access denied", level: "19", scenarios: ["ecsnetwork"],
+      match: ["CannotPullContainerError[^\\n]*(?:not found|manifest unknown|does not exist)", "CannotPullContainerError[^\\n]*(?:AccessDenied|not authorized|403|denied)"],
+      unless: ["i/o timeout"],
+      errors: ["CannotPullContainerError: pull image manifest has been retried 5 time(s): failed to resolve ref 111122223333.dkr.ecr.us-east-1.amazonaws.com/orders-api:2.4.1: 111122223333.dkr.ecr.us-east-1.amazonaws.com/orders-api:2.4.1: not found"],
+      meaning: "ECS reached the registry but could not get the image: the tag or digest the task definition names is not there, or the task execution role is not allowed to pull it. A network problem looks different: `i/o timeout` (see ECS ResourceInitializationError).",
+      causes: [
+        { why: "The tag in the task definition was never pushed, was overwritten, or was removed by a lifecycle policy.",
+          check: ["aws ecs describe-task-definition --task-definition <family> --query 'taskDefinition.containerDefinitions[].image'  # the exact image and tag", "aws ecr describe-images --repository-name <repo> --image-ids imageTag=<tag>  # ImageNotFoundException: this cause"],
+          fix: "Push the image with that tag, or register a task definition that points at a tag or digest that exists. Deploy by digest so a moved tag cannot break it." },
+        { why: "The task execution role (not the task role) lacks permission to pull from ECR.",
+          check: ["aws ecs describe-task-definition --task-definition <family> --query 'taskDefinition.executionRoleArn'  # missing, or a role without ECR access", "aws iam list-attached-role-policies --role-name <execution-role>  # AmazonECSTaskExecutionRolePolicy or equivalent ECR permissions"],
+          fix: "Give the execution role ecr:GetAuthorizationToken, ecr:BatchGetImage and ecr:GetDownloadUrlForLayer, for example by attaching AmazonECSTaskExecutionRolePolicy." },
+        { why: "The image is in another account or Region, and that repository's policy does not allow this account to pull.",
+          check: ["aws ecr get-repository-policy --repository-name <repo> --registry-id <account>  # no statement allowing this account"],
+          fix: "Allow the pulling account in the repository policy, or replicate the image to this account and Region." }
+      ],
+      prevent: ["Deploy by image digest, and keep lifecycle policies from expiring tags that running task definitions still use."] },
     { id: "ecs-network-pull", title: "ECS ResourceInitializationError: unable to pull secrets or registry auth", level: "19", scenarios: ["ecsnetwork"],
       match: ["ResourceInitializationError", "unable to retrieve ecr registry auth", "CannotPullContainerError[^\\n]*i/o timeout"],
       errors: ["ResourceInitializationError: unable to pull secrets or registry auth: execution resource retrieval failed: unable to retrieve ecr registry auth: service call has been retried 3 time(s): RequestError: send request failed caused by: Post \"https://api.ecr.us-east-1.amazonaws.com/\": dial tcp 52.46.157.62:443: i/o timeout. Please check your task network configuration.", "CannotPullContainerError: ref pull has been retried 5 time(s): failed to copy: httpReadSeeker: failed open: failed to do request: Get \"https://prod-us-east-1-starport-layer-bucket.s3.us-east-1.amazonaws.com/...\": dial tcp 52.216.40.12:443: i/o timeout"],

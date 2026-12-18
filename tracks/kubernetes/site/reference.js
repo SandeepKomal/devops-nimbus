@@ -164,5 +164,41 @@
     return strong.length ? strong : related;
   }
 
-  root.KQRef = { route, fromLink, search, find, slug, normalise };
+  // What a pasted incident shows beyond its error line: the ports, probe result and endpoints
+  // it names, compared with each other. Strongest first; each says what was read and how to
+  // verify it before changing anything.
+  function clues(text) {
+    const all = (...patterns) => [...new Set(patterns.flatMap((p) => [...text.matchAll(p)].map((m) => m[1])))];
+    const listens = all(/containerPort:\s*(\d+)/g, /(?:^|\s)Port:\s+(\d+)\/(?:TCP|UDP)/g, /container port:?\s*(\d+)/gi);
+    const target = all(/target\s?port:?\s*(\d+)/gi)[0];
+    const probed = all(/Readiness:\s+http-get\s+\S*?:(\d+)/g, /Readiness probe failed: Get "https?:\/\/[^":]+:(\d+)/g)[0];
+    const code = all(/Readiness probe failed[^\n]*?statuscode:\s*(\d{3})/gi, /readiness probe:?\s*HTTP (\d{3})/gi)[0];
+    const port = listens.join(" or ");
+    const found = [];
+    if (target && listens.length && !listens.includes(target))
+      found.push(`The Service sends traffic to port ${target} (\`targetPort\`), but the container listens on ${port}. No request reaches the app until they match. Confirm what the app listens on with \`kubectl exec <pod> -- ss -ltn\`, then set \`targetPort: ${listens[0]}\`.`);
+    if (probed && listens.length && !listens.includes(probed))
+      found.push(`The readiness probe calls port ${probed}, but the container listens on ${port}. Point the probe at the port the app serves.`);
+    if (code === "503") found.push("The probe got HTTP 503: the app answered and reports itself not ready, usually because something it depends on is down. A wrong port does not produce a 503, so check it on its own with `kubectl logs <pod>`.");
+    else if (code === "404") found.push("The probe got HTTP 404: the app answered, but not at that path. Compare the probe's `path` with the app's real health endpoint.");
+    else if (code) found.push(`The probe got HTTP ${code}: the app answered with an error. Read \`kubectl logs <pod>\` for the request.`);
+    if (/Readiness probe failed[^\n]*connection refused/i.test(text)) found.push(`The probe was refused${probed ? ` on port ${probed}` : ""}: nothing in the container listens there.`);
+    const helm = /STATUS:\s*pending-(install|upgrade|rollback)/i.exec(text);
+    if (helm) found.push(`The Helm release is stuck in \`pending-${helm[1]}\`: an earlier operation never finished, so Helm refuses new ones. Read \`helm history <release> -n <namespace>\` and make sure no other upgrade is still running before you roll back. Do not delete Helm's release records to force it.`);
+    // A Deployment row (NAME READY UP-TO-DATE AVAILABLE AGE: "web 2/4 4 2 31d"); Pod rows have a status word there instead.
+    const ready = /(?:^|\s)([a-z0-9][a-z0-9.-]*)\s+(\d+)\/(\d+)\s+\d+\s+\d+\s+\d+[smhd]\b/i.exec(text);
+    if (ready && +ready[2] < +ready[3]) found.push(`Deployment ${ready[1]} has ${ready[2]} of ${ready[3]} replicas ready. The other ${ready[3] - ready[2]} are the Pods that are not running: find them with \`kubectl get pods -o wide\` and read their events.`);
+    const nodes = /(\d+)\/(\d+) nodes are available: ([^.\n]+)/.exec(text);
+    if (nodes && nodes[1] === "0") {
+      const why = nodes[3].split(/,\s*/).map((part) => part.replace(/\bnode\(s\)\s*/, "").trim());
+      found.push(why.length > 1
+        ? `The scheduler rejected all ${nodes[2]} nodes, for different reasons: ${why.join("; ")}. Clearing one reason is not enough; the Pod needs one node that passes every check.`
+        : `The scheduler rejected all ${nodes[2]} nodes for the same reason: ${why[0]}.`);
+    }
+    if (/endpoints:?\s*(?:<none>|none\b)/i.test(text))
+      found.push("The Service has no endpoints. That is expected while no Pod is Ready. If it stays empty once Pods are Ready, its selector does not match their labels: compare `kubectl describe service <service>` with `kubectl get pods --show-labels`.");
+    return found;
+  }
+
+  root.KQRef = { route, fromLink, search, find, slug, normalise, clues };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -1,4 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://sandeepkomal.github.io/devops-nimbus/</loc></url>
+  <url><loc>https://sandeepkomal.github.io/devops-nimbus/linux/</loc></url>
+  <url><loc>https://sandeepkomal.github.io/devops-nimbus/linux/problems.html</loc></url>
+  <url><loc>https://sandeepkomal.github.io/devops-nimbus/shell/</loc></url>
+  <url><loc>https://sandeepkomal.github.io/devops-nimbus/shell/problems.html</loc></url>
+  <url><loc>https://sandeepkomal.github.io/devops-nimbus/python/</loc></url>
+  <url><loc>https://sandeepkomal.github.io/devops-nimbus/python/problems.html</loc></url>
+  <url><loc>https://sandeepkomal.github.io/devops-nimbus/docker/</loc></url>
+  <url><loc>https://sandeepkomal.github.io/devops-nimbus/docker/problems.html</loc></url>
+  <url><loc>https://sandeepkomal.github.io/devops-nimbus/kubernetes/</loc></url>
+  <url><loc>https://sandeepkomal.github.io/devops-nimbus/kubernetes/problems.html</loc></url>
+  <url><loc>https://sandeepkomal.github.io/devops-nimbus/ansible/</loc></url>
+  <url><loc>https://sandeepkomal.github.io/devops-nimbus/ansible/problems.html</loc></url>
+  <url><loc>https://sandeepkomal.github.io/devops-nimbus/terraform/</loc></url>
+  <url><loc>https://sandeepkomal.github.io/devops-nimbus/terraform/problems.html</loc></url>
+  <url><loc>https://sandeepkomal.github.io/devops-nimbus/aws/</loc></url>
+  <url><loc>https://sandeepkomal.github.io/devops-nimbus/aws/problems.html</loc></url>
+  <url><loc>https://sandeepkomal.github.io/devops-nimbus/github-actions/</loc></url>
+  <url><loc>https://sandeepkomal.github.io/devops-nimbus/github-actions/problems.html</loc></url>
+  <url><loc>https://sandeepkomal.github.io/devops-nimbus/devsecops/</loc></url>
+  <url><loc>https://sandeepkomal.github.io/devops-nimbus/devsecops/problems.html</loc></url>
 </urlset>

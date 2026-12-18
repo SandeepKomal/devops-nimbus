@@ -90,6 +90,8 @@
   // Images built for one CPU architecture only; the rest are multi-arch.
   const IMAGE_PLATFORMS = { "localhost:5000/invoice:2.0-arm64": ["linux/arm64"], "localhost:5000/invoice:2.0": ["linux/amd64", "linux/arm64"] };
 
+  // What a Deployment made at the prompt asks for: a small app, like the kitchen's others.
+  const NEW_APP = { req: 64, lim: 128, age: 0 };
   function appOf(image) {
     image = String(image || "").replace(/^(registry\.kitchen\.example|docker\.io\/library|mirror\.kitchen\.example\/library)\//, "");
     if (LOCAL_IMAGES.has(image)) return image.split("/")[1].split(":")[0];
@@ -250,6 +252,34 @@
       ],
       lesson: "You read the events, found the typo and fixed it.",
       tries: ["kubectl get pods", "kubectl describe pod menu"]
+    },
+    {
+      id: "ship",
+      done: "The shop app is deployed and reachable.",
+      title: "Deploy your own app",
+      level: { id: "03", text: "Level 03 · A deploy went wrong" },
+      story: "Nothing is broken this time. The kitchen wants a new shop page, and you are the one to ship it.",
+      goal: "Deploy shop with 3 replicas and give it a Service on port 80.",
+      intro: "Start with ls to see your files, then deploy with kubectl.",
+      deployments: [web(), api()],
+      files: {
+        "shop.yaml": ["apiVersion: apps/v1", "kind: Deployment", "metadata:", "  name: shop", "spec:", "  replicas: 3", "  selector:", "    matchLabels:", "      app: shop", "  template:", "    metadata:", "      labels:", "        app: shop",
+          "    spec:", "      containers:", "      - name: shop", "        image: nginx:1.27", "        ports:", "        - containerPort: 80", "---", "apiVersion: v1", "kind: Service", "metadata:", "  name: shop", "spec:", "  selector:", "    app: shop", "  ports:", "  - port: 80"],
+        "shop-v2.yaml": ["apiVersion: apps/v1", "kind: Deployment", "metadata:", "  name: shop", "spec:", "  replicas: 4", "  selector:", "    matchLabels:", "      app: shop", "  template:", "    metadata:", "      labels:", "        app: shop",
+          "    spec:", "      containers:", "      - name: shop", "        image: nginx:1.28", "        ports:", "        - containerPort: 80"]
+      },
+      manifests: {
+        "shop.yaml": [{ kind: "Deployment", name: "shop", replicas: 3, image: "nginx:1.27" }, { kind: "Service", name: "shop", selector: { app: "shop" }, port: 80 }],
+        "shop-v2.yaml": [{ kind: "Deployment", name: "shop", replicas: 4, image: "nginx:1.28" }]
+      },
+      won: (c) => c.podsOf("shop").filter((p) => p.ready && !p.terminating).length >= 3 && c.services.some((x) => x.port === 80 && c.endpointsOf(x.name).filter((p) => p.owner === "shop").length >= 3),
+      hints: [
+        "Two ways to start. By hand: kubectl create deployment shop --image=nginx:1.27 --replicas=3. From a file: ls, cat shop.yaml, then kubectl apply -f shop.yaml.",
+        "Watch it come up with kubectl get pods -l app=shop. A Deployment has no stable address: kubectl expose deployment shop --port=80 gives it a Service (the file already has one).",
+        "Check it from inside the cluster: kubectl exec deploy/web -- curl http://shop. Then try kubectl scale, or ship version 2 with kubectl apply -f shop-v2.yaml and kubectl rollout status deployment/shop."
+      ],
+      lesson: "You shipped an app from nothing: a Deployment keeps the replicas running and a Service gives them one stable name.",
+      tries: ["ls", "cat shop.yaml"]
     },
     {
       id: "crash",
@@ -1754,7 +1784,7 @@
     ["Scheduling and storage", ["pending", "nodeselector", "taint", "antiaffinity", "priority", "daemonset", "maxpods", "pvc", "multiattach", "volumefull", "statefulset", "diskpressure"]],
     ["Networking", ["probe", "service", "canary", "svcport", "lbpending", "dns", "coredns", "ingress404", "ingress503", "pathtype", "rewrite", "ingresstls", "gateway", "netpol", "dnsegress"]],
     ["Security", ["rbac", "csr", "podsecurity", "webhook", "quota"]],
-    ["Operations and delivery", ["job", "cronjob", "cronhung", "rollout", "paused", "helm", "drain", "finalizer"]],
+    ["Operations and delivery", ["ship", "job", "cronjob", "cronhung", "rollout", "paused", "helm", "drain", "finalizer"]],
     ["Cluster administration", ["context", "nsstuck", "nodenotready", "scheduler", "certs", "etcd", "etcdrestore", "kubeadm"]],
     ["Cluster security", ["audit", "encryption", "registry", "trivy", "apparmor"]],
     ["Autoscaling", ["hpa", "vpa"]]
@@ -1811,6 +1841,7 @@
       this.etcd = { saved: null, checked: false };
       this.files = JSON.parse(JSON.stringify(BASE_FILES));
       for (const [k, v] of Object.entries(scenario.files || {})) this.files[k] = typeof v === "function" ? v() : [...v];
+      this.manifests = scenario.manifests || {}; // what kubectl apply -f creates from each file
       this.dirs = JSON.parse(JSON.stringify(BASE_DIRS));
       for (const [k, v] of Object.entries(scenario.dirs || {})) this.dirs[k] = [...v];
       this.apiRestarts = 0;
@@ -1847,25 +1878,7 @@
       // A namespace stuck Terminating behind one object whose finalizer nobody removes.
       this.oldNs = scenario.oldNs ? { ...scenario.oldNs, gone: false, recreated: false } : null;
       this.bindPvcs();
-      for (const d of scenario.deployments || []) {
-        const dep = {
-          name: d.name, replicas: d.replicas, created: this.now() - d.age, history: [],
-          spec: {
-            image: d.image, env: { ...(d.env || {}) }, req: d.req, lim: d.lim, envFrom: d.envFrom || null, probe: d.probe || null,
-            nodeSelector: { ...(d.nodeSelector || {}) }, sa: d.sa || "default", cpuReq: d.cpu || 0,
-            tolerations: JSON.parse(JSON.stringify(d.tolerations || [])), liveness: d.liveness || null,
-            init: d.init ? { ...d.init } : null, sec: { ...(d.sec || {}) }, pvc: d.pvc || null, apparmor: d.apparmor || null,
-            secretEnv: d.secretEnv ? { ...d.secretEnv } : null, command: d.command ? [...d.command] : null,
-            livenessCfg: d.livenessCfg ? { ...d.livenessCfg } : null, startup: d.startup ? { ...d.startup } : null,
-            antiAffinity: d.antiAffinity || null, priorityClassName: d.priorityClassName || null,
-            secretVol: d.secretVol ? { ...d.secretVol } : null, emptyDirs: [...(d.emptyDirs || [])], pullPolicy: d.pullPolicy || null
-          },
-          labels: { ...(d.labels || {}) }, strategy: d.strategy || "RollingUpdate", paused: false, pendingSpec: null,
-          hash: this.rand(10)
-        };
-        this.deployments.push(dep);
-        for (let i = 0; i < d.replicas; i++) this.addPod(dep, { age: d.age, restarts: d.restarts, settled: true });
-      }
+      for (const d of scenario.deployments || []) this.addDeployment(d, true);
       for (const p of scenario.pods || []) {
         const bare = this.addPod(null, {
           name: p.name, age: p.age, settled: true, node: p.node,
@@ -1892,6 +1905,29 @@
       this.syncStatefulSets(true);
       if (scenario.setup) scenario.setup(this);
       this.reconcileHpas();
+    }
+
+    // Adds a Deployment and its Pods. A scenario's own Deployments start settled, with their
+    // age; one created at the prompt starts now and comes up like any new rollout.
+    addDeployment(d, settled) {
+      const dep = {
+        name: d.name, replicas: d.replicas, created: this.now() - (d.age || 0), history: [],
+        spec: {
+          image: d.image, env: { ...(d.env || {}) }, req: d.req, lim: d.lim, envFrom: d.envFrom || null, probe: d.probe || null,
+          nodeSelector: { ...(d.nodeSelector || {}) }, sa: d.sa || "default", cpuReq: d.cpu || 0,
+          tolerations: JSON.parse(JSON.stringify(d.tolerations || [])), liveness: d.liveness || null,
+          init: d.init ? { ...d.init } : null, sec: { ...(d.sec || {}) }, pvc: d.pvc || null, apparmor: d.apparmor || null,
+          secretEnv: d.secretEnv ? { ...d.secretEnv } : null, command: d.command ? [...d.command] : null,
+          livenessCfg: d.livenessCfg ? { ...d.livenessCfg } : null, startup: d.startup ? { ...d.startup } : null,
+          antiAffinity: d.antiAffinity || null, priorityClassName: d.priorityClassName || null,
+          secretVol: d.secretVol ? { ...d.secretVol } : null, emptyDirs: [...(d.emptyDirs || [])], pullPolicy: d.pullPolicy || null
+        },
+        labels: { ...(d.labels || {}) }, strategy: d.strategy || "RollingUpdate", paused: false, pendingSpec: null,
+        hash: this.rand(10)
+      };
+      this.deployments.push(dep);
+      for (let i = 0; i < d.replicas; i++) this.addPod(dep, settled ? { age: d.age, restarts: d.restarts, settled: true } : {});
+      return dep;
     }
 
     rand(n) {
@@ -2691,6 +2727,7 @@
     "kubectl top pods",
     "kubectl set image | env | resources | selector | subject ...",
     "kubectl patch deployment|service|networkpolicy <name> -p '{...}'",
+    "kubectl create deployment <name> --image=<image> [--replicas=N]     kubectl apply -f <file>     ls",
     "kubectl create configmap | rolebinding | clusterrolebinding ...",
     "kubectl label node|namespace <name> key=value      kubectl taint node <name> key=value:NoSchedule",
     "kubectl auth can-i <verb> <resource> --as=...      kubectl expose deployment <name> --port=N [--name=svc]",
@@ -2856,7 +2893,8 @@
     if (cmd === "curl") return curl(c, words, say);
     if (cmd === "ls") {
       const dir = (words.filter((x) => !x.startsWith("-"))[1] || "").replace(/\/$/, "");
-      const files = c.dirList(dir);
+      const here = Object.keys(c.files).filter((f) => !f.startsWith("/"));
+      const files = dir ? c.dirList(dir) : here;
       if (!files) return say(`ls: cannot access '${dir}': No such file or directory`, "warn");
       return say(files.join("  ") || "(empty)");
     }
@@ -3680,9 +3718,10 @@
       const w = words[i];
       const kv = /^--?([\w-]+)=(.*)$/.exec(w);
       if (kv) (many[kv[1]] = many[kv[1]] || []).push(kv[2]);
+      const applying = words.includes("apply"); // -f names a file for apply, and follows a log otherwise
       const takesValue = ["-n", "--namespace", "-o", "--output", "-l", "--selector", "-c", "--container", "-p", "--patch", "-L", "--type", "--as", "--kubeconfig", "--context"];
       if (w === "-p" && words[1] === "logs") flags.previous = true;
-      else if (takesValue.includes(w) && i + 1 < words.length) flags[w.replace(/^-+/, "")] = words[++i];
+      else if ((takesValue.includes(w) || (applying && (w === "-f" || w === "--filename"))) && i + 1 < words.length) flags[w.replace(/^-+/, "")] = words[++i];
       else if (/^--?[\w-]+=/.test(w)) { const [k, ...v] = w.replace(/^-+/, "").split("="); flags[k] = v.join("="); }
       else if (/^-o\w+$/.test(w)) flags.o = w.slice(2);
       else if (/^-/.test(w)) flags[w.replace(/^-+/, "")] = true;
@@ -4972,7 +5011,23 @@
         c.pods = c.pods.filter((x) => !failed.includes(x));
         return out;
       }
-      if (kind !== "pods" || !name) return say("This playground deletes pods, configmaps, networkpolicies and rolebindings.", "dim"), out;
+      // What you made at the prompt, you can take down again; the kitchen's own apps stay.
+      if ((kind === "deployments" || kind === "services") && name) {
+        const made = kind === "deployments" ? depByName(name) : svcByName(name);
+        if (!made) return notFound(kind, name), out;
+        if (!made.made) return say(`This playground only deletes the ${kind} you created yourself; ${name} belongs to the scenario.`, "dim"), out;
+        if (kind === "deployments") {
+          c.deployments = c.deployments.filter((d) => d !== made);
+          for (const p of c.podsOf(name)) p.terminating = true;
+          say(`deployment.apps "${name}" deleted`);
+        } else {
+          c.services = c.services.filter((x) => x !== made);
+          say(`service "${name}" deleted`);
+        }
+        c.retry = true;
+        return out;
+      }
+      if (kind !== "pods" || !name) return say("This playground deletes pods, configmaps, networkpolicies and rolebindings, and the deployments and services you created.", "dim"), out;
       const p = podByName(name);
       if (!p) return notFound("pods", name), out;
       if (p.finalizers && p.finalizers.length) {
@@ -5140,7 +5195,7 @@
       if (!port) return say("error: couldn't find port via --port flag or introspection", "warn"), out;
       const svcName = flags.name || d.name;
       if (svcByName(svcName)) return say(`Error from server (AlreadyExists): services "${svcName}" already exists`, "warn"), out;
-      c.services.push({ name: svcName, selector: { app: d.name }, ip: `10.96.${20 + c.services.length}.${30 + c.services.length}`, port, created: c.now() });
+      c.services.push({ name: svcName, selector: { app: d.name }, ip: `10.96.${20 + c.services.length}.${30 + c.services.length}`, port, created: c.now(), made: true });
       c.retry = true;
       say(`service/${svcName} exposed`);
       return out;
@@ -5239,7 +5294,16 @@
           `        name: ${appOf(flags.image).split("/").pop()}`, "        resources: {}", "status: {}"].forEach((l) => say(l));
         return out;
       }
-      return say("This playground creates configmaps, secrets, jobs, priorityclasses and role bindings, and prints Deployments with --dry-run=client -o yaml. There are no files to create from.", "na"), out;
+      if (what === "deployments") {
+        if (!name || !flags.image) return say("error: kubectl create deployment <name> --image=<image> [--replicas=N]", "warn"), out;
+        if (depByName(name)) return say(`error: failed to create deployment: deployments.apps "${name}" already exists`, "warn"), out;
+        const replicas = flags.replicas === undefined ? 1 : parseInt(flags.replicas, 10);
+        if (!(replicas >= 0 && replicas <= 6)) return say("error: use --replicas=N with N from 0 to 6 in this playground", "warn"), out;
+        c.addDeployment({ name, replicas, image: flags.image, ...NEW_APP }).made = true;
+        c.retry = true;
+        return say(`deployment.apps/${name} created`), out;
+      }
+      return say("This playground creates deployments, configmaps, secrets, jobs, priorityclasses and role bindings. kubectl apply -f <file> creates from the files that ls shows.", "na"), out;
     }
 
     if (verb === "certificate") {
@@ -5664,7 +5728,36 @@
       return out;
     }
     if (verb === "edit") return say("kubectl edit opens an editor, which this playground does not have. Use kubectl set ... instead.", "na"), out;
-    if (verb === "apply") return say("There are no files in this playground. Use kubectl set, create, label or patch to change live objects.", "na"), out;
+    if (verb === "apply") {
+      const file = flags.f || flags.filename;
+      if (!file) return say("error: must specify one of -f and -k", "warn"), out;
+      const objects = c.manifests[file];
+      if (!objects) return say(c.files[file] ? "error: no objects passed to apply" : `error: the path "${file}" does not exist`, "warn"), out;
+      // Each object in the file is created if it is missing, changed if it differs, and left alone otherwise.
+      for (const o of objects) {
+        if (o.kind === "Deployment") {
+          const d = depByName(o.name);
+          if (!d) { c.addDeployment({ name: o.name, replicas: o.replicas, image: o.image, ...NEW_APP }).made = true; say(`deployment.apps/${o.name} created`); continue; }
+          const scaled = d.replicas !== o.replicas, changed = d.spec.image !== o.image;
+          if (scaled) {
+            const current = c.podsOf(d.name).filter((p) => p.hash === d.hash && !p.terminating);
+            d.replicas = o.replicas;
+            for (let i = current.length; i < o.replicas; i++) c.addPod(d, {});
+            for (const p of current.slice(o.replicas)) p.terminating = true;
+          }
+          if (changed) c.rollout(d, { ...d.spec, image: o.image });
+          say(`deployment.apps/${o.name} ${scaled || changed ? "configured" : "unchanged"}`);
+        } else if (o.kind === "Service") {
+          const svc = svcByName(o.name);
+          if (!svc) { c.services.push({ name: o.name, selector: { ...o.selector }, ip: `10.96.${20 + c.services.length}.${30 + c.services.length}`, port: o.port, created: c.now(), made: true }); say(`service/${o.name} created`); continue; }
+          const changed = svc.port !== o.port || JSON.stringify(svc.selector) !== JSON.stringify(o.selector);
+          if (changed) { svc.port = o.port; svc.selector = { ...o.selector }; }
+          say(`service/${o.name} ${changed ? "configured" : "unchanged"}`);
+        }
+      }
+      c.retry = true;
+      return out;
+    }
     if (verb === "run" || verb === "port-forward") return say(`kubectl ${verb} needs a real cluster. Try it in the course: ./nimbus start 0`, "na"), out;
     if (verb === "version" && c.kadm) {
       say(`Client Version: v${c.kadm.pkgs.kubectl}`);
@@ -5850,7 +5943,7 @@
     clearTimeout(settleTimer);
     out.replaceChildren();
     print(`Kubelet Kitchen on-call. ${scenario.story}`, "dim");
-    print("Find out why with kubectl, then fix it. Type 'help' for commands, 'hint' if stuck.", "dim");
+    print(`${scenario.intro || "Find out why with kubectl, then fix it."} Type 'help' for commands, 'hint' if stuck.`, "dim");
     print("");
     goal.textContent = "Goal: " + scenario.goal;
     goal.className = "pg-goal";
@@ -5875,10 +5968,10 @@
         b.closest(".pg-group").querySelector(".pg-group-count").classList.add("bump");
       }
       navigator.vibrate?.(10); // one short tick, on the frame the incident is marked solved
-      goal.textContent = "Fixed. " + scenario.done;
+      goal.textContent = `${scenario.intro ? "Done" : "Fixed"}. ${scenario.done}`;
       goal.className = "pg-goal done";
       print("");
-      print("✓ Fixed. " + scenario.lesson, "ok");
+      print(`✓ ${scenario.intro ? "Done" : "Fixed"}. ${scenario.lesson}`, "ok");
       print(`  Practise it on a real cluster in ${scenario.level.text}.`, "dim");
       const next = SCENARIOS.find((s) => !saved.get().includes(s.id));
       print(next ? `  Next scenario: ${next.title}. Pick it above, or type 'next'.` : "  You solved every scenario. Start the course: ./nimbus start 0", "dim");

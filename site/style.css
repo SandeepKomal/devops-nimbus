@@ -2,7 +2,7 @@
   --bg: #ffffff; --surface: #fff; --alt: #f5f5f7; --text: #1d1d1f; --muted: #6e6e73;
   --line: #d2d2d7; --btn: #1d1d1f; --btn-text: #fff; --stage: #0b0b0f;
   /* Each track: the bright colour (-b) for bars, dots, buttons and chips; a deeper one for text on white. */
-  --linux-b: #f2b33d; --linux: #1d1d1f; --shell-b: #7bd64a; --shell: #41831e; --python-b: #9c9aff; --python: #605dff; --docker-b: #3cc8e0; --docker: #178092;
+  --linux-b: #f2b33d; --linux: #8a5700; --shell-b: #7bd64a; --shell: #41831e; --python-b: #9c9aff; --python: #605dff; --docker-b: #3cc8e0; --docker: #178092;
   --kubernetes-b: #2997ff; --kubernetes: #0073e1; --ansible-b: #ff6b7f; --ansible: #ea0020; --terraform-b: #b294ff; --terraform: #804fff;
   --aws-b: #ff9f40; --aws: #b85b00; --actions-b: #ff7ac6; --actions: #e00080; --devsecops-b: #3ddc97; --devsecops: #188455;
   /* The edge light: a saturated shade that still shows on white. */
@@ -57,6 +57,17 @@ img { display: block; }
 .top.scrolled { border-bottom-color: var(--line); }
 .top-row { display: flex; align-items: center; gap: 24px; height: 56px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.nimbus { --nimbus-body-a: #2f9bff; --nimbus-body-b: #62d84a; }
+/* The header's loop: a light travels round it without end, like work flowing through a pipeline. */
+.top .loop-mark { width: 37px; height: auto; }
+.top .loop-mark-light { animation: loop-flow 3.6s linear infinite, loop-colours 36s linear infinite; } /* loop-flow: nimbus.css */
+/* One lap in each track's colour, in the order of the journey: Linux, Bash, Python, Docker,
+   Kubernetes, Ansible, Terraform, AWS, GitHub Actions, DevSecOps. */
+@keyframes loop-colours {
+  0%, 100% { stroke: #f2b33d; } 10% { stroke: #7bd64a; } 20% { stroke: #9c9aff; } 30% { stroke: #3cc8e0; } 40% { stroke: #2997ff; }
+  50% { stroke: #ff6b7f; } 60% { stroke: #b294ff; } 70% { stroke: #ff9f40; } 80% { stroke: #ff7ac6; } 90% { stroke: #3ddc97; }
+}
+@media (prefers-reduced-motion: reduce) { .top .loop-mark-light { animation: none; opacity: 0; } }
 .top-nav { display: flex; gap: 22px; margin-left: auto; font-size: 14px; }
 .top-nav a { color: var(--muted); text-decoration: none; }
 .top-nav a:hover { color: var(--text); }
@@ -89,13 +100,33 @@ h1 { margin: 0; font-size: clamp(44px, 8vw, 88px); line-height: 1.04; letter-spa
 
 .journey { margin: 56px auto 0; padding: 40px 32px 28px; border-radius: 28px; background: var(--stage); color: #f5f5f7;
   position: relative; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .45); }
-.journey::before { content: ""; position: absolute; left: 7%; right: 7%; top: 47px; height: 2px;
+/* The first column of the line is empty: Nimbus's perch until a track is picked. */
+.stage { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: .9fr repeat(10, 1fr); gap: 8px; position: relative; --col: calc((100% - 80px) / 10.9); }
+/* The line is measured from the markers themselves: it leaves the Start ring with the same small gap every dot has
+   round it, and ends at the middle of the last dot. Its height is the ring's stroke. */
+.stage::after { content: ""; position: absolute; top: 7px; height: 2px; left: calc(var(--col) * .45 + 12px); right: calc(var(--col) * .5); border-radius: 1px;
   background: linear-gradient(90deg, var(--linux-b), var(--shell-b), var(--python-b), var(--docker-b), var(--kubernetes-b),
-    var(--ansible-b), var(--terraform-b), var(--aws-b), var(--actions-b), var(--devsecops-b)); opacity: .55; }
-.stage { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; }
+    var(--ansible-b), var(--terraform-b), var(--aws-b), var(--actions-b), var(--devsecops-b)); opacity: .55; pointer-events: none; }
+/* Back to front: the line, the dots on it, then Nimbus, which walks over both. */
+.stop { position: relative; z-index: 1; }
+.ring { z-index: 2; }
+.stop:first-child { grid-column: 2; }
+/* The perch has its own mark, a ring named Start, the size of the dots and drawn as a true circle, so the line never
+   ends on nothing. Its label sits where the tracks' names do. */
+.stage::before { content: "Start"; grid-column: 1; grid-row: 1; padding-top: 28px; text-align: center; font-size: 13px; color: #8e8e93;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='8' cy='8' r='7' fill='none' stroke='%238e8e93' stroke-width='2'/%3E%3C/svg%3E") 50% 0 / 16px 16px no-repeat; }
+/* While Nimbus is forming on the header's loop (hub.js) the loop has no light on it. The light sets off round the loop,
+   from its start, at the moment Nimbus lets go and begins to come down. */
+.loop-mark-light { transition: opacity .35s ease; }
+.arriving .loop-mark-light { animation: none; opacity: 0; }
+/* The chameleon that forms on the header's loop and falls, turning once, to its perch (hub.js). */
+.nimbus.flyer { position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none; opacity: 0; overflow: visible; shape-rendering: geometricPrecision; transform-origin: 50% 50%; will-change: transform, opacity; --nimbus-halo: transparent; --nimbus-iris: #2a7df0;
+  --nimbus-body-a: #2997ff; --nimbus-body-b: oklch(from #2997ff calc(l - .04) c calc(h + 70)); }
 .stop a { display: flex; flex-direction: column; align-items: center; gap: 12px; font-size: 13px; color: #c7c7cc; text-decoration: none; position: relative; }
 .stop a:hover, .stop.on a { color: #fff; }
 .stop.on a { font-weight: 600; }
+/* The picked track says it can be opened: a second click on it, or on Nimbus, goes there. */
+.stop.on a::after { content: "Open ›"; position: absolute; top: 100%; margin-top: 3px; font-size: 11px; font-weight: 500; color: #c7c7cc; white-space: nowrap; }
 /* Each stop shows its track's gradient, the same as its card further down the page. */
 .dot { width: 16px; height: 16px; border-radius: 50%; background: var(--g, var(--cb)); box-shadow: 0 0 0 4px var(--stage); }
 
@@ -106,7 +137,14 @@ h1 { margin: 0; font-size: clamp(44px, 8vw, 88px); line-height: 1.04; letter-spa
   box-sizing: border-box; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; transition: scale .1s ease-out; }
 .ring::before { content: ""; position: absolute; inset: -10px; }
 .ring.held { cursor: grabbing; scale: 1.15; }
-.journey-detail { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 20px; margin-top: 28px; padding-top: 22px;
+/* Nimbus rides in the ring's place, wearing the chosen track's colour (hub.js, nimbus.js). */
+.ring:has(.nimbus) { width: 56px; height: 36px; left: -28px; top: 30px; border: 0; border-radius: 0; background: none; -webkit-mask: none; mask: none; }
+/* Where Nimbus stands it is the marker: the dot under it steps aside, so nothing shows through its loops. */
+@media (min-width: 761px) { .journey.landed:has(.ring .nimbus) .stop.on .dot { opacity: 0; transition: opacity .2s ease var(--arrives, .9s); } } /* it goes as Nimbus gets there (hub.js), not before */
+.journey .nimbus { display: block; width: 100%; --nimbus-ink: var(--cb, #f5f5f7); --nimbus-halo: var(--stage); --nimbus-iris: var(--cb, #2a7df0);
+  --nimbus-body-a: var(--cb, #2997ff); --nimbus-body-b: oklch(from var(--cb, #2997ff) calc(l - .04) c calc(h + 70)); }
+.journey-detail .nimbus { display: none; }
+.journey-detail { display: grid; grid-template-columns: auto 1fr auto; align-content: center; align-items: center; gap: 4px 20px; margin-top: 28px; padding-top: 22px;
   border-top: 1px solid rgba(255, 255, 255, .12); text-align: left; }
 .journey-detail:empty { display: none; }
 .journey-detail .cmd { grid-row: span 2; background: #2c2c2e; }
@@ -123,6 +161,14 @@ h1 { margin: 0; font-size: clamp(44px, 8vw, 88px); line-height: 1.04; letter-spa
 
 .band { padding: 80px 0; }
 .band.alt { background: var(--alt); }
+.promo { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.promo .lead { margin-bottom: 20px; }
+.promo .lead code { font-size: .92em; }
+.promo-tools { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; padding: 0; }
+.promo-tools li { padding: 4px 12px; border: 1px solid var(--line); border-radius: 980px; font-size: 13px; color: var(--muted); background: var(--bg); }
+.promo-term { margin: 0; padding: 20px 22px; border-radius: 16px; background: #0d1117; color: #e6edf3; font: 13px/1.75 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid #30363d; box-shadow: 0 10px 30px rgba(0, 0, 0, .12); }
+.promo-term span { color: #56d364; }
+.promo-term i { font-style: normal; color: #8b949e; }
 h2 { margin: 0; font-size: clamp(32px, 5vw, 48px); letter-spacing: -0.02em; line-height: 1.1; }
 .lead { max-width: 680px; margin: 14px 0 0; color: var(--muted); font-size: 19px; }
 
@@ -131,17 +177,12 @@ h2 { margin: 0; font-size: clamp(32px, 5vw, 48px); letter-spacing: -0.02em; line
    loop sits under the text and its names are left out: the track picker just below names them all. */
 .hero { overflow-x: clip; }
 .hero-top { position: relative; margin: -88px -22px 0; padding: 72px 22px 40px; min-height: 560px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: left; }
-.hero-top > :not(.loop-canvas):not(.loop-label) { position: relative; z-index: 2; max-width: 520px; opacity: calc(1 - var(--scatter, 0) * 1.4); translate: 0 calc(var(--scatter, 0) * -28px); }
+.hero-top > :not(.loop-canvas) { position: relative; z-index: 2; max-width: 520px; opacity: calc(1 - var(--scatter, 0) * 1.4); translate: 0 calc(var(--scatter, 0) * -28px); }
 .hero-top > h1 { max-width: none; white-space: nowrap; }
 .hero-top .sub { margin-left: 0; }
 .hero-top .cta { justify-content: flex-start; }
 .loop-canvas { position: absolute; top: 0; left: calc(50% - 50vw); width: 100vw; height: 240%; z-index: 0; pointer-events: none;
   -webkit-mask-image: linear-gradient(#000 65%, transparent); mask-image: linear-gradient(#000 65%, transparent); }
-.loop-label { position: absolute; top: 0; left: 0; z-index: 1; display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 980px;
-  font: 500 11px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .02em; text-decoration: none; white-space: nowrap;
-  color: var(--muted); background: color-mix(in srgb, var(--bg) 70%, transparent); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); will-change: transform; }
-.loop-label::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
-.loop-label:hover { color: var(--text); border-color: var(--c); }
 @media (max-width: 1100px) {
   .hero-top { align-items: center; text-align: center; padding-bottom: 300px; }
 
@@ -149,7 +190,6 @@ h2 { margin: 0; font-size: clamp(32px, 5vw, 48px); letter-spacing: -0.02em; line
   .hero-top .sub { margin-left: auto; }
   .hero-top .cta { justify-content: center; }
 }
-@media (max-width: 700px) { .loop-label { display: none; } }
 @media (max-width: 360px) { .stop a { font-size: 11.5px; } } /* the longest names (Kubernetes, DevSecOps) fit the narrowest phones */
 @media (max-width: 760px) { .hero-top { margin-top: -56px; padding-top: 48px; } } /* the hero's own padding is smaller here */
 
@@ -196,6 +236,8 @@ h2 { margin: 0; font-size: clamp(32px, 5vw, 48px); letter-spacing: -0.02em; line
 .card .go:focus-visible { outline: none; }
 .card .go:focus-visible::before { outline: 3px solid var(--c); outline-offset: 4px; }
 .go { color: var(--c); font-weight: 600; text-decoration: none; font-size: 15px; }
+/* Ten cards in three columns leave one over: it sits in the middle column, not alone at the left. */
+@media (min-width: 1000px) { .tracks .card:last-child:nth-child(3n + 1) { grid-column: 2; } }
 .go::after { content: " ›"; }
 
 .t-linux { --c: var(--linux); --cb: var(--linux-b); --ce: var(--linux-e); } .t-shell { --c: var(--shell); --cb: var(--shell-b); --ce: var(--shell-e); } .t-python { --c: var(--python); --cb: var(--python-b); --ce: var(--python-e); }
@@ -237,12 +279,24 @@ h2 { margin: 0; font-size: clamp(32px, 5vw, 48px); letter-spacing: -0.02em; line
 .foot .wrap > p { margin: 0 0 12px; max-width: 880px; }
 .foot-top { display: flex; align-items: center; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
 .foot-brand { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 15px; font-weight: 600; color: var(--text); }
-.foot-brand span { font-weight: 400; color: var(--muted); padding-left: 10px; border-left: 1px solid var(--line); }
 .foot-links { display: flex; flex-wrap: wrap; gap: 6px 22px; }
 .foot-links a { text-decoration: none; }
 .foot-links a:hover { color: var(--text); text-decoration: underline; }
 .foot .tm { font-size: 12px; }
-.foot .copy { margin-bottom: 0; }
+.foot .foot-line { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 10px; max-width: none; }
+.foot .foot-more p { margin: 10px 0 0; max-width: 880px; }
+
+/* In the Ask button and the conversation Nimbus wears its own colours: blue running into violet. */
+.ask-open .nimbus, .ask .nimbus, .sheet-top .nimbus { --nimbus-body-a: #2997ff; --nimbus-body-b: oklch(from #2997ff calc(l - .04) c calc(h + 70)); --nimbus-iris: #2a7df0; }
+/* ...until the Nimbus on the line takes a track's colour (hub.js): then these two wear it too, blending as it does. */
+:is(.ask-open, .ask-top, .sheet-top)[class*=" t-"] .nimbus { --nimbus-body-a: var(--cb); --nimbus-body-b: oklch(from var(--cb) calc(l - .04) c calc(h + 70)); }
+:is(.ask-open, .ask-top, .sheet-top) .nimbus :is(.nimbus-paint-a, .nimbus-paint-b) { transition: stop-color 1.4s ease; }
+/* Ask Nimbus on a phone (ask.js, nimbus.css): the way in is a line in the tracks' panel, where a corner button would cover the tracks. */
+.ask-inline { display: none; }
+@media (max-width: 760px) {
+  .top .ask-open { display: none; }
+  .ask-inline { display: block; margin: 16px auto 0; padding: 9px 16px; border-radius: 980px; border: 1px solid rgb(255 255 255 / .22); background: none; color: #f5f5f7; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+}
 
 /* "Fix an error now" sheet. hub.js slides the panel and sets --shade from 0 (closed) to 1 (open). */
 html:has(.sheet[open]) { overflow: hidden; }
@@ -254,7 +308,8 @@ html:has(.sheet[open]) { overflow: hidden; }
   border: 1px solid var(--line); box-shadow: 0 -8px 40px rgba(0, 0, 0, .18), 0 24px 60px -20px rgba(0, 0, 0, .35); max-height: calc(100% - 48px); overflow: auto; }
 .sheet-top { display: grid; grid-template-columns: 1fr auto; align-items: center; padding-top: 18px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; position: relative; }
 .sheet-grip { position: absolute; top: 0; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--line); }
-.sheet-top h2 { font-size: 24px; letter-spacing: -0.015em; }
+.sheet-top h2 { font-size: 24px; letter-spacing: -0.015em; display: flex; align-items: center; gap: 10px; }
+.sheet-top .nimbus { width: 44px; flex: none; --nimbus-halo: transparent; }
 .sheet-close { width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--alt); color: var(--muted); font: 22px/1 inherit; cursor: pointer; }
 .sheet-close:active { transform: scale(.94); }
 .sheet-lead { margin: 6px 0 16px; color: var(--muted); font-size: 15px; }
@@ -286,8 +341,11 @@ a:focus-visible { outline: 2px solid var(--kubernetes); outline-offset: 3px; bor
   .hero { padding: 56px 0 48px; }
   .sub { font-size: 18px; }
   .journey { padding: 28px 16px 22px; }
-  .journey::before, .ring { display: none; }
+  .stage::after, .ring { display: none; }
+  .journey-detail .nimbus { display: block; width: 96px; margin: 18px 0 10px; } /* room above for its speech bubble, clear of the track names */
   .stage { grid-template-columns: repeat(5, 1fr); row-gap: 28px; }
+  .stop:first-child { grid-column: auto; }
+  .stage::before { content: none; }
   .stop.on .dot { box-shadow: 0 0 0 3px var(--stage), 0 0 0 5px var(--cb); }
   .journey-detail { grid-template-columns: 1fr; text-align: center; justify-items: center; }
   .journey-detail .cmd, .journey-detail .go { grid-row: auto; grid-column: auto; }
@@ -296,6 +354,8 @@ a:focus-visible { outline: 2px solid var(--kubernetes); outline-offset: 3px; bor
   .stats div:nth-child(3) { border-left: 0; }
   .stats div:nth-child(n+3) { border-top: 1px solid var(--line); }
   .band { padding: 56px 0; }
+  .promo { grid-template-columns: 1fr; gap: 28px; }
+  .promo-term { font-size: 12px; padding: 16px; }
 }
 /* On narrow phones the GitHub button shows only its mark; its name stays for screen readers. */
 @media (max-width: 420px) {
@@ -315,5 +375,18 @@ a:focus-visible { outline: 2px solid var(--kubernetes); outline-offset: 3px; bor
 }
 @media (prefers-contrast: more) {
   .top { background: var(--bg); border-bottom-color: var(--text); }
-  .journey::before { opacity: 1; }
+  .stage::after { opacity: 1; }
+}
+
+/* The narrowest phones (320px wide): everything keeps inside the screen. */
+@media (max-width: 350px) {
+  h1 { font-size: 38px; white-space: nowrap; }
+  .brand { white-space: nowrap; font-size: 15px; }
+  .pill-gh { padding: 8px 10px; font-size: 14px; }
+  .tracks, .how { grid-template-columns: minmax(0, 1fr); }
+  /* Five names in a row would have to be tiny: here the tracks are a list in two columns, each a full row to tap. */
+  .journey { padding: 20px 14px 22px; }
+  .stage { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; }
+  .stop a { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 9px 8px; font-size: 14px; }
+  .stop.on a::after { position: static; margin: 0 0 0 auto; }
 }

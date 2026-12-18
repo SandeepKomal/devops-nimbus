@@ -2,6 +2,8 @@
 "use strict";
 
 window.TRACK = {
+  // What each stage teaches, shown beside its heading on the Path.
+  stageNotes: { "Foundations": "Run a container and read why it stopped.", "Building images": "Dockerfiles, layers and small images.", "Networking and data": "Ports, networks, volumes and users.", "Running in production": "Compose, health, limits and logs.", "Securing": "Lock it down and clean it up." },
   repo: "https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/docker",
   site: "https://sandeepkomal.github.io/devops-nimbus/docker/",
 
@@ -360,7 +362,7 @@ window.TRACK = {
           fix: "Remove the & and run the program in the foreground; never background the main process." }
       ],
       prevent: "Use the image's default command when you can; never background the main process." },
-    { id: "exited-1", status: "Exited (1) or another non-zero code", level: "02", scenarios: ["dns", "volmask", "perms", "restartloop"], match: [/exited \(1\)/, /exited with code 1\b/],
+    { id: "exited-1", outer: true, status: "Exited (1) or another non-zero code", level: "02", scenarios: ["dns", "volmask", "perms", "restartloop"], match: [/exited \(1\)/, /exited with code 1\b/],
       error: "Exited (1) 3 seconds ago",
       meaning: "The main process started and then exited with code 1, a general failure. Docker did its part; the app gave up. The reason is almost always in its last log lines.",
       causes: [
@@ -822,7 +824,7 @@ window.TRACK = {
           fix: "Build with BuildKit (the default since Engine 23.0): install the buildx plugin, and do not set DOCKER_BUILDKIT=0." }
       ],
       prevent: "Lint Dockerfiles in CI (hadolint, or the X-ray on this site)." },
-    { id: "run-failed", status: "did not complete successfully: exit code", level: "03", scenarios: ["secretlayer"], match: [/did not complete successfully: exit code/, /returned a non-zero code/],
+    { id: "run-failed", outer: true, status: "did not complete successfully: exit code", level: "03", scenarios: ["secretlayer"], match: [/did not complete successfully: exit code/, /returned a non-zero code/],
       error: "process \"/bin/sh -c npm ci\" did not complete successfully: exit code: 1",
       meaning: "A RUN step's command exited with a non-zero code (1 here), so the build stopped. The code is the command's own; the reason is in the step's output just above this line.",
       causes: [

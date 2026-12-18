@@ -2,6 +2,8 @@
 "use strict";
 
 window.TRACK = {
+  // What each stage teaches, shown beside its heading on the Path.
+  stageNotes: { "Foundations": "The workflow, HCL and variables.", "Core workflow": "State, plans and lifecycle rules.", "Scaling the code": "Loops, data sources and modules.", "Teams and production": "Refactoring, drift and shared state." },
   repo: "https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/terraform",
   site: "https://sandeepkomal.github.io/devops-nimbus/terraform/",
 

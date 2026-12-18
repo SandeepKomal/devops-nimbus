@@ -1,0 +1,144 @@
+/* Playground: the steps (with their help) and files beside one large terminal, an editor and a small browser. */
+.pgx-wide { max-width: 1480px; }
+.pgx-here { color: var(--muted); font-size: 15px; padding-left: 16px; border-left: 1px solid var(--line); }
+.pgx { padding-top: 28px; padding-bottom: 72px; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --term-bg: #0d1117; --term-bar: #161b22; --term-line: #30363d; --term-text: #e6edf3; --term-dim: #8b949e; --term-green: #56d364; --term-blue: #79c0ff; --term-red: #ffa198; }
+
+/* Heading: a soft card with the route of the nine steps, which light up as they are done. */
+.pgx-hero { margin-bottom: 32px; padding: 40px 44px 28px; border-radius: 28px; background: var(--alt); border: 1px solid var(--line); }
+.pgx-hero-words { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px 56px; align-items: end; margin-bottom: 28px; }
+.pgx-hero h1 { font-size: clamp(2rem, 4vw, 3.25rem); line-height: 1.05; letter-spacing: -.026em; font-weight: 700; margin: 0; }
+.pgx-hero .lede { justify-self: end; max-width: 44ch; font-size: 1.06rem; line-height: 1.5; color: var(--muted); margin: 0 0 4px; }
+.pgx-hero code { font: .92em var(--mono); color: var(--text); }
+/* The apps to choose from: the chosen one stands out, and each says how far it has got. */
+.pgx-apps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.pgx-app { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: transform .1s ease-out, border-color .15s ease; }
+.pgx-app:hover { border-color: var(--muted); }
+.pgx-app:active { transform: scale(.98); }
+.pgx-app.on { background: var(--bg); border-color: var(--text); }
+.pgx-app strong { font-weight: 600; }
+.pgx-app span { grid-column: 1; font-size: .84rem; color: var(--muted); }
+.pgx-app small { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pgx-blurb { margin: 0 0 30px; font-size: .92rem; color: var(--muted); min-height: 1.5em; }
+.pgx-facts { margin: 26px 0 0; padding-top: 18px; border-top: 1px solid var(--line); font-size: .82rem; color: var(--muted); }
+.pgx-rail { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); position: relative; }
+/* The line between the stops: grey, with the done part in green up to the current stop. */
+.pgx-rail::before, .pgx-rail::after { content: ""; position: absolute; top: 13px; left: calc(100% / 18); height: 2px; border-radius: 1px; }
+.pgx-rail::before { right: calc(100% / 18); background: var(--line); }
+.pgx-rail::after { width: calc((100% - 100% / 9) * var(--done, 0) / 8); background: #34c759; transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+.pgx-stop { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; padding: 0; border: 0; background: none; color: var(--muted); font: 500 .8rem system-ui, sans-serif; cursor: pointer; }
+.pgx-stop .pgx-dot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--alt); border: 2px solid var(--line); color: var(--muted); font-size: .78rem; font-variant-numeric: tabular-nums; transition: transform .15s ease-out; }
+.pgx-stop:hover { color: var(--text); }
+.pgx-stop:hover .pgx-dot { transform: scale(1.08); }
+.pgx-stop.done .pgx-dot { background: #34c759; border-color: #34c759; color: #fff; }
+.pgx-stop.current { color: var(--text); font-weight: 600; }
+.pgx-stop.current .pgx-dot { border-color: var(--text); color: var(--text); background: var(--bg); box-shadow: 0 0 0 4px color-mix(in srgb, var(--text) 10%, transparent); }
+.pgx-stop.arrived .pgx-dot { animation: pgx-arrive .35s cubic-bezier(.2, .9, .3, 1.2); }
+
+.pgx-grid { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 32px; align-items: start; }
+.pgx-side { display: flex; flex-direction: column; gap: 10px; }
+.pgx-side h2 { font-size: .82rem; font-weight: 600; color: var(--muted); margin: 8px 0 0; }
+.pgx-count { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.pgx-count h2 { margin: 0; }
+.pgx-progress { color: var(--muted); font-size: .82rem; margin: 0; font-variant-numeric: tabular-nums; }
+
+/* Steps: every title in view, one step open at a time. */
+.pgx-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.pgx-step { border-radius: 12px; border: 1px solid var(--line); background: var(--surface); font-size: .92rem; line-height: 1.35; }
+.pgx-step.current { border-color: var(--text); }
+.pgx-step-head { display: grid; grid-template-columns: 22px minmax(0, 1fr) 12px; gap: 10px; align-items: center; width: 100%; padding: 9px 12px; border: 0; background: none; color: inherit; font: inherit; font-weight: 500; text-align: left; cursor: pointer; border-radius: 12px; }
+.pgx-step.current .pgx-step-head, .pgx-step-head[aria-expanded="true"] { font-weight: 600; }
+.pgx-step-head::after { content: ""; width: 7px; height: 7px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .2s ease; }
+.pgx-step-head[aria-expanded="true"]::after { transform: rotate(-135deg); }
+.pgx-step .mark { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; font-size: 12px; font-weight: 500; color: var(--muted); }
+.pgx-step.done .mark { background: #34c759; border-color: #34c759; color: #fff; }
+.pgx-step.done .pgx-step-head { color: var(--muted); }
+.pgx-step-body { padding: 0 12px 12px 44px; }
+.pgx-step-body > p { margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.45; }
+.pgx-step-body .pgx-ways { margin-top: 6px; color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* The help under a step: hidden until asked for. */
+.pgx-link { font: inherit; font-size: .84rem; cursor: pointer; border: 0; background: none; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; padding: 0; text-align: left; }
+.pgx-help { display: block; margin-top: 8px; color: var(--text); }
+.pgx-how { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.pgx-how p { margin: 0 0 4px; font-size: .82rem; color: var(--muted); }
+.pgx-how code, .pgx-how pre { display: block; margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--term-bg); color: var(--term-text); font: .78rem/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.pgx-how pre { max-height: 240px; overflow: auto; white-space: pre; overflow-wrap: normal; }
+.pgx-how .path { display: block; font: 600 .78rem var(--mono); margin-bottom: 4px; }
+.pgx-acts { display: flex; gap: 6px; margin-top: 6px; }
+.pgx-key { font: 500 .76rem system-ui, sans-serif; padding: 4px 10px; border-radius: 980px; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; }
+.pgx-key:hover { border-color: var(--text); }
+
+/* Files */
+.pgx-files { list-style: none; margin: 0; padding: 0; font: .85rem/1.6 var(--mono); }
+.pgx-files button { font: inherit; background: none; border: 0; color: var(--text); cursor: pointer; padding: 1px 6px; border-radius: 6px; text-align: left; width: 100%; }
+.pgx-files button[aria-current="true"] { background: var(--alt); font-weight: 600; }
+.pgx-empty { color: var(--muted); font-family: system-ui, sans-serif; }
+
+/* Terminal, editor and browser */
+.pgx-work { display: grid; gap: 16px; min-width: 0; }
+.pgx-term, .pgx-editor, .pgx-browser { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); }
+.pgx-term, .pgx-editor { background: var(--term-bg); color: var(--term-text); box-shadow: 0 12px 32px rgba(0, 0, 0, .14); }
+.pgx-bar { display: flex; align-items: center; gap: 12px; padding: 9px 14px; font: .8rem var(--mono); color: var(--term-dim); background: var(--term-bar); border-bottom: 1px solid var(--term-line); }
+.pgx-dots { display: flex; gap: 6px; }
+.pgx-dots i { width: 11px; height: 11px; border-radius: 50%; background: var(--term-line); }
+.pgx-title { color: var(--term-text); }
+#pgx-busy { margin: -6px 0; color: var(--term-text); }
+.pgx-form.busy { visibility: hidden; }
+.pgx-tools, .pgx-saved, #pgx-url { margin-left: auto; }
+.pgx-bar .pgx-key { background: transparent; border-color: var(--term-line); color: var(--term-text); }
+.pgx-bar .pgx-key:hover { border-color: var(--term-dim); }
+.pgx-out { height: clamp(420px, 60vh, 760px); overflow: auto; padding: 14px 18px 0; font: .9rem/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; }
+.pgx-out > div { min-height: 1.55em; }
+.pgx-out .cmd { color: var(--term-blue); margin-top: 6px; }
+.pgx-out .err { color: var(--term-red); }
+.pgx-out .done { color: var(--term-green); font-weight: 600; }
+.pgx-line { display: flex; gap: 8px; align-items: center; padding: 10px 18px 14px; font: .9rem var(--mono); }
+.pgx-prompt { color: var(--term-green); white-space: nowrap; }
+.pgx-line input { flex: 1; min-width: 0; background: transparent; border: 0; color: var(--term-text); font: inherit; outline: none; caret-color: var(--term-green); }
+.pgx-term:focus-within { border-color: var(--term-blue); }
+/* Expanded: the terminal takes the whole window. */
+.pgx-term.big { position: fixed; inset: 0; z-index: 60; border-radius: 0; border: 0; display: flex; flex-direction: column; }
+.pgx-term.big .pgx-out { flex: 1; height: auto; }
+.pgx-locked { overflow: hidden; }
+
+.pgx-editor textarea { display: block; width: 100%; min-height: 300px; resize: vertical; border: 0; margin: 0; padding: 14px 18px; background: var(--term-bg); color: var(--term-text); font: .88rem/1.55 var(--mono); tab-size: 2; outline: none; white-space: pre; }
+.pgx-editor textarea:disabled { color: var(--term-dim); }
+.pgx-editor:focus-within { border-color: var(--term-blue); }
+.pgx-browser { background: var(--surface); }
+.pgx-browser .pgx-title { color: var(--term-text); }
+.pgx-page { padding: 18px 20px 22px; }
+.pgx-page h3 { margin: 0 0 12px; font-size: 1.3rem; letter-spacing: -.01em; }
+.pgx-page pre { margin: 0; white-space: pre-wrap; font: .86rem/1.5 var(--mono); }
+.pgx-menu { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.pgx-menu li { display: grid; gap: 4px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; font-size: .88rem; }
+.pgx-menu img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
+.pgx-menu strong { font-variant-numeric: tabular-nums; }
+.pgx-page h4 { margin: 18px 0 6px; font-size: 1rem; }
+.pgx-page p { margin: 0 0 6px; }
+.pgx-page .pgx-item::before { content: "• "; color: var(--muted); }
+.pgx-notes { margin: 0; padding-left: 20px; }
+
+@media (max-width: 960px) {
+  .pgx-hero { padding: 28px 20px 20px; border-radius: 22px; }
+  .pgx-hero-words { grid-template-columns: 1fr; margin-bottom: 22px; }
+  .pgx-apps { grid-template-columns: 1fr; }
+  .pgx-hero .lede { justify-self: start; }
+  .pgx-stop span:last-child { display: none; } /* numbers only: the open step below names itself */
+  .pgx-stop .pgx-dot { width: 24px; height: 24px; }
+  .pgx-rail::before, .pgx-rail::after { top: 11px; }
+  .pgx-grid { grid-template-columns: 1fr; }
+  .pgx-out { height: clamp(320px, 52vh, 520px); font-size: .84rem; }
+  .pgx-tools { display: none; }
+  .pgx-title { margin-right: auto; }
+  .pgx-prompt { max-width: 45%; overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* Feedback on press, a step that arrives says so, and touch targets big enough for a finger. */
+.pgx-key, .pgx-link, .pgx-files button { transition: transform .1s ease-out; }
+.pgx-key:active, .pgx-link:active, .pgx-files button:active { transform: scale(.97); }
+.pgx-step.arrived .mark { animation: pgx-arrive .35s cubic-bezier(.2, .9, .3, 1.2); }
+@keyframes pgx-arrive { from { transform: scale(.4); } }
+@media (pointer: coarse) { .pgx-files button, .pgx-link, .pgx-key, .pgx-step-head { min-height: 44px; } .pgx-stop { padding: 10px 0; margin: -10px 0; } }
+@media (prefers-reduced-motion: reduce) { .pgx-step.arrived .mark { animation: none; } .pgx-app, .pgx-key, .pgx-link, .pgx-files button, .pgx-step-head::after, .pgx-rail::after, .pgx-stop .pgx-dot { transition: none; } .pgx-stop.arrived .pgx-dot { animation: none; } }
+@media (prefers-contrast: more) { .pgx-step, .pgx-editor, .pgx-term, .pgx-browser, .pgx-key { border-color: currentColor; } }

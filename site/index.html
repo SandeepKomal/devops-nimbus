@@ -1,32 +1,38 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="arriving">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>DevOps Nimbus: zero to on-call</title>
-  <meta name="description" content="Ten free, hands-on courses for Linux, Bash, Python, Docker, Kubernetes, Ansible, Terraform, AWS, GitHub Actions and DevSecOps. Fix 555 real incidents in browser simulators and look up 704 common errors with their fixes.">
+  <meta name="description" content="Ten free, hands-on courses for Linux, Bash, Python, Docker, Kubernetes, Ansible, Terraform, AWS, GitHub Actions and DevSecOps. Fix 556 real incidents in browser simulators and look up 705 common errors with their fixes.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="DevOps Nimbus">
   <meta property="og:title" content="DevOps Nimbus: zero to on-call">
   <meta property="og:description" content="Ten free, hands-on DevOps and DevSecOps courses with browser simulators, quizzes and a troubleshooting reference.">
-  <meta property="og:url" content="https://sandeepkomal.github.io/devops-nimbus/">
-  <link rel="canonical" href="https://sandeepkomal.github.io/devops-nimbus/">
+  <meta property="og:url" content="https://devops-nimbus.pages.dev/">
+  <link rel="canonical" href="https://devops-nimbus.pages.dev/">
   <link rel="icon" href="favicon.ico" sizes="32x32">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <script src="theme.js"></script>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="nimbus.css">
+  <script src="fluid.js" defer></script>
+  <script src="nimbus.js" defer></script>
   <script src="hub.js" defer></script>
   <script src="loop-field.js" defer></script>
+  <script src="ask.js" defer></script>
+  <script src="achievements.js" defer></script>
 </head>
 <body>
   <header class="top">
     <div class="wrap top-row">
-      <a class="brand" href="#top"><img src="nimbus.svg" alt="" width="37" height="22">DevOps Nimbus</a>
+      <a class="brand" href="#top"><svg class="mark loop-mark" viewBox="5 17 54 32" width="37" height="22" aria-hidden="true"><path class="loop-mark-ink" d="M24.60 40.81L31.33 27.40A12.5 12.5 0 1 1 33.58 41.76L23.07 31.05A8.5 8.5 0 1 0 24.60 40.81Z"/><path class="loop-mark-light" pathLength="100" d="M24.60 40.81L31.33 27.40A12.5 12.5 0 1 1 33.58 41.76L23.07 31.05A8.5 8.5 0 1 0 24.60 40.81Z"/></svg>DevOps Nimbus</a>
       <nav class="top-nav" aria-label="Sections">
         <a href="#tracks">Tracks</a>
+        <a href="playground/">Playground</a>
         <a href="#fixes">Find a fix</a>
         <a href="#how">How it works</a>
       </nav>
@@ -67,8 +73,8 @@
 
         <dl class="stats">
           <div><dt>10</dt><dd>tracks, basics to production</dd></div>
-          <div><dt>555</dt><dd>incidents to fix in simulators</dd></div>
-          <div><dt>704</dt><dd>errors explained, with fixes</dd></div>
+          <div><dt>556</dt><dd>incidents to fix in simulators</dd></div>
+          <div><dt>705</dt><dd>errors explained, with fixes</dd></div>
           <div><dt>$0</dt><dd>no accounts, no ads, no tracking</dd></div>
         </dl>
       </div>
@@ -84,7 +90,7 @@
             <code class="cmd" aria-hidden="true"><span>$</span> df -h</code>
             <h3>Linux</h3>
             <p>Ubuntu and Rocky Linux servers that misbehave: full disks, failing services, SELinux, firewalls, boot problems.</p>
-            <p class="meta">60 incidents · 89 errors explained</p>
+            <p class="meta">60 incidents · 90 errors explained</p>
             <a class="go" href="https://sandeepkomal.github.io/devops-nimbus/linux/">Open Linux</a>
           </li>
           <li class="card t-shell" id="track-shell">
@@ -116,7 +122,7 @@
             <code class="cmd" aria-hidden="true"><span>$</span> kubectl get pods</code>
             <h3>Kubernetes</h3>
             <p>Fix a broken practice cluster: Pods that will not start, Services, Ingress, storage, scheduling, RBAC and upgrades.</p>
-            <p class="meta">73 incidents · 66 errors explained</p>
+            <p class="meta">74 incidents · 66 errors explained</p>
             <a class="go" href="https://sandeepkomal.github.io/devops-nimbus/kubernetes/">Open Kubernetes</a>
           </li>
           <li class="card t-ansible" id="track-ansible">
@@ -163,7 +169,27 @@
       </div>
     </section>
 
-    <section class="band alt" id="fixes">
+    <section class="band alt" id="playground">
+      <div class="wrap promo">
+        <div>
+          <h2>Playground: deploy a real app</h2>
+          <p class="lead">Once you know the tools, put them together. Pick one of three small apps (a static site, a Python app with PostgreSQL, a Node.js API with Redis) and take it from <code>git clone</code> to Kubernetes: write its Dockerfile, push the image to a registry, run it with Docker and Compose, then deploy it with YAML, Helm and an nginx Ingress, and reach it through every kind of Service. You type every command.</p>
+          <ul class="promo-tools" aria-label="Tools used">
+            <li>Git</li><li>Docker</li><li>Registry</li><li>Compose</li><li>kind</li><li>kubectl</li><li>Helm</li><li>nginx Ingress</li>
+          </ul>
+          <a class="btn" href="playground/">Open the playground</a>
+        </div>
+        <pre class="promo-term" aria-hidden="true"><span>$</span> git clone https://git.nimbus.local/cafe.git
+<span>$</span> docker build -t cafe:1.0 .
+<span>$</span> docker push localhost:5001/cafe:1.0
+<span>$</span> kind create cluster --config kind-config.yaml
+<span>$</span> helm install cafe ./chart/cafe -n cafe-helm
+<span>$</span> curl http://cafe.local/api/health
+<i>{"status": "ok", "database": "ok"}</i></pre>
+      </div>
+    </section>
+
+    <section class="band" id="fixes">
       <div class="wrap">
         <h2>Find a fix for an error</h2>
         <p class="lead">Every track has a troubleshooting reference: the exact error, what it means, how to confirm the cause, the fix, how to prevent it, and an incident to practise it on. Paste your error into the track's search, or browse the full list.</p>
@@ -182,7 +208,7 @@
       </div>
     </section>
 
-    <section class="band" id="how">
+    <section class="band alt" id="how">
       <div class="wrap">
         <h2>How every track works</h2>
         <ul class="how">
@@ -216,7 +242,7 @@
   <footer class="foot">
     <div class="wrap">
       <div class="foot-top">
-        <p class="foot-brand"><img src="nimbus.svg" alt="" width="34" height="20">DevOps Nimbus <span>Zero to on-call</span></p>
+        <p class="foot-brand"><img src="nimbus.svg" alt="" width="34" height="20">DevOps Nimbus</p>
         <nav class="foot-links" aria-label="Project">
           <a href="https://github.com/SandeepKomal/devops-nimbus">Source code</a>
           <a href="https://github.com/SandeepKomal/devops-nimbus/blob/main/LICENSE">MIT License</a>
@@ -224,9 +250,12 @@
           <a href="https://github.com/SandeepKomal/devops-nimbus/blob/main/SECURITY.md">Security</a>
         </nav>
       </div>
+      <p class="foot-line"><span>No accounts, no cookies, no tracking.</span><span>© 2024–2026 Sandeep Komal Pothu and contributors.</span></p>
+      <details class="foot-more">
+        <summary>Privacy details and trademarks</summary>
       <p>We collect no personal data. These sites are hosted on GitHub Pages, which may log visitors’ IP addresses for security under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>. Privacy questions, including under India’s DPDP Act, 2023: <a href="https://github.com/SandeepKomal">@SandeepKomal on GitHub</a>.</p>
-      <p class="tm">Kubernetes® is a registered trademark of The Linux Foundation. Docker® is a registered trademark of Docker, Inc. Linux® is the registered trademark of Linus Torvalds. Bash is a GNU project of the Free Software Foundation. Python® is a registered trademark of the Python Software Foundation. Ansible® is a registered trademark of Red Hat, Inc. Terraform® and HashiCorp® are trademarks of HashiCorp, Inc. Amazon Web Services, AWS and related marks are trademarks of Amazon.com, Inc. or its affiliates. GitHub® and GitHub Actions are trademarks of GitHub, Inc. Other product names are trademarks of their respective owners. DevOps Nimbus is independent and not affiliated with or endorsed by any of them.</p>
-      <p class="copy">© 2024–2026 Sandeep Komal Pothu and contributors.</p>
+        <p class="tm">Kubernetes® is a registered trademark of The Linux Foundation. Docker® is a registered trademark of Docker, Inc. Linux® is the registered trademark of Linus Torvalds. Bash is a GNU project of the Free Software Foundation. Python® is a registered trademark of the Python Software Foundation. Ansible® is a registered trademark of Red Hat, Inc. Terraform® and HashiCorp® are trademarks of HashiCorp, Inc. Amazon Web Services, AWS and related marks are trademarks of Amazon.com, Inc. or its affiliates. GitHub® and GitHub Actions are trademarks of GitHub, Inc. Other product names are trademarks of their respective owners. DevOps Nimbus is independent and not affiliated with or endorsed by any of them.</p>
+      </details>
     </div>
   </footer>
 </body>

@@ -6,6 +6,10 @@
 "use strict";
 
 const onTopic = [
+  { expect: "missing-provenance", text: `Run gh attestation verify oci://registry.example.com/app@sha256:4f1c0de --owner example-org
+Loaded digest sha256:4f1c0de for oci://registry.example.com/app
+Error: none of the attestations matched the predicate type: https://slsa.dev/provenance/v1, found: https://cyclonedx.org/bom
+Error: Process completed with exit code 1.` },
   { expect: "leaked-aws-key", text: `2026-10-30T09:14:02.118Z    ○
     │╲
     │ ○

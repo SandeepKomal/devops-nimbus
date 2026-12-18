@@ -2,6 +2,8 @@
 "use strict";
 
 window.TRACK = {
+  // What each stage teaches, shown beside its heading on the Path.
+  stageNotes: { "Foundations": "Pods, kubectl and Services.", "Running apps": "Deploy, connect, configure and probe.", "Operating": "Resources, storage and jobs.", "Securing": "Access and network rules.", "Production": "Scheduling, scaling and an incident.", "Advanced": "Stateful apps, sidecars and policy.", "Platform": "DaemonSets, operators and hardening." },
   repo: "https://github.com/SandeepKomal/devops-nimbus/tree/main/tracks/kubernetes",
   site: "https://sandeepkomal.github.io/devops-nimbus/kubernetes/",
 
@@ -1755,6 +1757,7 @@ window.TRACK = {
     { id: "podsecurity", title: "Pod Security", level: "17", story: "The namespace now enforces the restricted Pod Security level. The menu Deployment says 0/1 and there is no Pod at all." },
     { id: "webhook", title: "Admission webhook down", level: "21", story: "After last night's node upgrades nothing came back: menu has 0 of 3 Pods, and so does the policy webhook that checks every new Pod. Scaling either one changes nothing." },
     { id: "quota", title: "Quota exceeded", level: "07", story: "orders was deployed to the kitchen namespace an hour ago. It shows 0/1 and has no Pod." },
+    { id: "ship", title: "Deploy your own app", level: "03", story: "Nothing is broken this time. The kitchen wants a new shop page, and you are the one to ship it." },
     { id: "job", title: "Failed Job", level: "09", story: "The nightly import-menu Job failed. Today's menu was never loaded." },
     { id: "cronjob", title: "CronJob not running", level: "09", story: "The nightly report has not run for a week. Nobody remembers changing anything." },
     { id: "cronhung", title: "CronJob blocked by a hung Job", level: "09", story: "menu-sync copies the menu from the old till system every 15 minutes. Prices in the shop have not changed for three days, although head office updated them twice. Nothing is failing." },
